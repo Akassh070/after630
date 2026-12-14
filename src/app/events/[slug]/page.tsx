@@ -96,8 +96,8 @@ export default async function EventPage({ params }: Props) {
     </section>}
     <section className={`${styles.night} ${styles.center}`}>
       <div className="container">
-        <h2>{status}</h2>
-        {status === "Coming soon" && <p>Check back here for registration updates.</p>}
+        <h2>{status === "Coming soon" && event.startsAt ? "Registration updates" : status}</h2>
+        {status === "Coming soon" && <p>Check back here for details on how to join.</p>}
         <Button href="/events" inverted>Community &amp; Events ↗</Button>
       </div>
     </section>

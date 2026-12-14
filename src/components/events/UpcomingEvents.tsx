@@ -6,6 +6,7 @@ import styles from "./events.module.css";
 
 export function EventFacts({ event }: { event: CommunityEvent }) {
   const { startsAt } = event;
+  const status = eventStatus(event);
   const hasStartTime = startsAt?.includes("T");
   const startLabel = startsAt && new Date(startsAt).toLocaleString("en-IN", {
     dateStyle: hasStartTime ? "long" : "full",
@@ -18,7 +19,7 @@ export function EventFacts({ event }: { event: CommunityEvent }) {
     {startsAt && <p><time dateTime={startsAt}>{startLabel}{hasStartTime && " IST"}</time></p>}
     {event.venue && <p>{event.venue}</p>}
     {event.priceINR !== undefined && <p>{event.priceINR === 0 ? "Free entry" : "₹" + event.priceINR.toLocaleString("en-IN")}</p>}
-    <strong className={styles.status}>{eventStatus(event)}</strong>
+    {(status !== "Coming soon" || !startsAt) && <strong className={styles.status}>{status}</strong>}
   </>;
 }
 
