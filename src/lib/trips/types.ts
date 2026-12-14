@@ -8,6 +8,7 @@
 export type TripStatus =
   | "draft"
   | "coming-soon"
+  | "dates-announced"
   | "published"
   | "sold-out"
   | "postponed"

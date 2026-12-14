@@ -4,6 +4,7 @@ import styles from "./StatusBadge.module.css";
 const LABELS: Record<TripStatus, string> = {
   draft: "Draft",
   "coming-soon": "Coming soon",
+  "dates-announced": "Dates announced",
   published: "Booking open",
   "sold-out": "Sold out",
   postponed: "Postponed",
@@ -14,6 +15,7 @@ const LABELS: Record<TripStatus, string> = {
 const CLASS_BY_STATUS: Record<TripStatus, string> = {
   draft: styles.draft,
   "coming-soon": styles.comingSoon,
+  "dates-announced": styles.published,
   published: styles.published,
   "sold-out": styles.soldOut,
   postponed: styles.postponed,

@@ -4,7 +4,7 @@ import ImageSlideshow from "@/components/ui/ImageSlideshow";
 import Pill from "@/components/ui/Pill";
 import FeatureTripCard from "@/components/trips/FeatureTripCard";
 import {
-  getTripDepartureLabel,
+  getTripDepartureLabels,
   getStartingPriceINR,
   formatPriceINR,
 } from "@/lib/trips/availability";
@@ -18,7 +18,7 @@ function durationLabel(trip: Trip): string {
 }
 
 function departureLabel(trip: Trip): string {
-  return getTripDepartureLabel(trip) ?? "To be announced";
+  return getTripDepartureLabels(trip).join(" · ") || "To be announced";
 }
 
 function priceLabel(trip: Trip): string {

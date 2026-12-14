@@ -2,6 +2,7 @@ import type { Trip, TripDeparture } from "./types";
 
 export type EnquiryMode =
   | "enquire" // has at least one available departure → full selector + WhatsApp enquiry
+  | "scheduled" // dates are announced, with availability and pricing handled over WhatsApp
   | "future-dates" // no departures yet → "Ask About Future Dates"
   | "sold-out"
   | "postponed"
@@ -20,6 +21,7 @@ export function getEnquiryMode(trip: Trip): EnquiryMode {
 
   const hasAvailableDeparture = trip.departures.some((d) => d.status === "available");
   if (trip.status === "published" && hasAvailableDeparture) return "enquire";
+  if (trip.status === "dates-announced" && hasAvailableDeparture) return "scheduled";
 
   return "future-dates";
 }
@@ -41,9 +43,10 @@ export function formatDepartureDate(localDate: string, endDate?: string): string
   return end && end > start ? formatter.formatRange(start, end) : formatter.format(start);
 }
 
-export function getTripDepartureLabel(trip: Trip): string | undefined {
-  const departure = trip.departures.find((d) => d.status === "available");
-  return departure && formatDepartureDate(departure.localDate, departure.endDate);
+export function getTripDepartureLabels(trip: Trip): string[] {
+  return [...new Set(
+    getAvailableDepartures(trip).map(({ localDate, endDate }) => formatDepartureDate(localDate, endDate)),
+  )];
 }
 
 /** Cheapest confirmed package price across a trip's available departures, or undefined if none is set. */

@@ -20,7 +20,7 @@ export const realTrips: Trip[] = [
     tagline: "Sainj Valley, Himachal Pradesh",
     subtitle: "Three days in Sainj Valley from Delhi",
     seoTitle: "15 Strangers & Stories · Sainj Valley from Delhi",
-    seoDescription: "Explore Sainj Valley with After630. Three days in Himachal, two nights near Raila and overnight travel from Delhi both ways. Ask about upcoming dates.",
+    seoDescription: "Explore Sainj Valley with After630. Three days in Himachal, two nights near Raila and overnight travel from Delhi both ways. January 2027 departures.",
     audience: [
       "Come solo or bring a friend. Meet the group over village challenges, music and a movie under one roof.",
       "Plan for two overnight drives and a day on foot near Pundrik Lake. Ask us about the trail before you decide.",
@@ -30,11 +30,11 @@ export const realTrips: Trip[] = [
     category: "mountain",
     region: "north",
     tone: "Mountain group trip",
-    status: "coming-soon",
+    status: "dates-announced",
     duration: { days: 3, nights: 2 },
     blurb: "Three days in Sainj Valley, two nights near Raila. Follow village trails, share stories by the bonfire and settle in for Tamasha Night. Overnight travel from Delhi both ways.",
     description:
-      "Leave Delhi in the evening and wake up in the hills of Himachal. Over three days, walk the meadows above Raila, team up for challenges in Deohri and explore the trail towards Pundrik Lake. The first evening brings live music by the fire. On the second, we’ll watch Tamasha together.\n\nThe plan includes two nights near Raila plus two nights on the road. Dates, price, accommodation and transport are still being finalised. The stops below may change with weather, road access and the pace of the group.",
+      "Leave Delhi in the evening and wake up in the hills of Himachal. Over three days, walk the meadows above Raila, team up for challenges in Deohri and explore the trail towards Pundrik Lake. The first evening brings live music by the fire. On the second, we’ll watch Tamasha together.\n\nThe plan includes two nights near Raila plus two nights on the road. Ask us about pricing, accommodation and transport. The stops below may change with weather, road access and the pace of the group.",
     images: himachalPhotos.map((photo) => ({ ...photo, licensedForUse: true })),
     videos: [
       { ...video("himachal-sunset-dog"), caption: "Sunset from the meadow" },
@@ -103,10 +103,25 @@ export const realTrips: Trip[] = [
       },
       {
         question: "When can I book?",
-        answer: "Dates and pricing are coming soon. Message us on WhatsApp for updates. An enquiry does not reserve a seat.",
+        answer: "Choose your preferred January departure and message us on WhatsApp for availability and pricing. An enquiry does not reserve a seat.",
       },
     ],
-    departures: [],
+    departures: [
+      {
+        id: "sainj-2027-01-14",
+        localDate: "2027-01-14",
+        endDate: "2027-01-18",
+        status: "available",
+        origins: [],
+      },
+      {
+        id: "sainj-2027-01-22",
+        localDate: "2027-01-22",
+        endDate: "2027-01-26",
+        status: "available",
+        origins: [],
+      },
+    ],
     published: true,
     featured: true,
   },

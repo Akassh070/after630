@@ -80,10 +80,25 @@ test.describe("Trip Details — gallery, itinerary, booking", () => {
     await expect(booking.getByText("Postponed").first()).toBeVisible();
   });
 
-  test("Sainj Valley offers updates without the cancelled departure or brochure", async ({ page, request }) => {
+  test("Sainj Valley lists both January departures and includes the selected date in the enquiry", async ({ page, request }) => {
+    const dates = ["14–18 January 2027", "22–26 January 2027"];
+    await page.goto("/trips?month=2027-01");
+    const tripCard = page.getByRole("link", { name: "View trip: 15 Strangers & Stories" });
+    for (const date of dates) await expect(tripCard.getByText(date, { exact: true })).toBeVisible();
+
     await page.goto("/trips/15-strangers-and-stories");
     const booking = page.getByRole("complementary", { name: "Book this trip" });
-    await expect(booking.getByText("New dates coming")).toBeVisible();
+    await expect(booking.getByText("Dates announced")).toBeVisible();
+    await expect(booking.getByText("On request", { exact: true })).toBeVisible();
+    const departure = booking.getByLabel("Choose departure");
+    const enquiry = booking.getByRole("link", { name: "Enquire on WhatsApp", exact: true });
+    for (const date of dates) {
+      await expect(page.getByText(date, { exact: true }).filter({ visible: true }).first()).toBeVisible();
+      await departure.selectOption({ label: date });
+      const href = await enquiry.getAttribute("href");
+      expect(new URL(href!).searchParams.get("text")).toContain(date);
+    }
+    await expect(booking.getByLabel("Travel from")).toHaveCount(0);
     await expect(page.locator("main")).not.toContainText(/15,999|December 2026|Booking open/);
     await expect(page.getByRole("link", { name: /Download itinerary/ })).toHaveCount(0);
     expect((await request.get("/downloads/after630-himachal-15-strangers-and-stories-dec-2026.pdf")).status()).toBe(404);

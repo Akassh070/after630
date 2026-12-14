@@ -1,5 +1,5 @@
 import Breadcrumb from "@/components/ui/Breadcrumb";
-import { getTripDepartureLabel } from "@/lib/trips/availability";
+import { getTripDepartureLabels } from "@/lib/trips/availability";
 import type { Trip } from "@/lib/trips/types";
 import styles from "./trip.module.css";
 
@@ -10,7 +10,7 @@ function durationLabel(trip: Trip): string {
 }
 
 export default function TripHeader({ trip }: { trip: Trip }) {
-  const departure = getTripDepartureLabel(trip);
+  const departures = getTripDepartureLabels(trip);
 
   return (
     <>
@@ -32,7 +32,7 @@ export default function TripHeader({ trip }: { trip: Trip }) {
           </div>
         </div>
         <div className={styles.titleBadges}>
-          {departure && <span className={styles.tag}>{departure}</span>}
+          {departures.map((date) => <span className={styles.tag} key={date}>{date}</span>)}
           <span className={styles.tag}>◷ {durationLabel(trip)}</span>
         </div>
       </div>

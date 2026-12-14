@@ -27,6 +27,7 @@ import styles from "./trip.module.css";
 
 const MODE_COPY: Record<EnquiryMode, { tag: string; help: string }> = {
   enquire: { tag: "Booking open", help: "Message us on WhatsApp to check availability. Your seat is confirmed once payment is received." },
+  scheduled: { tag: "Dates announced", help: "Ask us on WhatsApp about availability, pickup and pricing." },
   "future-dates": { tag: "New dates coming", help: "The next departure for this trip will be announced soon. Message us to hear first." },
   "sold-out": { tag: "Sold out", help: "This departure is full. Ask us about other dates or similar trips." },
   postponed: { tag: "Postponed", help: "This trip's dates are being revised. Ask us for the latest update." },
@@ -37,6 +38,8 @@ const MODE_COPY: Record<EnquiryMode, { tag: string; help: string }> = {
 export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; whatsappNumber: string | null }) {
   const router = useRouter();
   const mode = getEnquiryMode(trip);
+  const scheduleOnly = mode === "scheduled";
+  const canEnquire = mode === "enquire" || scheduleOnly;
   const departures = getAvailableDepartures(trip);
 
   const [firstDeparture] = departures;
@@ -63,13 +66,13 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
   const durationText = days ? (nights ? `${days} days / ${nights} nights` : `${days} days`) : null;
 
   function computeMessage(): string | null {
-    if (mode === "enquire") {
-      if (!selectedDeparture || !selectedOrigin || !selectedPackage) return null;
+    if (canEnquire) {
+      if (!scheduleOnly && (!selectedDeparture || !selectedOrigin || !selectedPackage)) return null;
       return buildTripEnquiryMessage({
         tripTitle: trip.title,
         destination: shortDestination(trip.destinations),
-        departureDate: formatDepartureDate(selectedDeparture.localDate, selectedDeparture.endDate),
-        originCity: selectedOrigin.city,
+        departureDate: selectedDeparture && formatDepartureDate(selectedDeparture.localDate, selectedDeparture.endDate),
+        originCity: selectedOrigin?.city,
       });
     }
     if (mode === "future-dates") return buildFutureDatesMessage(trip.title);
@@ -92,7 +95,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
   );
 
   const ctaLabel =
-    mode === "enquire"
+    canEnquire
       ? whatsappLabel
       : mode === "future-dates"
         ? "Get notified on WhatsApp ↗"
@@ -101,11 +104,34 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
   const mobileCtaLabel =
     mode === "completed"
       ? "See experiences"
-      : mode === "enquire"
+      : canEnquire
         ? whatsappLabel
         : mode === "future-dates"
           ? "Get notified ↗"
           : "Other dates ↗";
+
+  const departureSelect = (
+    <div className={styles.fieldGroup}>
+      <label className={styles.fieldTitle} htmlFor="departure-select">Choose departure</label>
+      <select
+        id="departure-select"
+        className={styles.selectField}
+        value={departureId}
+        onChange={(e) => {
+          setDepartureId(e.target.value);
+          setOriginCity("");
+          setPackageId("");
+        }}
+      >
+        <option value="">{scheduleOnly ? "Select a date (optional)" : "Select a date"}</option>
+        {departures.map((departure) => (
+          <option key={departure.id} value={departure.id}>
+            {formatDepartureDate(departure.localDate, departure.endDate)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 
   const bookingRef = useRef<HTMLDivElement>(null);
   const [cardVisible, setCardVisible] = useState(true);
@@ -162,28 +188,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
               </dl>
             ) : (
               <>
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldTitle} htmlFor="departure-select">
-                  Choose departure
-                </label>
-                <select
-                  id="departure-select"
-                  className={styles.selectField}
-                  value={departureId}
-                  onChange={(e) => {
-                    setDepartureId(e.target.value);
-                    setOriginCity("");
-                    setPackageId("");
-                  }}
-                >
-                  {!hasFixedPackage && <option value="">Select a date</option>}
-                  {departures.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {formatDepartureDate(d.localDate, d.endDate)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {departureSelect}
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldTitle} htmlFor="origin-select">
@@ -305,12 +310,21 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
           </div>
         )}
 
-        {mode === "future-dates" && (
+        {(mode === "future-dates" || scheduleOnly) && (
           <div className={styles.bookingFields}>
+            {scheduleOnly && departureSelect}
             <p style={{ fontSize: 12, color: "var(--color-muted)", margin: "0 0 14px", lineHeight: 1.7 }}>
-              Message us for dates, pickup details and pricing. This enquiry does not reserve a seat.
+              {scheduleOnly
+                ? "Select a date to include it in your message. The team will confirm whether seats are available."
+                : "Message us for dates, pickup details and pricing. This enquiry does not reserve a seat."}
             </p>
-            <Button href={waLink ?? "/contact"} external={Boolean(waLink)} variant="primary" fullWidth>
+            <Button
+              href={waLink ?? "/contact"}
+              external={Boolean(waLink)}
+              variant="primary"
+              fullWidth
+              className={scheduleOnly ? styles.whatsappCta : undefined}
+            >
               {ctaLabel}
             </Button>
           </div>
@@ -377,7 +391,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
             href={waLink}
             external
             variant="primary"
-            className={`${styles.mobileBookingBtn} ${mode === "enquire" ? styles.whatsappCta : ""}`}
+            className={`${styles.mobileBookingBtn} ${canEnquire ? styles.whatsappCta : ""}`}
           >
             {mobileCtaLabel}
           </Button>

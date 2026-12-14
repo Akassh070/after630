@@ -47,11 +47,11 @@ test.describe("WhatsApp support across the site", () => {
     await expect(page.getByRole("link", { name: /Chat with After630 on WhatsApp/ })).toBeHidden();
   });
 
-  test("trip updates link goes straight to WhatsApp with the trip message", async ({ page }) => {
+  test("the trip enquiry opens WhatsApp before visitors choose a departure", async ({ page }) => {
     await page.goto("/trips/15-strangers-and-stories");
     const book = page
       .getByRole("complementary", { name: "Book this trip" })
-      .getByRole("link", { name: "Get notified on WhatsApp ↗", exact: true });
+      .getByRole("link", { name: "Enquire on WhatsApp", exact: true });
     const href = await book.getAttribute("href");
     expect(href).toMatch(WA);
     expect(new URL(href!).searchParams.get("text")).toContain("15 Strangers & Stories");

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ImageSlideshow from "@/components/ui/ImageSlideshow";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { getStartingPriceINR, formatPriceINR } from "@/lib/trips/availability";
+import { getStartingPriceINR, formatPriceINR, getTripDepartureLabels } from "@/lib/trips/availability";
 import type { Trip } from "@/lib/trips/types";
 import styles from "./trips.module.css";
 
@@ -13,6 +13,7 @@ function durationLabel(trip: Trip): string {
 
 export default function TripCard({ trip }: { trip: Trip }) {
   const price = getStartingPriceINR(trip);
+  const departures = getTripDepartureLabels(trip);
 
   return (
     <Link href={`/trips/${trip.slug}`} className={styles.tripCard} aria-label={`View trip: ${trip.title}`}>
@@ -32,6 +33,7 @@ export default function TripCard({ trip }: { trip: Trip }) {
         <div className={styles.cardLocation}>⌖ {trip.place}</div>
         <p className={styles.cardCopy}>{trip.blurb}</p>
         <div className={styles.cardMeta}>
+          {departures.map((date) => <span className={styles.metaPill} key={date}>{date}</span>)}
           <span className={styles.metaPill}>{durationLabel(trip)}</span>
           <StatusBadge status={trip.status} />
         </div>
