@@ -27,11 +27,10 @@ export default function Manifesto() {
           <div>
             <p className="eyebrow">The People Make the Journey</p>
             <h2 className={styles.manifestoTitle}>
-              Go for the places. <span className={styles.accent}>Stay for the people.</span>
+              Come for the experience. <span className={styles.accent}>Stay for the people.</span>
             </h2>
             <p className={styles.manifestoText}>
-              Some journeys give you beautiful photos. The best ones give you stories, unexpected friendships and
-              experiences that stay with you long after you&apos;re home.
+              A shared table in your city or a long mountain road can lead to a conversation you remember for years.
             </p>
             <div className={styles.btnRow}>
               <Button href="#experience" variant="primary" inverted>

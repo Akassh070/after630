@@ -7,7 +7,7 @@
 export const primaryNav = [
   { label: "Home", href: "/" },
   { label: "Explore Trips", href: "/trips" },
-  { label: "Past Experiences", href: "/experiences" },
+  { label: "Community & Events", href: "/events" },
   { label: "Our Story", href: "/about" },
   { label: "FAQs", href: "/faq" },
 ] as const;

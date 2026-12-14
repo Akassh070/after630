@@ -10,7 +10,7 @@ import styles from "@/components/secondary/secondary.module.css";
 export const metadata: Metadata = {
   title: "Contact Us on WhatsApp",
   description:
-    "Ask the After630 team about dates, prices, solo travel or anything else before you book. Message us on WhatsApp or find us on Instagram.",
+    "Ask the After630 team about community events, dates, prices, solo travel or anything else before you book. Message us on WhatsApp or find us on Instagram.",
   alternates: { canonical: "/contact" },
 };
 
@@ -32,8 +32,7 @@ export default function ContactPage() {
               <p className="eyebrow">Let&apos;s talk about your next adventure</p>
               <h1>Questions? Plans? Let&apos;s go.</h1>
               <p>
-                From your first trip question to getting ready for departure, our team is here to help you
-                understand the journey before you book.
+                Ask us about a gathering in your city, a group trip or a community collaboration.
               </p>
 
               <div className={styles.contactMethods}>

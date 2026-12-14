@@ -7,9 +7,9 @@ import Button from "@/components/ui/Button";
 import styles from "@/components/secondary/secondary.module.css";
 
 export const metadata: Metadata = {
-  title: "Our Story: Group Travel Built Around People",
+  title: "Our Story | Community Gatherings & Group Travel",
   description:
-    "How After630 grew from storytelling gatherings into small-group trips for solo travellers aged 20–40, and what we believe makes a trip worth remembering.",
+    "Meet the community behind After630’s local storytelling gatherings and group journeys.",
   alternates: { canonical: "/about" },
 };
 
@@ -41,11 +41,11 @@ export default function AboutPage() {
             <div className={styles.aboutHeroCopy}>
               <p className="eyebrow">This is After630</p>
               <h1 className="sectionTitle" style={{ fontSize: "clamp(42px, 6.4vw, 72px)" }}>
-                First, we shared stories. Now, we go places.
+                It started with a conversation.
               </h1>
               <p>
                 After630 began with a simple belief: a great experience can bring strangers into the same story.
-                What started as gatherings is now growing into curated group journeys.
+                Today we meet around tables in the city and on trails far from home.
               </p>
               <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
                 <Button href="/trips" variant="primary">
@@ -93,15 +93,14 @@ export default function AboutPage() {
         <div className="container">
           <div className={styles.chapterHead}>
             <p className="eyebrow">Our journey</p>
-            <h2 className="sectionTitle">Two chapters. One spirit.</h2>
+            <h2 className="sectionTitle">Two ways to meet.</h2>
             <p className="sectionText" style={{ marginInline: "auto" }}>
-              The story isn&apos;t about changing direction. It&apos;s about taking what we love — shared
-              experiences — into a bigger world.
+              Join a gathering close to home or take a few days to explore together.
             </p>
           </div>
 
           <div className={styles.chapterGrid}>
-            <Link href="/experiences" className={styles.chapterCard}>
+            <Link href="/events" className={styles.chapterCard}>
               <div className={`${styles.chapterPhoto} ${styles.imageFrame}`}>
                 <Image
                   src={img("pages-about-chapter-01").src}
@@ -112,13 +111,13 @@ export default function AboutPage() {
                 />
               </div>
               <div className={styles.chapterInfo}>
-                <span className={styles.chapterKicker}>Chapter 01 · The Gatherings</span>
+                <span className={styles.chapterKicker}>Local gatherings</span>
                 <h3>It began with people.</h3>
                 <p>
                   Our first experiences centered on storytelling, conversation and bringing people together. The
                   original spark behind After630 was social connection.
                 </p>
-                <span className="btnGhost">See the early chapters ↗</span>
+                <span className="btnGhost">Community &amp; Events ↗</span>
               </div>
             </Link>
 
@@ -133,10 +132,10 @@ export default function AboutPage() {
                 />
               </div>
               <div className={styles.chapterInfo}>
-                <span className={styles.chapterKicker}>Chapter 02 · The Road Ahead</span>
+                <span className={styles.chapterKicker}>Group trips</span>
                 <h3>Now, the world opens up.</h3>
                 <p>
-                  Curated group travel is the next chapter: beautiful places, shared adventures and a journey
+                  Our trips bring together beautiful places, shared adventures and a journey
                   built around people as much as destinations.
                 </p>
                 <span className="btnGhost">Explore journeys ↗</span>

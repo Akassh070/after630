@@ -1,0 +1,76 @@
+.band, .night {
+  padding-block: clamp(44px, 6vw, 90px);
+  scroll-margin-top: 82px;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+.soft { background: var(--color-surface-muted); }
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 5vw, 84px);
+  align-items: center;
+}
+.band article { margin-block: 32px; }
+.band h1, .band h2, .band h3, .night h2 {
+  margin: 0 0 22px;
+  letter-spacing: -.05em;
+  line-height: 1.09;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.band h1 { font-size: clamp(36px, 5.35vw, 80px); }
+.band h2, .night h2 { font-size: clamp(30px, 3.6vw, 52px); }
+.band h3 { font-size: clamp(23px, 2.2vw, 34px); }
+.band p, .night p {
+  margin: 0 0 20px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+.band .lead { font-size: clamp(17px, 1.45vw, 21px); }
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.36;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+.status {
+  display: block;
+  width: fit-content;
+  padding: 6px 14px;
+  margin-bottom: 18px;
+  color: var(--color-blue-dark);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 30px;
+  font-size: 14px;
+}
+.steps { padding: 0; margin: 0; list-style: decimal-leading-zero inside; }
+.steps li { border-top: 1px solid var(--color-border); padding: 20px 0; }
+.steps li::marker { color: var(--color-blue-dark); font-weight: 800; }
+.steps h3 { display: inline; margin-left: 10px; font-size: 21px; }
+.steps p { margin: 8px 0 0; }
+.night { background: #0d2b3b; color: white; }
+.night p { color: #eaf3f6; }
+.center { text-align: center; }
+.paper {
+  padding: clamp(16px, 3vw, 32px);
+  background: #fff8e7;
+  color: #142b3b;
+  margin: 14px;
+  border-radius: 5px;
+  font-weight: 800;
+  font-size: 22px;
+  box-shadow: var(--shadow-lg);
+  transform: rotate(-3deg);
+}
+.paper small { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .14em; margin-bottom: 8px; }
+.paper + .paper { transform: rotate(3deg); background: #d8eff4; }
+@media (max-width: 850px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .band h1 { font-size: clamp(34px, 10vw, 58px); }
+}
+
+.band nav + .split { margin-top: 24px; }

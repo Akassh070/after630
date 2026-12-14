@@ -31,11 +31,11 @@ const defaultShareImage = shareImage(featuredPhoto ?? { src: "/brand/after630-og
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
   title: {
-    default: "Group Trips for Solo Travellers in India — After630",
+    default: "Group Trips & Community Events in India — After630",
     template: "%s — After630",
   },
   description:
-    "Small-group trips for solo travellers aged 20–40. Explore the mountains, meet new people and see upcoming departures, dates and prices. Book on WhatsApp.",
+    "Explore group trips, storytelling evenings and local gatherings across India with After630.",
   // Shown when the site link is shared (WhatsApp, Instagram, etc.).
   openGraph: {
     siteName: "After630",

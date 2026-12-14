@@ -19,6 +19,8 @@ export default defineConfig({
     timeout: 180_000,
     env: {
       AFTER630_TRIP_SOURCE: "qa",
+      // Exercise the disabled-pixel case without sending QA traffic to the live account.
+      NEXT_PUBLIC_META_PIXEL_ID: "disabled",
       NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER: "919800000000",
     },
   },

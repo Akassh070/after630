@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test.describe("core navigation", () => {
   test("homepage primary CTA goes to a real /trips route", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Explore Experiences ↗" }).click();
+    await page.getByRole("link", { name: "Explore trips ↗" }).click();
     await expect(page).toHaveURL(/\/trips$/);
   });
 

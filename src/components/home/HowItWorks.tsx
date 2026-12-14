@@ -35,7 +35,7 @@ export default function HowItWorks() {
           <p className="eyebrow">Your journey, made simple</p>
           <h2 className="sectionTitle">From curious to on your way.</h2>
           <p className="sectionText">
-            Pick a trip, book on WhatsApp in minutes, then get ready for your next experience.
+            Pick a trip and send a WhatsApp enquiry. Our team will confirm availability and next steps.
           </p>
         </div>
         <div className={styles.steps}>
@@ -49,7 +49,7 @@ export default function HowItWorks() {
         </div>
         <div className={styles.howActions}>
           <Button href="/trips" variant="primary">
-            Book a trip ↗
+            Explore journeys ↗
           </Button>
           <Button href={waLink ?? "/contact"} external={Boolean(waLink)} variant="ghost">
             Ask on WhatsApp ↗

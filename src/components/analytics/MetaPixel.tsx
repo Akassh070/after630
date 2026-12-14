@@ -22,6 +22,12 @@ export default function MetaPixel({ pixelId }: { pixelId: string }) {
     lastTracked.current = pathname;
     initMetaPixel(pixelId);
     trackMetaEvent("PageView");
+    if (pathname.startsWith("/events/")) {
+      trackMetaEvent("ViewContent", {
+        content_category: "Community event",
+        content_ids: [pathname.slice("/events/".length)],
+      });
+    }
   }, [pathname, pixelId]);
 
   useEffect(() => {

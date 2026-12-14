@@ -28,9 +28,7 @@ export default function Story() {
           <p className="eyebrow">The Story of After630</p>
           <h2 className="sectionTitle">It started with bringing people together.</h2>
           <p>
-            Before the journeys, there were gatherings. Conversations, stories and experiences that brought new
-            people into the same room. Now we&apos;re taking that idea further — beyond the familiar places and
-            into shared travel experiences.
+            Sometimes we meet over chai in the city. Sometimes we share a mountain trail. Either way, you can show up on your own and meet people along the way.
           </p>
           <p>The location changes. The idea of connecting people stays.</p>
           <div className={styles.btnRow}>

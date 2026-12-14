@@ -7,9 +7,9 @@ import FaqExplorer from "@/components/faq/FaqExplorer";
 import styles from "@/components/secondary/secondary.module.css";
 
 export const metadata: Metadata = {
-  title: "Group Trip FAQs: Booking, Solo Travel & Payments",
+  title: "FAQs about community events and group trips",
   description:
-    "How After630 group trips work: joining solo, booking on WhatsApp, what the price includes, payments, changes and what to pack. Answers before you book.",
+    "How to join local gatherings and group trips: joining solo, booking on WhatsApp, what the price includes, payments, changes and what to pack. Answers before you book.",
   alternates: { canonical: "/faq" },
 };
 
@@ -25,8 +25,7 @@ export default function FaqPage() {
           </p>
           <h1>Questions? We have answers.</h1>
           <p className="sectionText" style={{ marginInline: "auto" }}>
-            From choosing a trip to understanding how booking works, here&apos;s everything you should know
-            before you start.
+            Find answers about local gatherings, group trips and travel enquiries.
           </p>
         </div>
       </section>

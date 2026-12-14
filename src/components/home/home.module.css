@@ -78,7 +78,7 @@
 
 .heroTitle {
   margin: 16px 0 16px;
-  font-size: clamp(50px, 8vw, 108px);
+  font-size: clamp(30px, 7.4vw, 80px);
   line-height: 1.02;
   letter-spacing: -0.085em;
   word-spacing: 0.12em; /* keeps words visibly separate at the tight tracking */
@@ -947,7 +947,7 @@
     text-align: left;
   }
   .heroTitle {
-    font-size: clamp(46px, 11.5vw, 72px);
+    font-size: clamp(30px, 9.1vw, 68px);
     margin: 14px 0 14px;
     letter-spacing: -0.075em;
   }

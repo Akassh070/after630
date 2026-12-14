@@ -43,14 +43,14 @@ export const siteCopy = {
    * NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION can override it.
    */
   googleSiteVerification: "",
-  tagline: "Curated group journeys, incredible places, and experiences worth remembering.",
+  tagline: "A community built around shared experiences.",
   footerColumns: [
     {
       heading: "Explore",
       links: [
         { label: "Home", href: "/" },
         { label: "Explore Trips", href: "/trips" },
-        { label: "Past Experiences", href: "/experiences" },
+        { label: "Community & Events", href: "/events" },
         { label: "Our Story", href: "/about" },
       ],
     },

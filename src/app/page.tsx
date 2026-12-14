@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { UpcomingEvents } from "@/components/events/UpcomingEvents";
 import Hero from "@/components/home/Hero";
 import UpcomingTrips from "@/components/home/UpcomingTrips";
 import Manifesto from "@/components/home/Manifesto";
@@ -9,12 +10,14 @@ import HomeFaq from "@/components/home/HomeFaq";
 import ClosingCta from "@/components/home/ClosingCta";
 import { getFeaturedTrips } from "@/lib/trips/repository";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   // The root page shares the layout's segment, so the title template doesn't
   // apply here: this string is the full <title>.
-  title: "Group Trips for Solo Travellers in India — After630",
+  title: "Group Trips & Community Events in India — After630",
   description:
-    "Small-group trips for solo travellers aged 20–40. Explore the mountains, meet new people and see upcoming departures, dates and prices. Book on WhatsApp.",
+    "Explore group trips, storytelling evenings and local gatherings across India with After630.",
   alternates: { canonical: "/" },
 };
 
@@ -23,8 +26,9 @@ export default function HomePage() {
 
   return (
     <>
-      <Hero trip={trips.length === 1 ? trips[0] : undefined} />
+      <Hero />
       <UpcomingTrips trips={trips} />
+      <UpcomingEvents home />
       <Manifesto />
       <ExperienceGrid />
       <HowItWorks />

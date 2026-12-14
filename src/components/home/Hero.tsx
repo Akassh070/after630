@@ -1,8 +1,6 @@
 import Image from "next/image";
 import { img } from "@/lib/images";
 import Button from "@/components/ui/Button";
-import { getTripDepartureLabel } from "@/lib/trips/availability";
-import type { Trip } from "@/lib/trips/types";
 import CategoryCard from "./CategoryCard";
 import styles from "./home.module.css";
 
@@ -54,9 +52,7 @@ const categories = [
   },
 ];
 
-export default function Hero({ trip }: { trip?: Trip }) {
-  const departure = trip && getTripDepartureLabel(trip);
-
+export default function Hero() {
   return (
     <section id="hero" className={styles.hero}>
       <Image
@@ -67,52 +63,34 @@ export default function Hero({ trip }: { trip?: Trip }) {
         sizes="100vw"
         className={styles.heroBg}
       />
-      <div className={`container ${styles.heroContent} ${trip ? styles.heroSingle : ""}`}>
+      <div className={`container ${styles.heroContent}`}>
         <div className={styles.heroCopy}>
-          {/*
-            The H1 is the small eyebrow line and always describes the site, so
-            the homepage never shares its H1 with the featured trip's own page
-            and always carries the category keywords. The big headline stays the
-            visual focus, so the design doesn't change.
-          */}
-          <h1 className={`eyebrow ${styles.heroEyebrow}`}>Group trips for solo travellers in India</h1>
-          <h2 className={styles.heroTitle}>
-            {trip?.title ?? <>Where to <span className={styles.accent}>next?</span></>}
-          </h2>
-          {departure && <p className={styles.heroDeparture}>{departure}</p>}
-          <p className={styles.heroLede}>
-            {trip?.blurb ?? "Unforgettable places. New friendships. Stories worth telling. Discover group journeys designed for people who love to explore."}
-          </p>
+          <p className={`eyebrow ${styles.heroEyebrow}`}>After630 · Travel &amp; community</p>
+          <h1 className={styles.heroTitle}>Come as strangers.<br />Leave with stories.</h1>
+          <p className={styles.heroLede}>Meet people over an evening in your city or a few days in the mountains. Where would you like to start?</p>
           <div className={styles.heroActions}>
-            <Button href={trip ? `/trips/${trip.slug}#book` : "/trips"} variant="primary">
-              {trip ? "Enquire now ↗" : "Explore Experiences ↗"}
-            </Button>
-            <Button href={trip ? "/trips" : "#experience"} variant="ghost" inverted>
-              {trip ? "Explore trips ↗" : "Find your travel style ↗"}
-            </Button>
+            <Button href="/trips" inverted>Explore trips ↗</Button>
+            <Button href="/events" variant="ghost" inverted>Community &amp; Events ↗</Button>
           </div>
         </div>
-
-        {!trip && (
-          <div className={styles.categoriesWrap}>
-            <p className={styles.categoriesHead}>Choose your kind of adventure</p>
-            <div className={styles.categories}>
-              {categories.map((category, index) => (
-                <CategoryCard
-                  key={category.href}
-                  label={category.label}
-                  title={category.title}
-                  tagline={category.tagline}
-                  href={category.href}
-                  photos={category.photos}
-                  intervalMs={category.intervalMs}
-                  startDelayMs={category.startDelayMs}
-                  priority={index === 0}
-                />
-              ))}
-            </div>
+        <div className={styles.categoriesWrap}>
+          <p className={styles.categoriesHead}>Choose your kind of adventure</p>
+          <div className={styles.categories}>
+            {categories.map((category, index) => (
+              <CategoryCard
+                key={category.href}
+                label={category.label}
+                title={category.title}
+                tagline={category.tagline}
+                href={category.href}
+                photos={category.photos}
+                intervalMs={category.intervalMs}
+                startDelayMs={category.startDelayMs}
+                priority={index === 0}
+              />
+            ))}
           </div>
-        )}
+        </div>
       </div>
     </section>
   );

@@ -28,7 +28,7 @@ export function formatWhatsappDisplay(whatsappNumber: string): string {
 
 /** Opening message for the generic "chat with us" entry points (floating button, footer, FAQ). */
 export function buildGreetingMessage(): string {
-  return "Hi After630! I'd like to know more about your upcoming trips.";
+  return "Hi After630! I'd like to know more about your upcoming trips and community events.";
 }
 
 /** Opening message for the header's "Enquire on WhatsApp" button, when no trip is chosen yet. */

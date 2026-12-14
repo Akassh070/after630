@@ -18,7 +18,7 @@ export default function EnquiryComposer({ whatsappNumber }: { whatsappNumber: st
   return (
     <div className={styles.contactCard}>
       <div className={styles.formHead}>
-        <h2>Plan your trip with us</h2>
+        <h2>Ask us about a trip or event</h2>
       </div>
 
       <div className={styles.formSection}>
@@ -26,6 +26,7 @@ export default function EnquiryComposer({ whatsappNumber }: { whatsappNumber: st
         <select id="enquiry-type" className={styles.formControl} value={fields.type} onChange={(e) => update("type", e.target.value)}>
           <option>Book a trip</option>
           <option>Private or customised group trip</option>
+          <option>Community event</option>
           <option>Brand partnership</option>
           <option>General question</option>
         </select>
@@ -60,11 +61,11 @@ export default function EnquiryComposer({ whatsappNumber }: { whatsappNumber: st
       </div>
 
       <div className={styles.formSection}>
-        <label htmlFor="enquiry-destination">Trip / destination</label>
+        <label htmlFor="enquiry-destination">Trip / destination or event</label>
         <input
           id="enquiry-destination"
           className={styles.formControl}
-          placeholder="Where are you thinking?"
+          placeholder="Which experience interests you?"
           value={fields.destination}
           onChange={(e) => update("destination", e.target.value)}
         />

@@ -25,8 +25,8 @@ export default function ClosingCta() {
           <Button href="/trips" variant="primary" inverted>
             Explore the journeys ↗
           </Button>
-          <Button href="/contact" variant="ghost" inverted>
-            Talk to us ↗
+          <Button href="/events" variant="ghost" inverted>
+            Community &amp; Events ↗
           </Button>
         </div>
       </div>

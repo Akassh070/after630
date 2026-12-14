@@ -18,7 +18,7 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [renderedPathname, setRenderedPathname] = useState(pathname);
   const waLink = getGreetingWaLink(siteConfig.whatsappNumber);
-  const bookLink = getBookingWaLink(siteConfig.whatsappNumber);
+  const bookLink = pathname.startsWith("/events") ? waLink : getBookingWaLink(siteConfig.whatsappNumber);
   const logoSrc =
     theme === "dark" ? "/brand/after630-logo-white.svg" : "/brand/after630-logo-ink.svg";
 

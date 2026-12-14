@@ -47,8 +47,7 @@ export default function ExperienceGrid() {
               <p className="eyebrow">The After630 Way</p>
               <h2 className="sectionTitle">A little less ordinary. A lot more alive.</h2>
               <p className="sectionText">
-                We&apos;re building travel experiences around the joy of discovery, the energy of travelling
-                together and the freedom to enjoy the journey — not just rush through it.
+                We bring people together around shared tables, on forest trails and through stories that open up new perspectives.
               </p>
             </div>
             <div className={styles.experienceRows}>

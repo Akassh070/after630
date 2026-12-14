@@ -2,7 +2,9 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/config";
 import { getPublicTrips } from "@/lib/trips/repository";
 
-const STATIC_ROUTES = ["/", "/trips", "/about", "/experiences", "/contact", "/faq"];
+import { publicEvents } from "@/lib/events/repository";
+
+const STATIC_ROUTES = ["/", "/trips", "/about", "/events", "/contact", "/faq"];
 // Legal pages are noindex while siteConfig.legalApproved is false, and are
 // left out of the sitemap then (listing a noindex URL makes search consoles warn).
 const LEGAL_ROUTES = ["/privacy", "/terms", "/cancellation-refunds"];
@@ -15,5 +17,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // ignore lastmod values that are always "now", so leaving it out is better.
   const staticEntries = routes.map((route) => ({ url: `${base}${route}` }));
   const tripEntries = getPublicTrips().map((trip) => ({ url: `${base}/trips/${trip.slug}` }));
-  return [...staticEntries, ...tripEntries];
+  return [...staticEntries, ...tripEntries, ...publicEvents.map(event => ({ url: `${base}/events/${event.slug}` }))];
 }

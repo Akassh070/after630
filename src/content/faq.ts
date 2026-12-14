@@ -13,7 +13,7 @@ export const faqItems: { category: FaqCategory; question: string; answer: string
     category: "About",
     question: "What is After630?",
     answer:
-      "After630 is a travel and experience company for people who want to step away from their everyday routine and explore something different. We curate group trips, mountain escapes, unique stays and travel experiences that bring people, places and stories together.",
+      "After630 brings people together through storytelling, community gatherings and group trips.",
   },
   {
     category: "About",
@@ -145,6 +145,10 @@ export const faqItems: { category: FaqCategory; question: string; answer: string
 
 /** Shorter list shown on the homepage "Good to know" section. */
 export const homeFaqItems = [
+  {
+    question: "Can I join a gathering without booking a trip?",
+    answer: "Yes. Our local events are independent experiences. Explore Community & Events to see what’s coming up.",
+  },
   {
     question: "Can I join an After630 trip solo?",
     answer:

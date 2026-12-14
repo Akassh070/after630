@@ -23,7 +23,7 @@ export function organizationSchema() {
     alternateName: ["After6.30", "after630club"],
     url: siteConfig.siteUrl,
     logo: `${siteConfig.siteUrl}/brand/after630-og-square.png`,
-    description: "Curated small-group trips in India for solo travellers who want to explore and meet new people.",
+    description: "A community bringing people together through local events and group trips in India.",
     ...(siteConfig.instagramUrl ? { sameAs: [siteConfig.instagramUrl] } : {}),
     ...(siteConfig.whatsappNumber
       ? {
