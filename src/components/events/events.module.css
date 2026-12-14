@@ -67,6 +67,17 @@
 .night :global(.sectionText) { color: #eaf3f6; }
 .center { text-align: center; }
 .center :global(.sectionText) { margin-inline: auto; }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.center .actions { justify-content: center; }
+.whatsappIcon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
 .paper {
   padding: clamp(16px, 3vw, 32px);
   background: #fff8e7;

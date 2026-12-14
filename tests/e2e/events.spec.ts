@@ -54,6 +54,27 @@ test("archive redirect and missing events", async ({ page }) => {
   expect((await page.goto("/events/missing"))?.status()).toBe(404);
 });
 
+test("the event landing page opens WhatsApp with an event-specific enquiry", async ({ page, context }) => {
+  await context.route("https://wa.me/**", route => route.fulfill({ body: "WhatsApp test destination" }));
+
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/events/strangers-and-stories-2");
+    const buttons = page.locator("main").getByRole("link", { name: /^Enquire on WhatsApp/ });
+    await expect(buttons).toHaveCount(2);
+    await expect(buttons.first()).toBeInViewport({ ratio: 1 });
+    const href = await buttons.first().getAttribute("href");
+    await expect(buttons.last()).toHaveAttribute("href", href!);
+
+    const [popup] = await Promise.all([page.waitForEvent("popup"), buttons.first().click()]);
+    await expect(popup).toHaveURL(/^https:\/\/wa\.me\/919800000000\?text=/);
+    expect(new URL(popup.url()).searchParams.get("text")).toBe(
+      "Hi After630! I'm interested in *Strangers & Stories 2.0*. Could you share availability and how to join?",
+    );
+    await popup.close();
+  }
+});
+
 test("mobile menu and dark theme carry through to event details", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "light" });

@@ -5,12 +5,15 @@ import Accordion from "@/components/ui/Accordion";
 import Button from "@/components/ui/Button";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import JsonLd from "@/components/seo/JsonLd";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import StoryGame from "@/components/events/StoryGame";
 import { EventFacts } from "@/components/events/UpcomingEvents";
 import styles from "@/components/events/events.module.css";
 import { breadcrumbSchema } from "@/lib/structured-data";
+import { siteConfig } from "@/lib/config";
 import { img, shareImage } from "@/lib/images";
 import { eventStatus, getEvent, publicEvents } from "@/lib/events/repository";
+import { buildEventEnquiryMessage, buildWaLink } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ slug: string }> };
 export const revalidate = 60;
@@ -37,6 +40,16 @@ export default async function EventPage({ params }: Props) {
   const event = getEvent((await params).slug);
   if (!event) notFound();
   const status = eventStatus(event);
+  const isUpcoming = status === "Coming soon";
+  const whatsappHref = buildWaLink(siteConfig.whatsappNumber, buildEventEnquiryMessage(event.title));
+  const enquiryButton = isUpcoming && (whatsappHref ? (
+    <Button href={whatsappHref} external aria-label="Enquire on WhatsApp (opens in a new tab)">
+      <WhatsAppIcon className={styles.whatsappIcon} />
+      Enquire on WhatsApp
+    </Button>
+  ) : (
+    <Button href="/contact">Contact After630</Button>
+  ));
   const crumbs = [
     { name: "Home", path: "/" },
     { name: "Community & Events", path: "/events" },
@@ -54,9 +67,12 @@ export default async function EventPage({ params }: Props) {
             <h1 className={`sectionTitle ${styles.pageTitle}`}>{event.title}</h1>
             <p className="sectionText">{event.description}</p>
             <EventFacts event={event} />
-            {status === "Coming soon" && event.activities.length > 0
-              ? <Button href="#flow">Explore the evening ↓</Button>
-              : <Button href="/events">Explore other events ↗</Button>}
+            <div className={styles.actions}>
+              {enquiryButton}
+              {isUpcoming && event.activities.length > 0
+                ? <Button href="#flow" variant="ghost">Explore the evening ↓</Button>
+                : <Button href="/events" variant={isUpcoming ? "ghost" : "primary"}>Explore other events ↗</Button>}
+            </div>
           </div>
           <Image src={event.cover.src} alt={event.cover.alt} className={styles.photo} width={800} height={600} priority />
         </div>
@@ -96,9 +112,12 @@ export default async function EventPage({ params }: Props) {
     </section>}
     <section className={`${styles.night} ${styles.center}`}>
       <div className="container">
-        <h2 className="sectionTitle">{status === "Coming soon" && event.startsAt ? "Registration updates" : status}</h2>
-        {status === "Coming soon" && <p className="sectionText">Check back here for details on how to join.</p>}
-        <Button href="/events" inverted>Community &amp; Events ↗</Button>
+        <h2 className="sectionTitle">{isUpcoming && event.startsAt ? "Registration updates" : status}</h2>
+        {isUpcoming && <p className="sectionText">Ask the After630 team about availability and how to join.</p>}
+        <div className={styles.actions}>
+          {enquiryButton}
+          <Button href="/events" variant={isUpcoming ? "ghost" : "primary"} inverted>Community &amp; Events ↗</Button>
+        </div>
       </div>
     </section>
   </>;

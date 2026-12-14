@@ -91,6 +91,10 @@ export function buildFutureDatesMessage(tripTitle: string): string {
   );
 }
 
+export function buildEventEnquiryMessage(eventTitle: string): string {
+  return `Hi After630! I'm interested in *${eventTitle}*. Could you share availability and how to join?`;
+}
+
 /** Used for a non-trip-specific status (sold out / postponed / cancelled / completed). */
 export function buildAlternateDatesMessage(tripTitle: string): string {
   return (
