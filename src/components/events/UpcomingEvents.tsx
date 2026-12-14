@@ -15,10 +15,10 @@ export function EventFacts({ event }: { event: CommunityEvent }) {
   });
 
   return <>
-    <p>{event.city} · {event.category}</p>
-    {startsAt && <p><time dateTime={startsAt}>{startLabel}{hasStartTime && " IST"}</time></p>}
-    {event.venue && <p>{event.venue}</p>}
-    {event.priceINR !== undefined && <p>{event.priceINR === 0 ? "Free entry" : "₹" + event.priceINR.toLocaleString("en-IN")}</p>}
+    <p className="sectionText">{event.city} · {event.category}</p>
+    {startsAt && <p className="sectionText"><time dateTime={startsAt}>{startLabel}{hasStartTime && " IST"}</time></p>}
+    {event.venue && <p className="sectionText">{event.venue}</p>}
+    {event.priceINR !== undefined && <p className="sectionText">{event.priceINR === 0 ? "Free entry" : "₹" + event.priceINR.toLocaleString("en-IN")}</p>}
     {(status !== "Coming soon" || !startsAt) && <strong className={styles.status}>{status}</strong>}
   </>;
 }
@@ -28,8 +28,8 @@ export function EventCard({ event }: { event: CommunityEvent }) {
     <Image {...event.cover} width={720} height={510} className={styles.photo} alt={event.cover.alt} />
     <div>
       <p className="eyebrow">{event.partners.map(([name]) => name).join(" × ")}</p>
-      <h3>{event.title}</h3>
-      <p>{event.description}</p>
+      <h3 className={styles.cardTitle}>{event.title}</h3>
+      <p className="sectionText">{event.description}</p>
       <EventFacts event={event} />
       <Button href={`/events/${event.slug}`}>View gathering ↗</Button>
     </div>
@@ -41,9 +41,9 @@ export function UpcomingEvents({ home = false }) {
   const featured = events.find(event => event.featured) ?? events[0];
   return <section className={styles.band} id="upcoming-events">
     <div className="container">
-      <h2>Upcoming community events</h2>
+      <h2 className="sectionTitle">Upcoming community events</h2>
       {featured ? (home ? [featured] : events).map(event => <EventCard key={event.id} event={event} />)
-        : <p>Our next gathering is taking shape. Explore the stories behind our community.</p>}
+        : <p className="sectionText">Our next gathering is taking shape. Explore the stories behind our community.</p>}
       {home && <Button href="/events" variant="ghost">All community events ↗</Button>}
       {!home && !featured && <Button href="#past-experiences">Explore past gatherings ↓</Button>}
     </div>

@@ -1,4 +1,29 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
+
+test("Community uses the site's heading and body typography", async ({ page }) => {
+  const typography = (locator: Locator) => locator.evaluate(element => {
+    const { fontFamily, fontSize, fontWeight, letterSpacing, lineHeight } = getComputedStyle(element);
+    return { fontFamily, fontSize, fontWeight, letterSpacing, lineHeight };
+  });
+
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/about");
+    const pageTitle = await typography(page.getByRole("heading", { level: 1 }));
+    const sectionTitle = await typography(page.getByRole("heading", { name: "Two ways to meet." }));
+    const sectionText = await typography(page.locator("main .sectionText").first());
+
+    await page.goto("/");
+    expect(await typography(page.getByRole("heading", { name: "Upcoming community events" }))).toEqual(sectionTitle);
+
+    for (const route of ["/events", "/events/strangers-and-stories-2"]) {
+      await page.goto(route);
+      expect(await typography(page.getByRole("heading", { level: 1 }))).toEqual(pageTitle);
+      expect(await typography(page.getByRole("heading", { level: 2 }).first())).toEqual(sectionTitle);
+      expect(await typography(page.locator("main .sectionText").first())).toEqual(sectionText);
+    }
+  }
+});
 
 test("community journey and storytelling game", async ({ page }) => {
   const eventDate = page.locator('main time[datetime="2026-12-27"]');

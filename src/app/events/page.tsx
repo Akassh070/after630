@@ -32,8 +32,8 @@ export default function EventsPage() {
       <div className={`container ${styles.split}`}>
         <div>
           <p className="eyebrow">Community &amp; Events</p>
-          <h1>Good people.<br />Great conversations.</h1>
-          <p className={styles.lead}>Find your people over a story, a game or a cup of chai in your city.</p>
+          <h1 className={`sectionTitle ${styles.pageTitle}`}>Good people.<br />Great conversations.</h1>
+          <p className="sectionText">Find your people over a story, a game or a cup of chai in your city.</p>
           <Button href="#upcoming-events">See upcoming events ↓</Button>
         </div>
         <Image src={gathering.src} alt={gathering.alt} className={styles.photo} width={800} height={600} priority />
@@ -43,37 +43,37 @@ export default function EventsPage() {
     <section className={`${styles.band} ${styles.soft}`}>
       <div className={`container ${styles.split}`}>
         <div>
-          <h2>What brings us together</h2>
-          <p>Gatherings we’re planning, from a quiet conversation to a room full of stories.</p>
+          <h2 className="sectionTitle">What brings us together</h2>
+          <p className="sectionText">Gatherings we’re planning, from a quiet conversation to a room full of stories.</p>
         </div>
         <ol className={styles.steps}>{formats.map(([title, copy]) =>
-          <li key={title}><h3>{title}</h3><p>{copy}</p></li>
+          <li key={title}><h3 className={styles.stepTitle}>{title}</h3><p className="sectionText">{copy}</p></li>
         )}</ol>
       </div>
     </section>
     <section className={styles.band} id="past-experiences">
       <div className="container">
         <p className="eyebrow">Past experiences</p>
-        <h2>A few evenings we still talk about.</h2>
+        <h2 className="sectionTitle">A few evenings we still talk about.</h2>
         {past.map(event => <EventCard event={event} key={event.id} />)}
         <div className={styles.split}>
           <div>
             <Image src={gathering.src} alt={gathering.alt} className={styles.photo} width={720} height={540} />
-            <small>Illustration of a community gathering</small>
+            <small className={styles.caption}>Illustration of a community gathering</small>
           </div>
           <div>
-            <h3>The first time we all came together.</h3>
-            <p>Our first gathering brought strangers into the same space to share stories and conversations.</p>
-            <h3>Another gathering. More stories.</h3>
-            <p>Our second experience continued the same spirit, creating a reason to show up, connect and be part of a shared moment.</p>
+            <h3 className={styles.cardTitle}>The first time we all came together.</h3>
+            <p className="sectionText">Our first gathering brought strangers into the same space to share stories and conversations.</p>
+            <h3 className={styles.cardTitle}>Another gathering. More stories.</h3>
+            <p className="sectionText">Our second experience continued the same spirit, creating a reason to show up, connect and be part of a shared moment.</p>
           </div>
         </div>
       </div>
     </section>
     {siteConfig.instagramUrl && <section className={`${styles.night} ${styles.center}`}>
       <div className="container">
-        <h2>Until we meet.</h2>
-        <p>Find our next gathering on Instagram.</p>
+        <h2 className="sectionTitle">Until we meet.</h2>
+        <p className="sectionText">Find our next gathering on Instagram.</p>
         <Button href={siteConfig.instagramUrl} external inverted>Follow After630 ↗</Button>
       </div>
     </section>}

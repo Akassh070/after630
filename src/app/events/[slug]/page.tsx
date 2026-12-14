@@ -51,8 +51,8 @@ export default async function EventPage({ params }: Props) {
         <div className={styles.split}>
           <div>
             <p className="eyebrow">{event.partners.map(([name]) => name).join(" × ")}</p>
-            <h1>{event.title}</h1>
-            <p className={styles.lead}>{event.description}</p>
+            <h1 className={`sectionTitle ${styles.pageTitle}`}>{event.title}</h1>
+            <p className="sectionText">{event.description}</p>
             <EventFacts event={event} />
             {status === "Coming soon" && event.activities.length > 0
               ? <Button href="#flow">Explore the evening ↓</Button>
@@ -64,40 +64,40 @@ export default async function EventPage({ params }: Props) {
     </section>
     <section className={styles.band}>
       <div className={`container ${styles.split}`}>
-        <h2>{event.game ? "Who will you be for the evening?" : "About the gathering"}</h2>
-        <p className={styles.lead}>{event.intro}</p>
+        <h2 className="sectionTitle">{event.game ? "Who will you be for the evening?" : "About the gathering"}</h2>
+        <p className="sectionText">{event.intro}</p>
       </div>
     </section>
     {event.game && <StoryGame {...event.game} />}
     {!!event.activities.length && <section id="flow" className={styles.band}>
       <div className={`container ${styles.split}`}>
         <div>
-          <h2>How the evening unfolds</h2>
+          <h2 className="sectionTitle">How the evening unfolds</h2>
           <Image src={gathering.src} alt={gathering.alt} className={styles.photo} width={720} height={540} />
         </div>
         <ol className={styles.steps}>{event.activities.map(([title, copy]) =>
-          <li key={title}><h3>{title}</h3><p>{copy}</p></li>
+          <li key={title}><h3 className={styles.stepTitle}>{title}</h3><p className="sectionText">{copy}</p></li>
         )}</ol>
       </div>
     </section>}
     {!!event.partners.length && <section className={`${styles.band} ${styles.soft}`}>
       <div className="container">
-        <h2>Meet the communities</h2>
+        <h2 className="sectionTitle">Meet the communities</h2>
         <div className={styles.split}>{event.partners.map(([name, copy]) =>
-          <div key={name}><h3>{name}</h3><p>{copy}</p></div>
+          <div key={name}><h3 className={styles.cardTitle}>{name}</h3><p className="sectionText">{copy}</p></div>
         )}</div>
       </div>
     </section>}
     {!!event.faq.length && <section className={styles.band}>
       <div className="container">
-        <h2>Before you join</h2>
+        <h2 className="sectionTitle">Before you join</h2>
         <Accordion items={event.faq.map(([title, content]) => ({ id: title, title, content }))} />
       </div>
     </section>}
     <section className={`${styles.night} ${styles.center}`}>
       <div className="container">
-        <h2>{status === "Coming soon" && event.startsAt ? "Registration updates" : status}</h2>
-        {status === "Coming soon" && <p>Check back here for details on how to join.</p>}
+        <h2 className="sectionTitle">{status === "Coming soon" && event.startsAt ? "Registration updates" : status}</h2>
+        {status === "Coming soon" && <p className="sectionText">Check back here for details on how to join.</p>}
         <Button href="/events" inverted>Community &amp; Events ↗</Button>
       </div>
     </section>
