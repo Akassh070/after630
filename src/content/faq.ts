@@ -37,7 +37,7 @@ export const faqItems: { category: FaqCategory; question: string; answer: string
     category: "About",
     question: "I don't live near the departure city. Can I still join?",
     answer:
-      "Yes. Travellers can join from anywhere, including Ahmedabad, Delhi, Jaipur, Mumbai, Pune and Bengaluru. Each trip starts from a set meeting point (Chandigarh for our Himachal trip), and you plan your own travel there. If you're coming from far away, arriving the day before is the easiest option.",
+      "Yes. Travellers can join from anywhere, including Ahmedabad, Delhi, Jaipur, Mumbai, Pune and Bengaluru. Each trip starts from a set meeting point, and you plan your own travel there. If you're coming from far away, arriving the day before is the easiest option.",
   },
 
   // Booking & Payments
@@ -160,7 +160,7 @@ export const homeFaqItems = [
       "Pick a trip and tap Enquire on WhatsApp. WhatsApp opens with your trip details filled in. Send it, and we'll share the payment details. Your seat is confirmed as soon as payment is received.",
   },
   {
-    question: "I'm not from Chandigarh. Can I still join?",
+    question: "Can I join from another city?",
     answer:
       "Yes. You can join from Ahmedabad, Delhi, Jaipur, Mumbai, Pune, Bengaluru or anywhere else. Each trip has a set meeting point, and you plan your own travel to reach it.",
   },

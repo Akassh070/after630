@@ -18,7 +18,7 @@ test.describe("Trip Details — gallery, itinerary, booking", () => {
 
   test("itinerary accordion toggles aria-expanded and Expand all opens every day", async ({ page }) => {
     await page.goto("/trips/15-strangers-and-stories");
-    const dayTwoTrigger = page.getByRole("button", { name: /Meadows, sound healing and a waterfall/ });
+    const dayTwoTrigger = page.getByRole("button", { name: /Deohri village and the Pundrik Lake trek/ });
     await expect(dayTwoTrigger).toHaveAttribute("aria-expanded", "false");
     await dayTwoTrigger.click();
     await expect(dayTwoTrigger).toHaveAttribute("aria-expanded", "true");
@@ -80,25 +80,14 @@ test.describe("Trip Details — gallery, itinerary, booking", () => {
     await expect(booking.getByText("Postponed").first()).toBeVisible();
   });
 
-  test("live trip: Enquire on WhatsApp opens WhatsApp with the trip message, and no message preview remains", async ({ page }) => {
+  test("Sainj Valley offers updates without the cancelled departure or brochure", async ({ page, request }) => {
     await page.goto("/trips/15-strangers-and-stories");
     const booking = page.getByRole("complementary", { name: "Book this trip" });
-    await expect(booking.getByText("Booking open")).toBeVisible();
-    const href = await booking.getByRole("link", { name: "Enquire on WhatsApp", exact: true }).getAttribute("href");
-    expect(new URL(href!).searchParams.get("text")).toContain(
-      "I'm interested in the *15 Strangers & Stories* Himachal trip (12–16 December 2026) from Chandigarh.",
-    );
-    await expect(page.getByRole("button", { name: /Preview or copy message/ })).toHaveCount(0);
-  });
-  test("itinerary PDF can be downloaded from the itinerary and the booking card", async ({ page, request }) => {
-    await page.goto("/trips/15-strangers-and-stories");
-    const links = page.getByRole("link", { name: /Download itinerary \(PDF/ });
-    await expect(links).toHaveCount(2);
-    const href = await links.first().getAttribute("href");
-    expect(href).toBe("/downloads/after630-himachal-15-strangers-and-stories-dec-2026.pdf");
-    await expect(links.first()).toHaveAttribute("download", /\.pdf$/);
-    const res = await request.get(href!);
-    expect(res.status()).toBe(200);
-    expect(res.headers()["content-type"]).toContain("application/pdf");
+    await expect(booking.getByText("New dates coming")).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/15,999|December 2026|Booking open/);
+    await expect(page.getByRole("link", { name: /Download itinerary/ })).toHaveCount(0);
+    expect((await request.get("/downloads/after630-himachal-15-strangers-and-stories-dec-2026.pdf")).status()).toBe(404);
+    await expect(page.locator("#itinerary button[aria-expanded]")).toHaveCount(5);
+    await expect(page.locator("main video")).toHaveCount(2);
   });
 });

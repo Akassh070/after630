@@ -29,7 +29,7 @@ test.describe("Hover feedback — desktop mouse", () => {
 
   test("accordion trigger background changes on hover", async ({ page }) => {
     await page.goto("/trips/15-strangers-and-stories");
-    const trigger = page.getByRole("button", { name: /Meadows, sound healing and a waterfall/ });
+    const trigger = page.getByRole("button", { name: /Deohri village and the Pundrik Lake trek/ });
 
     const before = await trigger.evaluate((el) => getComputedStyle(el).backgroundColor);
     await trigger.hover();

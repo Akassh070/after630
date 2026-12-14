@@ -19,7 +19,7 @@ test.describe("core navigation", () => {
     await page.getByRole("link", { name: "View trip: 15 Strangers & Stories" }).click();
     await expect(page).toHaveURL(/\/trips\/15-strangers-and-stories$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "15 Strangers & Stories: A 5-Day Himachal Group Trip from Chandigarh",
+      "15 Strangers & Stories: Three days in Sainj Valley from Delhi",
     );
   });
 

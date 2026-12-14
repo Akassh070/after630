@@ -17,27 +17,24 @@ export const realTrips: Trip[] = [
     id: "15-strangers-and-stories",
     slug: "15-strangers-and-stories",
     title: "15 Strangers & Stories",
-    tagline: "The Himachal Experience",
-    subtitle: "A 5-Day Himachal Group Trip from Chandigarh",
-    seoTitle: "Himachal Group Trip from Chandigarh · 12–16 Dec",
-    seoDescription:
-      "Join a 5-day, solo-friendly group trip to Himachal's Sainj Valley, 12–16 Dec. Meadow treks, Pundrik Rishi Lake, a waterfall and bonfire nights. From ₹15,999.",
+    tagline: "Sainj Valley, Himachal Pradesh",
+    subtitle: "Three days in Sainj Valley from Delhi",
+    seoTitle: "15 Strangers & Stories · Sainj Valley from Delhi",
+    seoDescription: "Explore Sainj Valley with After630. Three days in Himachal, two nights near Raila and overnight travel from Delhi both ways. Ask about upcoming dates.",
     audience: [
-      "Solo travellers who'd rather go with a group than plan everything alone. Come on your own or bring a friend.",
-      "Travellers aged 20 to 40 who want to meet new people through shared activities, not just sightseeing.",
-      "Anyone who wants mountain air without a tough expedition. The longest planned trek takes about 2 to 2½ hours, and outdoor activities are optional.",
-      "People travelling from Delhi, Jaipur, Ahmedabad, Mumbai, Pune or Bengaluru who can reach Chandigarh for the group departure.",
+      "Come solo or bring a friend. Meet the group over village challenges, music and a movie under one roof.",
+      "Plan for two overnight drives and a day on foot near Pundrik Lake. Ask us about the trail before you decide.",
     ],
-    destinations: ["Sainj Valley", "Himachal Pradesh"],
-    place: "Sainj Valley, Himachal Pradesh · Secret stay",
+    destinations: ["Sainj Valley", "Himachal Pradesh", "Raila", "Deohri", "Shangarh", "Shenshar"],
+    place: "Sainj Valley, Himachal Pradesh",
     category: "mountain",
     region: "north",
     tone: "Mountain group trip",
-    status: "published",
-    duration: { days: 5, nights: 4 },
-    blurb: "Come solo. Meet strangers. Make memories. Five days in Himachal's Sainj Valley with up to 15 fellow explorers: meadow treks, a lake trek, a waterfall, bonfire nights and a DJ party.",
+    status: "coming-soon",
+    duration: { days: 3, nights: 2 },
+    blurb: "Three days in Sainj Valley, two nights near Raila. Follow village trails, share stories by the bonfire and settle in for Tamasha Night. Overnight travel from Delhi both ways.",
     description:
-      "Not just a getaway. A mountain experience. This is a 5-day, 4-night group trip from Chandigarh to a secret mountain stay in Sainj Valley, Himachal Pradesh, with a limited group of 15 explorers. It's built for people coming on their own, so you won't be the only one who doesn't know anyone.\n\nThe days are planned but unhurried: a short meadow trek to a sound healing session, an afternoon at a waterfall, team challenges in the villages of Shenshar and Deori, a trek to Pundrik Rishi Lake and a meadow walk to a 360° viewpoint. Evenings bring bonfires, live music, a Tamasha movie night and a DJ party on the last night.\n\nYou'll stay at the After630 Mountain House, four travellers to a room with a separate bed each. Bus transport from Chandigarh and back, four nights' stay, breakfasts, dinners and every planned activity are included. The exact village and stay are kept private: confirmed travellers receive the meeting, stay and safety details before departure.",
+      "Leave Delhi in the evening and wake up in the hills of Himachal. Over three days, walk the meadows above Raila, team up for challenges in Deohri and explore the trail towards Pundrik Lake. The first evening brings live music by the fire. On the second, we’ll watch Tamasha together.\n\nThe plan includes two nights near Raila plus two nights on the road. Dates, price, accommodation and transport are still being finalised. The stops below may change with weather, road access and the pace of the group.",
     images: himachalPhotos.map((photo) => ({ ...photo, licensedForUse: true })),
     videos: [
       { ...video("himachal-sunset-dog"), caption: "Sunset from the meadow" },
@@ -46,58 +43,44 @@ export const realTrips: Trip[] = [
     fallbackImage: "/brand/after630-og-square.png",
     itinerary: [
       {
+        day: 0,
+        title: "Overnight from Delhi to Raila",
+        description: "We plan to leave Delhi at 6 pm. Joining in Chandigarh? Expect a pickup between midnight and 2 am the following morning. We’ll confirm the meeting points and times before departure.",
+      },
+      {
         day: 1,
-        title: "12 December · The journey begins: Chandigarh to Sainj Valley",
-        description:
-          "Meet at Chandigarh Railway Station by 9:30 am for the 10:00 am departure. Our group of 15 explorers travels by bus to the secret mountain stay in Sainj Valley, arriving around 5:00–6:00 pm depending on road and traffic conditions. Settle in with tea and refreshments, followed by dinner, live music and a bonfire.",
+        title: "Raila meadows, waterfall and bonfire",
+        description: "Arrive near Raila around 7 am, freshen up and have breakfast. Walk out to the meadows for sweeping mountain views, then return for lunch at your own expense. Visit Rupi Raila Waterfall and Laxmi Narayan Temple, with a village walk if time allows. After dinner, gather for live music, games and a bonfire.",
       },
       {
         day: 2,
-        title: "13 December · Meadows, sound healing and a waterfall",
-        description:
-          "After breakfast, take a short trek to a scenic meadow for a peaceful sound healing session. Return to the stay for a lunch break (lunch is not included), then head out to explore a waterfall. Back by late evening for dinner, a Tamasha movie night, live music and a bonfire.",
+        title: "Deohri village and the Pundrik Lake trek",
+        description: "After breakfast, get to know Deohri through small team challenges. In the afternoon, trek towards Pundrik Lake and the waterfall if trail conditions allow. Return for dinner and Tamasha Night, our group movie screening.",
       },
       {
         day: 3,
-        title: "14 December · Village discovery and the Pundrik Rishi Lake trek",
-        description:
-          "After breakfast, explore the villages of Shenshar and Deori in Sainj Valley through fun team challenges and discovery tasks, and take an approximately 2–2.5 hour trek to Pundrik Rishi Lake. Spend the day discovering local life and nature, then return to the stay for dinner, live music and a bonfire.",
+        title: "Shangarh, Shenshar and the road home",
+        description: "Pack up after breakfast and explore Shangarh’s meadows. If the roads and timing allow, continue to Shenshar village and Manurishi Temple. Have dinner before the overnight drive back to Delhi.",
       },
       {
         day: 4,
-        title: "15 December · Mountain views and DJ night",
-        description:
-          "After breakfast, set out on a scenic meadow trek to a panoramic 360° viewpoint. Return to the stay to relax and recharge. In the evening, enjoy a DJ party, dancing and celebration, followed by dinner, live music and a bonfire.",
-      },
-      {
-        day: 5,
-        title: "16 December · Until the next journey",
-        description:
-          "Enjoy breakfast, check out in the morning and begin the return trip. Drop-off is at Chandigarh Railway Station, arriving in the afternoon or evening depending on road, traffic and weather conditions.",
+        title: "Morning arrival in Delhi",
+        description: "We expect to reach Delhi in the morning. Wait for the confirmed arrival window before arranging onward travel.",
       },
     ],
     inclusions: [
-      "Round-trip group bus transport from Chandigarh Railway Station to the Himachal stay and back.",
-      "4 nights' accommodation at the mountain stay.",
-      "4 breakfasts (13–16 December) and 4 dinners (12–15 December).",
-      "Planned group experiences: meadow trek, sound healing session, waterfall visit, village exploration challenges, panoramic viewpoint visit, bonfire, live music, movie night and group party.",
-      "On-trip coordination by the After630 team.",
+      "Two nights near Raila, subject to final stay confirmation.",
+      "Three breakfasts and three dinners, including dinner before the return drive.",
+      "Planned group travel from Delhi and back, with local transfers. Vehicle and route to be confirmed.",
     ],
     exclusions: [
-      "Lunch on all trip days.",
-      "Personal expenses, snacks, beverages and shopping.",
-      "Any activity, service or expense not specifically listed under inclusions.",
-      "Medical expenses, travel insurance and emergency evacuation costs.",
-      "Your travel to and from Chandigarh.",
+      "Lunches, snacks, drinks and personal expenses.",
+      "Entry, guide and activity fees unless listed in the final package.",
     ],
     travelStay: [
-      { label: "Meeting point", value: "Chandigarh Railway Station, 12 December. Arrive by 9:30 am, at least 30 minutes before the 10:00 am departure. Late arrival may mean missing the bus; no separate transfer is provided." },
-      { label: "Drop-off", value: "Chandigarh Railway Station on 16 December, arriving in the afternoon or evening depending on road and weather conditions." },
-      { label: "Transport", value: "Group bus from Chandigarh to the stay and back." },
-      { label: "Room sharing", value: "Each room is shared by 4 travellers, and every traveller has their own separate bed." },
-      { label: "Meals", value: "4 breakfasts and 4 dinners. Menus and timings may vary. Lunch, snacks and personal beverages are not included." },
-      { label: "Group size", value: "A limited group of 15 explorers." },
-      { label: "Stay details", value: "The exact village and stay are kept private. Confirmed travellers receive the meeting, stay and safety details before departure." },
+      { label: "Delhi", value: "Planned departure at 6 pm on Day 0, returning on the morning of Day 4." },
+      { label: "Chandigarh", value: "Pickup planned between midnight and 2 am on Day 1. A return drop is still to be confirmed." },
+      { label: "Stay", value: "Three days and two nights in the valley, plus two overnight journeys. The property and room arrangements will be confirmed later." },
     ],
     packing: [
       { label: "Warm layers", value: "Thermal wear, fleece or sweater, warm jacket, cap, gloves and warm socks." },
@@ -105,83 +88,25 @@ export const realTrips: Trip[] = [
       { label: "Footwear", value: "Comfortable, sturdy trekking shoes with good grip. Avoid new or slippery shoes." },
       { label: "Personal essentials", value: "Reusable water bottle, personal medicines, toiletries, power bank and valid photo ID." },
     ],
-    packingNote:
-      "Snowfall is possible but not guaranteed, and mountain weather can change quickly. Keep a warm layer and rain protection handy.",
     faq: [
       {
-        question: "Can I join this Himachal trip solo?",
-        answer: "Yes. The trip is designed for people coming on their own, and the group is capped at 15 travellers so it's easy to get to know everyone. You're also welcome to come with a friend.",
+        question: "Can I join solo?",
+        answer: "Yes. The village challenges, games and shared evenings are designed to help everyone meet.",
       },
       {
-        question: "Who is this trip for?",
-        answer: "It's planned for travellers aged 20 to 40 who enjoy the outdoors and meeting new people. You don't need trekking experience. The longest planned trek takes about 2 to 2½ hours.",
+        question: "How difficult is the Pundrik Lake trek?",
+        answer: "We’re checking the route, distance, walking time and guide requirements with the local host. We may change the walk if conditions are unsuitable.",
       },
       {
-        question: "Where does the trip start and end?",
-        answer: "At Chandigarh Railway Station. Arrive by 9:30 am on 12 December for the 10:00 am departure. We return there on 16 December, arriving in the afternoon or evening depending on road conditions.",
+        question: "Can I get dropped off in Chandigarh?",
+        answer: "Only the pickup is planned so far. Please check with us before arranging your return connection.",
       },
       {
-        question: "I live in Delhi, Mumbai, Bengaluru or another city. How do I join?",
-        answer: "Plan your own travel to Chandigarh Railway Station so you arrive by 9:30 am on 12 December. If you're coming from far away, consider reaching Chandigarh the day before. For the return, book onward travel from Chandigarh no earlier than the evening of 16 December. Your travel to and from Chandigarh isn't included in the price.",
-      },
-      {
-        question: "Where exactly are we going?",
-        answer: "To Sainj Valley in Himachal Pradesh. The exact village and stay name are kept private in public listings, and confirmed travellers receive the meeting, stay and safety details before departure.",
-      },
-      {
-        question: "Will there be snow in December?",
-        answer: "Snowfall is possible in Himachal at this time of year, but it can't be predicted or guaranteed. Come prepared for cold, possible rain and changing mountain weather: warm winter clothing, rain protection and shoes with good grip.",
-      },
-      {
-        question: "What does ₹15,999 cover?",
-        answer: "It covers everything in the inclusions list: return group bus transport from Chandigarh, four nights' stay, four breakfasts, four dinners and all planned activities. Lunches, personal expenses, travel insurance and travel to Chandigarh are extra. The team confirms the final amount, including any applicable taxes, before you pay.",
-      },
-      {
-        question: "How long are the treks?",
-        answer: "The longest planned trek, to Pundrik Rishi Lake, takes approximately 2 to 2.5 hours. The other walks are shorter meadow treks. You'll need comfortable trekking shoes with good grip, suitable clothing, water and a reasonable level of walking fitness. The actual route and duration may vary with conditions, and outdoor activities are voluntary.",
-      },
-      {
-        question: "What happens if the weather changes?",
-        answer: "Safety comes first. If heavy rain, snow, slippery trails, road conditions or any other safety concern makes a trek or outdoor activity risky, the team may cancel or modify it. A suitable alternative will be planned wherever reasonably possible, though it may differ from the original plan.",
-      },
-      {
-        question: "Is there first aid on the trip?",
-        answer: "The team carries a basic first-aid kit for minor cuts, scrapes and routine needs, and may have a limited supply of common over-the-counter medicines for things like a cold, fever, headache or vomiting. These aren't a substitute for medical care, availability isn't guaranteed, and medicines are only given with your knowledge and consent. Please bring your own prescribed medicines. In an emergency, the group may need local medical help; those medical and transport costs aren't included.",
-      },
-      {
-        question: "What health information should I share?",
-        answer: "Before booking or departure, tell the team about any serious medical condition, allergy, mobility limitation, ongoing treatment, medication requirement or other health concern that could affect your participation.",
-      },
-      {
-        question: "When is my booking confirmed?",
-        answer: "Your seat is confirmed only after the required payment has been received and the After630 team has sent you a written confirmation.",
-      },
-      {
-        question: "What is the cancellation policy?",
-        answer: "Send your cancellation in writing on WhatsApp. Refunds depend on how far ahead of the 12 December departure you cancel: 90% of the package amount at 30 days or more, 50% at 15–29 days, 25% at 7–14 days, and no refund within 7 days or for no-shows. Non-refundable third-party and payment gateway charges, if any, may be deducted. Full details are on the Cancellation & Refunds page.",
+        question: "When can I book?",
+        answer: "Dates and pricing are coming soon. Message us on WhatsApp for updates. An enquiry does not reserve a seat.",
       },
     ],
-    departures: [
-      {
-        id: "himachal-december-2026",
-        localDate: "2026-12-12",
-        endDate: "2026-12-16",
-        status: "available",
-        origins: [
-          {
-            city: "Chandigarh",
-            packages: [{ id: "himachal-package", name: "Himachal Experience", priceINR: 15_999 }],
-          },
-        ],
-      },
-    ],
-    // Owner-supplied itinerary PDF (DEC HIMACHAL TRIP 2026.pdf, 18 Nov 2026),
-    // published as-is at the owner's request.
-    brochure: {
-      href: "/downloads/after630-himachal-15-strangers-and-stories-dec-2026.pdf",
-      fileName: "After630 - 15 Strangers & Stories - Himachal Dec 2026.pdf",
-      sizeLabel: "1.9 MB",
-    },
+    departures: [],
     published: true,
     featured: true,
   },

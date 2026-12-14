@@ -308,7 +308,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
         {mode === "future-dates" && (
           <div className={styles.bookingFields}>
             <p style={{ fontSize: 12, color: "var(--color-muted)", margin: "0 0 14px", lineHeight: 1.7 }}>
-              The next departure, pickup city and price for this trip will be announced soon.
+              Message us for dates, pickup details and pricing. This enquiry does not reserve a seat.
             </p>
             <Button href={waLink ?? "/contact"} external={Boolean(waLink)} variant="primary" fullWidth>
               {ctaLabel}

@@ -18,7 +18,7 @@ export default function Itinerary({ days, brochure }: { days: TripItineraryDay[]
       </span>
     ),
     content: <p style={{ margin: 0 }}>{day.description}</p>,
-    defaultOpen: day.day === 1,
+    defaultOpen: day === days[0],
   }));
 
   return (
