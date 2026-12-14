@@ -2,7 +2,7 @@ import type { Trip, TripDeparture } from "./types";
 
 export type EnquiryMode =
   | "enquire" // has at least one available departure → full selector + WhatsApp enquiry
-  | "scheduled" // dates are announced, with availability and pricing handled over WhatsApp
+  | "scheduled" // dates are announced, with availability confirmed over WhatsApp
   | "future-dates" // no departures yet → "Ask About Future Dates"
   | "sold-out"
   | "postponed"
@@ -49,13 +49,15 @@ export function getTripDepartureLabels(trip: Trip): string[] {
   )];
 }
 
-/** Cheapest confirmed package price across a trip's available departures, or undefined if none is set. */
+/** Cheapest available package price, or the advertised trip price if no packages are priced. */
 export function getStartingPriceINR(trip: Trip): number | undefined {
-  const prices = trip.departures
-    .filter((d) => d.status === "available")
+  const departures = getAvailableDepartures(trip);
+  if (!departures.length) return undefined;
+
+  const prices = departures
     .flatMap((d) => d.origins.flatMap((o) => o.packages.map((p) => p.priceINR)))
     .filter((price): price is number => typeof price === "number");
-  return prices.length ? Math.min(...prices) : undefined;
+  return prices.length ? Math.min(...prices) : trip.priceINR;
 }
 
 export function formatPriceINR(priceINR?: number): string {

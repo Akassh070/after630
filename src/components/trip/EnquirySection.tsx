@@ -27,7 +27,7 @@ import styles from "./trip.module.css";
 
 const MODE_COPY: Record<EnquiryMode, { tag: string; help: string }> = {
   enquire: { tag: "Booking open", help: "Message us on WhatsApp to check availability. Your seat is confirmed once payment is received." },
-  scheduled: { tag: "Dates announced", help: "Ask us on WhatsApp about availability, pickup and pricing." },
+  scheduled: { tag: "Dates announced", help: "Ask us on WhatsApp about availability and pickup details." },
   "future-dates": { tag: "New dates coming", help: "The next departure for this trip will be announced soon. Message us to hear first." },
   "sold-out": { tag: "Sold out", help: "This departure is full. Ask us about other dates or similar trips." },
   postponed: { tag: "Postponed", help: "This trip's dates are being revised. Ask us for the latest update." },
@@ -60,7 +60,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
   const packages = selectedOrigin?.packages ?? [];
   const selectedPackage = packages.find((p) => p.id === packageId);
 
-  const fallbackStartingPrice = getStartingPriceINR(trip);
+  const pricePerPerson = selectedPackage?.priceINR ?? getStartingPriceINR(trip);
   const totalPrice = selectedPackage?.priceINR !== undefined ? selectedPackage.priceINR * travellers : undefined;
   const { days, nights } = trip.duration ?? {};
   const durationText = days ? (nights ? `${days} days / ${nights} nights` : `${days} days`) : null;
@@ -148,11 +148,11 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
       <aside id="book" className={styles.booking} ref={bookingRef} aria-label="Book this trip">
         <div className={styles.bookingTop}>
           <span className={styles.bookingTag}>◌ {copy.tag}</span>
-          {mode === "enquire" ? (
+          {mode === "enquire" || (scheduleOnly && pricePerPerson !== undefined) ? (
             <>
-              <div className={styles.bookingLabel}>{hasFixedPackage ? "Price per person" : "Starting from"}</div>
+              <div className={styles.bookingLabel}>{hasFixedPackage || scheduleOnly ? "Price per person" : "Starting from"}</div>
               <div className={styles.bookingPrice}>
-                {formatPriceINR(selectedPackage?.priceINR ?? fallbackStartingPrice)}
+                {formatPriceINR(pricePerPerson)}
               </div>
             </>
           ) : (
@@ -383,7 +383,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
         <div>
           <span>{copy.tag}</span>
           <strong>
-            {mode === "enquire" ? formatPriceINR(selectedPackage?.priceINR ?? fallbackStartingPrice) : "Price on request"}
+            {formatPriceINR(canEnquire ? pricePerPerson : undefined)}
           </strong>
         </div>
         {waLink ? (

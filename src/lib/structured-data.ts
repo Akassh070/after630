@@ -90,7 +90,7 @@ export function tripSchema(trip: Trip) {
           },
         }
       : {}),
-    ...(price !== undefined && departure
+    ...(price !== undefined && departure && trip.status !== "dates-announced"
       ? {
           offers: {
             "@type": "Offer",

@@ -95,6 +95,8 @@ export type Trip = {
   category: TripCategory;
   tone: string;
   status: TripStatus;
+  /** Per-person price in whole rupees when departures have no priced packages. */
+  priceINR?: number;
   duration?: { days?: number; nights?: number };
   description?: string;
   blurb: string;

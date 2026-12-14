@@ -35,6 +35,7 @@ export const events: CommunityEvent[] = [
     category: "Evening storytelling meetup",
     status: "Coming soon",
     startsAt: "2026-12-27",
+    priceINR: 299,
     cover: img("pages-archive-02-shared-table"),
     description: "Some explore the world through books. Some through travel. For one evening, we explore it together.",
     intro: "Come as a reader, a traveller or someone curious about meeting people. Start with an imaginary identity. Your group will build and perform a story together before the conversation turns to real life.",

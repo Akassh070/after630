@@ -82,14 +82,22 @@ test.describe("Trip Details — gallery, itinerary, booking", () => {
 
   test("Sainj Valley lists both January departures and includes the selected date in the enquiry", async ({ page, request }) => {
     const dates = ["14–18 January 2027", "22–26 January 2027"];
-    await page.goto("/trips?month=2027-01");
     const tripCard = page.getByRole("link", { name: "View trip: 15 Strangers & Stories" });
+    await page.goto("/");
+    const featuredTrip = page.locator("#upcoming :is(article, a)").filter({
+      has: page.getByRole("heading", { name: "15 Strangers & Stories", exact: true }),
+    });
+    await expect(featuredTrip.getByText("₹9,999", { exact: true })).toBeVisible();
+
+    await page.goto("/trips?month=2027-01");
+    await expect(tripCard.getByText("₹9,999", { exact: true })).toBeVisible();
     for (const date of dates) await expect(tripCard.getByText(date, { exact: true })).toBeVisible();
 
     await page.goto("/trips/15-strangers-and-stories");
     const booking = page.getByRole("complementary", { name: "Book this trip" });
     await expect(booking.getByText("Dates announced")).toBeVisible();
-    await expect(booking.getByText("On request", { exact: true })).toBeVisible();
+    await expect(booking.getByText("Price per person", { exact: true })).toBeVisible();
+    await expect(booking.getByText("₹9,999", { exact: true })).toBeVisible();
     const departure = booking.getByLabel("Choose departure");
     const enquiry = booking.getByRole("link", { name: "Enquire on WhatsApp", exact: true });
     for (const date of dates) {
@@ -104,5 +112,9 @@ test.describe("Trip Details — gallery, itinerary, booking", () => {
     expect((await request.get("/downloads/after630-himachal-15-strangers-and-stories-dec-2026.pdf")).status()).toBe(404);
     await expect(page.locator("#itinerary button[aria-expanded]")).toHaveCount(5);
     await expect(page.locator("main video")).toHaveCount(2);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator("main strong").filter({ hasText: /^₹9,999$/ })).toBeInViewport();
   });
 });

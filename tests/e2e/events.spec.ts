@@ -30,13 +30,16 @@ test("community journey and storytelling game", async ({ page }) => {
   const upcomingStatus = page.locator("#upcoming-events").getByText("Coming soon", { exact: true });
   await page.goto("/");
   await expect(eventDate).toHaveText("Sunday, 27 December 2026");
+  await expect(page.locator("#upcoming-events").getByText("₹299", { exact: true })).toBeVisible();
   await expect(upcomingStatus).toHaveCount(0);
   await page.locator("#hero").getByRole("link", { name: /Community/ }).click();
   await expect(eventDate).toHaveText("Sunday, 27 December 2026");
+  await expect(page.locator("#upcoming-events").getByText("₹299", { exact: true })).toBeVisible();
   await expect(upcomingStatus).toHaveCount(0);
   await page.getByRole("link", { name: /View gathering/ }).click();
   await expect(page).toHaveURL(/\/events\/strangers-and-stories-2$/);
   await expect(eventDate).toHaveText("Sunday, 27 December 2026");
+  await expect(page.locator("main").getByText("₹299", { exact: true })).toBeVisible();
   await expect(page.getByText("Coming soon", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Registration updates" })).toBeVisible();
   await expect(page.locator("#flow li")).toHaveCount(7);

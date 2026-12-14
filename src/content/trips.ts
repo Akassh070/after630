@@ -31,10 +31,11 @@ export const realTrips: Trip[] = [
     region: "north",
     tone: "Mountain group trip",
     status: "dates-announced",
+    priceINR: 9999,
     duration: { days: 3, nights: 2 },
     blurb: "Three days in Sainj Valley, two nights near Raila. Follow village trails, share stories by the bonfire and settle in for Tamasha Night. Overnight travel from Delhi both ways.",
     description:
-      "Leave Delhi in the evening and wake up in the hills of Himachal. Over three days, walk the meadows above Raila, team up for challenges in Deohri and explore the trail towards Pundrik Lake. The first evening brings live music by the fire. On the second, we’ll watch Tamasha together.\n\nThe plan includes two nights near Raila plus two nights on the road. Ask us about pricing, accommodation and transport. The stops below may change with weather, road access and the pace of the group.",
+      "Leave Delhi in the evening and wake up in the hills of Himachal. Over three days, walk the meadows above Raila, team up for challenges in Deohri and explore the trail towards Pundrik Lake. The first evening brings live music by the fire. On the second, we’ll watch Tamasha together.\n\nThe plan includes two nights near Raila plus two nights on the road. Ask us about accommodation and transport. The stops below may change with weather, road access and the pace of the group.",
     images: himachalPhotos.map((photo) => ({ ...photo, licensedForUse: true })),
     videos: [
       { ...video("himachal-sunset-dog"), caption: "Sunset from the meadow" },
@@ -103,7 +104,7 @@ export const realTrips: Trip[] = [
       },
       {
         question: "When can I book?",
-        answer: "Choose your preferred January departure and message us on WhatsApp for availability and pricing. An enquiry does not reserve a seat.",
+        answer: "Choose your preferred January departure and message us on WhatsApp to check availability. An enquiry does not reserve a seat.",
       },
     ],
     departures: [
