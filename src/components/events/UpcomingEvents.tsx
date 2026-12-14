@@ -5,11 +5,17 @@ import { eventStatus, publicEvents, upcomingEvents } from "@/lib/events/reposito
 import styles from "./events.module.css";
 
 export function EventFacts({ event }: { event: CommunityEvent }) {
+  const { startsAt } = event;
+  const hasStartTime = startsAt?.includes("T");
+  const startLabel = startsAt && new Date(startsAt).toLocaleString("en-IN", {
+    dateStyle: hasStartTime ? "long" : "full",
+    timeStyle: hasStartTime ? "short" : undefined,
+    timeZone: "Asia/Kolkata",
+  });
+
   return <>
     <p>{event.city} · {event.category}</p>
-    {event.startsAt && <p><time dateTime={event.startsAt}>{new Date(event.startsAt).toLocaleString("en-IN", {
-      dateStyle: "long", timeStyle: "short", timeZone: "Asia/Kolkata",
-    })} IST</time></p>}
+    {startsAt && <p><time dateTime={startsAt}>{startLabel}{hasStartTime && " IST"}</time></p>}
     {event.venue && <p>{event.venue}</p>}
     {event.priceINR !== undefined && <p>{event.priceINR === 0 ? "Free entry" : "₹" + event.priceINR.toLocaleString("en-IN")}</p>}
     <strong className={styles.status}>{eventStatus(event)}</strong>

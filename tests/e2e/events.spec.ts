@@ -1,10 +1,14 @@
 import { test, expect } from "@playwright/test";
 
 test("community journey and storytelling game", async ({ page }) => {
+  const eventDate = page.locator('main time[datetime="2026-12-27"]');
   await page.goto("/");
+  await expect(eventDate).toHaveText("Sunday, 27 December 2026");
   await page.locator("#hero").getByRole("link", { name: /Community/ }).click();
+  await expect(eventDate).toHaveText("Sunday, 27 December 2026");
   await page.getByRole("link", { name: /View gathering/ }).click();
   await expect(page).toHaveURL(/\/events\/strangers-and-stories-2$/);
+  await expect(eventDate).toHaveText("Sunday, 27 December 2026");
   await expect(page.locator("#flow li")).toHaveCount(7);
   const pair = page.locator('main [aria-live="polite"]');
   const before = await pair.innerText();

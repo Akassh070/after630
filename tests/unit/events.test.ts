@@ -18,7 +18,8 @@ describe("community events", () => {
 
   it("orders known dates before undated gatherings", () => {
     const dated = { ...gathering, startsAt: "2030-01-01T12:00:00+05:30" };
-    expect(upcomingEvents([gathering, dated])).toEqual([dated, gathering]);
+    const undated = { ...gathering, startsAt: undefined };
+    expect(upcomingEvents([undated, dated, gathering])).toEqual([gathering, dated, undated]);
   });
 
   it("uses the end instant without overwriting a cancellation", () => {

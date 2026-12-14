@@ -16,6 +16,7 @@ export type CommunityEvent = {
   activities: [string, string][];
   faq: [string, string][];
   game?: { situations: string[]; moods: string[] };
+  /** ISO date for a day-only announcement, or an ISO timestamp with the event's offset. */
   startsAt?: string;
   endsAt?: string;
   venue?: string;
@@ -33,6 +34,7 @@ export const events: CommunityEvent[] = [
     city: "Ahmedabad, Gujarat",
     category: "Evening storytelling meetup",
     status: "Coming soon",
+    startsAt: "2026-12-27",
     cover: img("pages-archive-02-shared-table"),
     description: "Some explore the world through books. Some through travel. For one evening, we explore it together.",
     intro: "Come as a reader, a traveller or someone curious about meeting people. Start with an imaginary identity. Your group will build and perform a story together before the conversation turns to real life.",
