@@ -3,3 +3,8 @@
 # this, Cloudflare's clean-URL handling 307-redirects *.html to the extensionless
 # path, and Google rejects (and later revokes) a redirected verification file.
 /google4e43eb953e2da0fb.html /google4e43eb953e2da0fb 200
+
+# A static export can't send HTTP redirects from redirect()/permanentRedirect();
+# the page would return 200 and redirect only via JavaScript. Mirror them here.
+# Keep in sync with src/app/experiences/page.tsx.
+/experiences /events#past-experiences 308
