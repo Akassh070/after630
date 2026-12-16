@@ -43,6 +43,12 @@ export const siteCopy = {
    * NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION can override it.
    */
   googleSiteVerification: "",
+  /**
+   * Google Analytics 4 Measurement ID ("G-XXXXXXXXXX", from GA → Admin → Data
+   * streams → Web). Empty = GA completely off (no script, no requests).
+   * NEXT_PUBLIC_GA_MEASUREMENT_ID can override it.
+   */
+  googleAnalyticsId: "",
   tagline: "A community built around shared experiences.",
   footerColumns: [
     {

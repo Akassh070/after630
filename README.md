@@ -135,19 +135,39 @@ needs to supply before a real launch.
 
 ## Deploying
 
-The site builds and runs with **no env file at all** (WhatsApp, Instagram and
-the Cloudinary cloud name are built in via `src/content/site.ts`).
-On the server:
+The site is a **static export** (`output: "export"`) hosted on **Cloudflare
+Workers static assets** (free plan) — see `wrangler.jsonc`. There is no Node
+server: `npm run build` writes plain HTML/CSS/JS to `out/`, and Cloudflare
+serves it. It builds with **no env file at all** (WhatsApp, Instagram and the
+Cloudinary cloud name are built in via `src/content/site.ts`).
+
+**One-time Cloudflare setup:** Workers & Pages → Create → Import a repository →
+this repo. Build command `npm run build`, deploy command `npx wrangler deploy`.
+Then add the custom domain `after630.club` under the Worker's Settings → Domains.
+Every push to `main` then builds and deploys automatically.
+
+**Daily rebuild:** a static page freezes date-based content at build time (a
+community event only shows as "Completed" after a rebuild).
+`.github/workflows/daily-rebuild.yml` triggers a rebuild every night at 00:05 IST.
+Set it up once: Worker → Settings → Builds → Deploy Hooks → create a hook for
+`main`, then save its URL as the GitHub secret `CLOUDFLARE_DEPLOY_HOOK_URL`.
+
+Local checks:
 
 ```bash
-npm ci
 npm run build
-npm run start            # serves on port 3000 (use -p to change)
+npm run preview          # serves out/ through Cloudflare's local runtime on :3000
+npm run deploy           # manual deploy from your machine (needs `npx wrangler login`)
 ```
 
+Response headers (security headers, long cache for `/_next/static/*`) are in
+`public/_headers`; rewrites/redirects in `public/_redirects`. `next.config.ts`
+`headers()`, ISR (`revalidate`), proxy and server actions do **not** work in a
+static export — don't add them.
+
 Nothing else needs configuring for launch: the domain (`https://after630.club`)
-and search-engine indexing (on) are built in too. Optional overrides, set on
-the host **before** `npm run build` (they're inlined at build time):
+and search-engine indexing (on) are built in too. Optional overrides, set as
+Cloudflare build variables **before** the build (they're inlined at build time):
 
 | Variable | Use |
 |---|---|
@@ -155,6 +175,6 @@ the host **before** `npm run build` (they're inlined at build time):
 | `NEXT_PUBLIC_ALLOW_INDEXING` | `false` to block search engines (e.g. on staging). |
 | `NEXT_PUBLIC_LEGAL_APPROVED` | `true` once Privacy/Terms/Cancellation text is legally approved — until then those 3 pages show a draft notice, are `noindex`, and are left out of `sitemap.xml`. |
 
-Do **not** copy `.env.local` (it holds the Cloudinary API secret) to the
-server — the site doesn't need it. See `IMPLEMENTATION_REPORT.md`
+Do **not** add `.env.local` values (it holds the Cloudinary API secret) to
+Cloudflare — the site doesn't need them. See `IMPLEMENTATION_REPORT.md`
 §"Launch blockers" for content still outstanding (real trips, legal copy).

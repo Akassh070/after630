@@ -10,8 +10,6 @@ import HomeFaq from "@/components/home/HomeFaq";
 import ClosingCta from "@/components/home/ClosingCta";
 import { getFeaturedTrips } from "@/lib/trips/repository";
 
-export const revalidate = 60;
-
 export const metadata: Metadata = {
   // The root page shares the layout's segment, so the title template doesn't
   // apply here: this string is the full <title>.

@@ -14,7 +14,7 @@ import EndCta from "@/components/trip/EndCta";
 import TrackViewContent from "@/components/analytics/TrackViewContent";
 import JsonLd from "@/components/seo/JsonLd";
 import { shareImage } from "@/lib/images";
-import { breadcrumbSchema, tripSchema } from "@/lib/structured-data";
+import { breadcrumbSchema, faqSchema, tripSchema } from "@/lib/structured-data";
 import { getAllSlugs, getRelatedTrips, getTripBySlug } from "@/lib/trips/repository";
 import { siteConfig } from "@/lib/config";
 import type { Trip } from "@/lib/trips/types";
@@ -114,6 +114,7 @@ export default async function TripDetailPage({ params }: { params: Promise<{ slu
             { name: "Explore Trips", path: "/trips" },
             { name: trip.title, path: `/trips/${trip.slug}` },
           ]),
+          ...(trip.faq && trip.faq.length > 0 ? [faqSchema(trip.faq)] : []),
         ]}
       />
       <TrackViewContent id={trip.slug} name={trip.title} category={trip.category} />

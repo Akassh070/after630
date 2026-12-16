@@ -9,15 +9,13 @@ import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import StoryGame from "@/components/events/StoryGame";
 import { EventFacts } from "@/components/events/UpcomingEvents";
 import styles from "@/components/events/events.module.css";
-import { breadcrumbSchema } from "@/lib/structured-data";
+import { breadcrumbSchema, eventSchema, faqSchema } from "@/lib/structured-data";
 import { siteConfig } from "@/lib/config";
 import { img, shareImage } from "@/lib/images";
 import { eventStatus, getEvent, publicEvents } from "@/lib/events/repository";
 import { buildEventEnquiryMessage, buildWaLink } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ slug: string }> };
-export const revalidate = 60;
-
 export function generateStaticParams() {
   return publicEvents.map(({ slug }) => ({ slug }));
 }
@@ -57,7 +55,13 @@ export default async function EventPage({ params }: Props) {
   ];
   const gathering = img("pages-archive-01-gathering");
   return <>
-    <JsonLd data={breadcrumbSchema(crumbs)} />
+    <JsonLd
+      data={[
+        breadcrumbSchema(crumbs),
+        ...[eventSchema(event)].filter((schema) => schema !== null),
+        ...(event.faq.length > 0 ? [faqSchema(event.faq.map(([question, answer]) => ({ question, answer })))] : []),
+      ]}
+    />
     <section className={`${styles.band} ${styles.soft}`}>
       <div className="container">
         <Breadcrumb items={crumbs.map(({ name, path }) => ({ label: name, href: path }))} />

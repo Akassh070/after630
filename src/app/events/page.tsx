@@ -23,8 +23,6 @@ const formats = [
   ["Travel conversations", "Swap experiences and ideas for the road ahead."],
 ];
 
-export const revalidate = 60;
-
 export default function EventsPage() {
   const past = publicEvents.filter(event => eventStatus(event) === "Completed");
   return <>

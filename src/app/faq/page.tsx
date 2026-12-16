@@ -4,6 +4,9 @@ import Button from "@/components/ui/Button";
 import { siteConfig } from "@/lib/config";
 import { getGreetingWaLink } from "@/lib/whatsapp";
 import FaqExplorer from "@/components/faq/FaqExplorer";
+import JsonLd from "@/components/seo/JsonLd";
+import { faqItems } from "@/content/faq";
+import { breadcrumbSchema, faqSchema } from "@/lib/structured-data";
 import styles from "@/components/secondary/secondary.module.css";
 
 export const metadata: Metadata = {
@@ -17,6 +20,15 @@ export default function FaqPage() {
   const waLink = getGreetingWaLink(siteConfig.whatsappNumber);
   return (
     <>
+      <JsonLd
+        data={[
+          faqSchema(faqItems),
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "FAQs", path: "/faq" },
+          ]),
+        ]}
+      />
       <section className={styles.faqHero}>
         <div className="container">
           <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "FAQs" }]} />

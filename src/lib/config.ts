@@ -66,6 +66,12 @@ function readGoogleSiteVerification(): string | null {
   return raw && /^[A-Za-z0-9_-]{10,100}$/.test(raw) ? raw : null;
 }
 
+/** GA4 Measurement IDs look like "G-ABC123XYZ9"; anything else is treated as "not set". */
+export function readGoogleAnalyticsId(raw: string | undefined): string | null {
+  const value = raw?.trim().toUpperCase();
+  return value && /^G-[A-Z0-9]{4,20}$/.test(value) ? value : null;
+}
+
 function readSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || siteCopy.siteUrl;
   return raw.replace(/\/$/, "");
@@ -89,4 +95,5 @@ export const siteConfig = {
   legalApproved: readBooleanWithDefault("NEXT_PUBLIC_LEGAL_APPROVED", siteCopy.legalApproved),
   metaPixelId: readMetaPixelId(),
   googleSiteVerification: readGoogleSiteVerification(),
+  googleAnalyticsId: readGoogleAnalyticsId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || siteCopy.googleAnalyticsId),
 } as const;

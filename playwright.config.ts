@@ -13,7 +13,9 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `npm run build && npm run start -- -p ${PORT}`,
+    // Serve the static export through Cloudflare's local runtime, so tests see the
+    // same URL handling, 404 page and _headers as production.
+    command: `npm run build && npx wrangler dev --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

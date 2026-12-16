@@ -7,6 +7,7 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import SkipLink from "@/components/layout/SkipLink";
 import WhatsAppFloat from "@/components/layout/WhatsAppFloat";
 import MetaPixel from "@/components/analytics/MetaPixel";
+import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import JsonLd from "@/components/seo/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/structured-data";
 import { shareImage } from "@/lib/images";
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
           <WhatsAppFloat />
           {siteConfig.metaPixelId && <MetaPixel pixelId={siteConfig.metaPixelId} />}
+          {siteConfig.googleAnalyticsId && <GoogleAnalytics measurementId={siteConfig.googleAnalyticsId} />}
         </ThemeProvider>
       </body>
     </html>
