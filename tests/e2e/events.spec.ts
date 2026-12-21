@@ -42,7 +42,7 @@ test("community journey and storytelling game", async ({ page }) => {
   await expect(page.locator("main").getByText("₹299", { exact: true })).toBeVisible();
   await expect(page.getByText("Coming soon", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Registration updates" })).toBeVisible();
-  await expect(page.locator("#flow li")).toHaveCount(7);
+  await expect(page.locator("#flow li")).toHaveCount(8);
   const pair = page.locator('main [aria-live="polite"]');
   const before = await pair.innerText();
   await page.getByRole("button", { name: /Draw another/ }).click();
