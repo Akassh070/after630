@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UpcomingEvents } from "@/components/events/UpcomingEvents";
+import LastGathering from "@/components/events/LastGathering";
 import Hero from "@/components/home/Hero";
 import UpcomingTrips from "@/components/home/UpcomingTrips";
 import Manifesto from "@/components/home/Manifesto";
@@ -27,6 +28,7 @@ export default function HomePage() {
       <Hero />
       <UpcomingTrips trips={trips} />
       <UpcomingEvents home />
+      <LastGathering />
       <Manifesto />
       <ExperienceGrid />
       <HowItWorks />

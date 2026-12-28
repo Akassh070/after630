@@ -88,6 +88,11 @@ describe("image manifest", () => {
     expect(Object.keys(videoManifest).filter((key) => !used.has(key))).toEqual([]);
   });
 
+  it("never includes the event photo where a person's name is readable", () => {
+    const ids = Object.values(imageManifest).map((e) => e.publicId);
+    expect(ids.filter((id) => id.includes("52-travel-route-maps"))).toEqual([]);
+  });
+
   it("every entry (photo or video) has a unique publicId", () => {
     const ids = [...Object.values(imageManifest), ...Object.values(videoManifest)].map((e) => e.publicId);
     expect(new Set(ids).size).toBe(ids.length);

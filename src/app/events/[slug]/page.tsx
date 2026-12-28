@@ -7,13 +7,15 @@ import Breadcrumb from "@/components/ui/Breadcrumb";
 import JsonLd from "@/components/seo/JsonLd";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import StoryGame from "@/components/events/StoryGame";
-import { EventFacts } from "@/components/events/UpcomingEvents";
+import EventGallery from "@/components/events/EventGallery";
+import EventVideo from "@/components/events/EventVideo";
+import { EventFacts, formatEventDay } from "@/components/events/UpcomingEvents";
 import styles from "@/components/events/events.module.css";
 import { breadcrumbSchema, eventSchema, faqSchema } from "@/lib/structured-data";
 import { siteConfig } from "@/lib/config";
 import { img, shareImage } from "@/lib/images";
 import { eventStatus, getEvent, publicEvents } from "@/lib/events/repository";
-import { buildEventEnquiryMessage, buildWaLink } from "@/lib/whatsapp";
+import { buildEventEnquiryMessage, buildWaLink, getGreetingWaLink } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ slug: string }> };
 export function generateStaticParams() {
@@ -39,6 +41,7 @@ export default async function EventPage({ params }: Props) {
   if (!event) notFound();
   const status = eventStatus(event);
   const isUpcoming = status === "Coming soon";
+  const recap = status === "Completed" ? event.recap : undefined;
   const whatsappHref = buildWaLink(siteConfig.whatsappNumber, buildEventEnquiryMessage(event.title));
   const enquiryButton = isUpcoming && (whatsappHref ? (
     <Button href={whatsappHref} external aria-label="Enquire on WhatsApp (opens in a new tab)">
@@ -47,6 +50,16 @@ export default async function EventPage({ params }: Props) {
     </Button>
   ) : (
     <Button href="/contact">Contact After630</Button>
+  ));
+  // Once it's over: no booking, just the site's usual WhatsApp chat for the next one.
+  const nextWaLink = getGreetingWaLink(siteConfig.whatsappNumber);
+  const joinNextButton = status === "Completed" && (nextWaLink ? (
+    <Button href={nextWaLink} external aria-label="Join the next one on WhatsApp (opens in a new tab)">
+      <WhatsAppIcon className={styles.whatsappIcon} />
+      Join the next one
+    </Button>
+  ) : (
+    <Button href="/contact">Join the next one</Button>
   ));
   const crumbs = [
     { name: "Home", path: "/" },
@@ -73,15 +86,49 @@ export default async function EventPage({ params }: Props) {
             <EventFacts event={event} />
             <div className={styles.actions}>
               {enquiryButton}
+              {joinNextButton}
               {isUpcoming && event.activities.length > 0
                 ? <Button href="#flow" variant="ghost">Explore the evening ↓</Button>
-                : <Button href="/events" variant={isUpcoming ? "ghost" : "primary"}>Explore other events ↗</Button>}
+                : recap
+                  ? <Button href="#recap" variant="ghost">Watch the highlights ↓</Button>
+                  : <Button href="/events" variant={isUpcoming || joinNextButton ? "ghost" : "primary"}>Explore other events ↗</Button>}
             </div>
           </div>
-          <Image src={event.cover.src} alt={event.cover.alt} className={styles.photo} width={800} height={600} priority />
+          <Image
+            src={event.cover.src}
+            alt={event.cover.alt}
+            className={`${styles.photo} ${styles.cover}`}
+            width={960}
+            height={640}
+            sizes="(max-width: 850px) 100vw, 50vw"
+            priority
+          />
         </div>
       </div>
     </section>
+    {recap && <>
+      <section id="recap" className={styles.band}>
+        <div className={`container ${styles.recap}`}>
+          <div>
+            <p className="eyebrow">
+              {event.startsAt && <><time dateTime={event.startsAt}>{formatEventDay(event.startsAt)}</time> · </>}
+              {event.city.split(",")[0]}
+            </p>
+            <h2 className="sectionTitle">How the evening went</h2>
+            <p className="sectionText">{recap.text}</p>
+            <p className={styles.videoNote}>Highlight video, with music. Press play to watch.</p>
+          </div>
+          <EventVideo clip={recap.video} />
+        </div>
+      </section>
+      <section id="photos" className={`${styles.band} ${styles.soft}`} aria-labelledby="photos-title">
+        <div className="container">
+          <h2 className="sectionTitle" id="photos-title">Photos from the evening</h2>
+          <p className="sectionText">Tap a photo to see it larger.</p>
+          <EventGallery photos={recap.gallery} title={event.title} />
+        </div>
+      </section>
+    </>}
     <section className={styles.band}>
       <div className={`container ${styles.split}`}>
         <h2 className="sectionTitle">{event.game ? "Who will you be for the evening?" : "About the gathering"}</h2>
@@ -116,11 +163,17 @@ export default async function EventPage({ params }: Props) {
     </section>}
     <section className={`${styles.night} ${styles.center}`}>
       <div className="container">
-        <h2 className="sectionTitle">{isUpcoming && event.startsAt ? "Registration updates" : status}</h2>
+        <h2 className="sectionTitle">
+          {isUpcoming && event.startsAt ? "Registration updates" : joinNextButton ? "Join the next one" : status}
+        </h2>
         {isUpcoming && <p className="sectionText">Ask the After630 team about availability and how to join.</p>}
+        {joinNextButton && <p className="sectionText">
+          {event.soldOut ? `${event.title} was sold out. ` : ""}Message us on WhatsApp to hear about the next gathering first.
+        </p>}
         <div className={styles.actions}>
           {enquiryButton}
-          <Button href="/events" variant={isUpcoming ? "ghost" : "primary"} inverted>Community &amp; Events ↗</Button>
+          {joinNextButton}
+          <Button href="/events" variant={isUpcoming || joinNextButton ? "ghost" : "primary"} inverted>Community &amp; Events ↗</Button>
         </div>
       </div>
     </section>

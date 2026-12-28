@@ -95,3 +95,184 @@
 }
 
 .band nav + .split { margin-top: 24px; }
+
+/* ---- Status badges (e.g. "Completed" + "Sold out") ---- */
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.statusRow .status { margin-bottom: 0; }
+
+/* Event covers are 3:2 landscape exports: show them whole, uncropped. */
+.photo.cover { aspect-ratio: 3 / 2; }
+
+/* ---- Nothing scheduled yet ---- */
+.comingSoon {
+  margin-block: 24px 28px;
+  padding: clamp(22px, 4vw, 40px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.comingSoon .cardTitle { margin-top: 0; }
+
+/* ---- Vertical highlight video (9:16) ---- */
+.videoFrame { margin: 0; }
+.videoFrame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  background: #0d2b3b;
+  box-shadow: var(--shadow-lg);
+}
+
+/* ---- Event page recap: text beside the video, stacked on phones ---- */
+.recap {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 84px);
+  align-items: center;
+}
+/* Text comes first in the HTML (and on phones); on wider screens the video sits on its left. */
+.recap > figure { order: -1; }
+.videoNote {
+  margin: 0;
+  color: var(--color-body);
+  font-size: 13px;
+}
+
+/* ---- Photo grid: 9:16 tiles, the photos' own shape, so nothing is cropped ---- */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.galleryTile {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #cfe0e5;
+  cursor: zoom-in;
+}
+.galleryTile img,
+.lastGatheringPhotos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  transition: transform var(--duration-base) var(--ease);
+}
+.galleryTile:focus-visible {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .galleryTile:hover img { transform: scale(1.04); }
+}
+
+/* ---- Lightbox: dark in both themes, like the trip photo viewer ---- */
+dialog.lightbox {
+  width: min(560px, calc(100vw - 24px));
+  max-width: none;
+  background: #0d2633;
+  color: #fff;
+}
+.lightboxImg {
+  position: relative;
+  height: min(74vh, 820px);
+  /* Vertical scrolling stays native; horizontal swipes change the photo. */
+  touch-action: pan-y;
+}
+.lightboxImg img { object-fit: contain; }
+.lightboxBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+}
+.lightboxBar button {
+  /* iOS Safari ships its own button colours; keep the label white. */
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-text-fill-color: #fff;
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #85a8b9;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lightboxBar p {
+  margin: 0;
+  color: #cee0e9;
+  font-size: 12px;
+  text-align: center;
+}
+.lightboxCaption {
+  display: block;
+  margin-top: 4px;
+}
+
+/* ---- Homepage: last gathering (text · video · 2×2 photos) ---- */
+.lastGathering {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px) minmax(0, 312px);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: center;
+}
+.lastGatheringPhotos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lastGatheringPhotos li {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #cfe0e5;
+}
+
+@media (max-width: 1024px) {
+  .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lastGathering { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lastGathering > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 850px) {
+  .recap { grid-template-columns: minmax(0, 1fr); }
+  .recap > figure { order: 0; }
+}
+@media (max-width: 640px) {
+  .gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .lastGathering { grid-template-columns: minmax(0, 1fr); }
+  .lastGatheringPhotos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .lightboxBar { flex-wrap: wrap; }
+  .lightboxBar p {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .lightboxImg { height: 64vh; }
+}

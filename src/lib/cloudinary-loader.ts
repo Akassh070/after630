@@ -15,6 +15,7 @@
  */
 
 import { siteCopy } from "@/content/site";
+import { localPreviewBase } from "@/lib/media-preview";
 
 const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || siteCopy.cloudinaryCloudName;
 
@@ -32,6 +33,8 @@ export default function cloudinaryLoader({
       throw new Error("No Cloudinary cloud name configured (src/content/site.ts → cloudinaryCloudName).");
     }
     const publicId = src.slice("cloudinary:".length);
+    const preview = localPreviewBase(publicId);
+    if (preview) return `${preview}.webp?w=${width}`;
     const params = ["f_auto", "q_auto" + (quality ? `:${quality}` : ""), "c_limit", `w_${width}`];
     return `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/${params.join(",")}/${publicId}`;
   }

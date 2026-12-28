@@ -51,7 +51,7 @@ export default function EventsPage() {
     </section>
     <section className={styles.band} id="past-experiences">
       <div className="container">
-        <p className="eyebrow">Past experiences</p>
+        <p className="eyebrow">Past gatherings</p>
         <h2 className="sectionTitle">A few evenings we still talk about.</h2>
         {past.map(event => <EventCard event={event} key={event.id} />)}
         <div className={styles.split}>

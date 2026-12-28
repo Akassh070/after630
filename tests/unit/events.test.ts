@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { events, type CommunityEvent } from "@/content/events";
-import { eventStatus, getEvent, upcomingEvents } from "@/lib/events/repository";
+import { eventStatus, getEvent, lastGathering, upcomingEvents } from "@/lib/events/repository";
 import sitemap from "@/app/sitemap";
 
 describe("community events", () => {
-  const gathering = events[0];
+  // An upcoming version of the real event (the real one is now completed).
+  const gathering: CommunityEvent = { ...events[0], status: "Coming soon" };
 
   it("keeps drafts and finished events out of upcoming listings", () => {
     expect(upcomingEvents([])).toEqual([]);
@@ -28,6 +29,25 @@ describe("community events", () => {
     expect(eventStatus(event, end - 1)).toBe("Coming soon");
     expect(eventStatus(event, end)).toBe("Completed");
     expect(eventStatus({ ...event, status: "Cancelled" }, end)).toBe("Cancelled");
+  });
+
+  it("picks the latest completed gathering that has a recap", () => {
+    const completed = { ...gathering, status: "Completed" as const };
+    const older = { ...completed, id: "older", startsAt: "2025-06-01" };
+    expect(lastGathering([older, completed])).toBe(completed);
+    expect(lastGathering([gathering])).toBeUndefined();
+    expect(lastGathering([{ ...completed, recap: undefined }])).toBeUndefined();
+    expect(lastGathering([{ ...completed, published: false }])).toBeUndefined();
+  });
+
+  it("the real event is completed and sold out, with 16–20 gallery photos and 4 homepage photos", () => {
+    const [event] = events;
+    expect(eventStatus(event)).toBe("Completed");
+    expect(event.soldOut).toBe(true);
+    expect(event.recap?.gallery.length).toBeGreaterThanOrEqual(16);
+    expect(event.recap?.gallery.length).toBeLessThanOrEqual(20);
+    expect(event.recap?.highlights).toHaveLength(4);
+    expect(upcomingEvents(events)).toEqual([]);
   });
 
   it("uses canonical event paths and public content only", () => {
