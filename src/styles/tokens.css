@@ -1,8 +1,5 @@
 /*
- * Design tokens — ported from the approved After630 "Modern Explorer"
- * prototypes (see /handoff/ui/docs/DESIGN_SYSTEM.md in the project root).
- * Keep these in sync with that document; do not introduce new colors here
- * without updating the doc too.
+ * Design tokens: every shared color, radius, shadow and motion value.
  *
  * Light is the default (:root). Dark overrides live under
  * html[data-theme="dark"]. Semantic surface/text tokens (--color-bg,
@@ -18,7 +15,6 @@
   --color-blue: #257c9d; /* glacier blue */
   --color-blue-dark: #16566f; /* hover / pressed */
   --color-blue-deep: #166888; /* secondary-page accent variant */
-  --color-button-blue: #176b8c; /* alt CTA blue used on a few prototypes */
   /*
    * Muted text tones. The prototypes used ~30 slightly different light
    * grays for secondary/caption text (#5f7682, #627985, #6b8b9a, #7a949f...)
@@ -32,8 +28,6 @@
   --color-paper: #f7f9f9; /* light background */
   --color-soft: #eaf3f6; /* pale blue surface */
   --color-line: #dce7eb; /* divider */
-  --color-line-soft: #e0e9ed;
-  --color-white: #ffffff;
 
   /* Semantic themeable surfaces / text (light) */
   --color-bg: #ffffff;
@@ -79,7 +73,6 @@
 
   /* Hover */
   --hover-lift: -3px;
-  --hover-lift-lg: -4px;
   --hover-zoom: 1.04;
   --shadow-hover: 0 14px 34px rgba(20, 43, 59, 0.12);
 }
@@ -93,14 +86,11 @@ html[data-theme="dark"] {
   --color-paper: #122833;
   --color-soft: #1a3442;
   --color-line: #2a4554;
-  --color-line-soft: #243d4a;
-  --color-white: #ffffff;
 
   /* Brand blues slightly lifted for dark surfaces */
   --color-blue: #3d9bbd;
   --color-blue-dark: #7eb8cc;
   --color-blue-deep: #4aa3c4;
-  --color-button-blue: #3d9bbd;
 
   --color-bg: #0d1c24;
   --color-surface: #152a36;

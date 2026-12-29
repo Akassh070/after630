@@ -86,6 +86,7 @@ export const qaTrips: Trip[] = [
         id: "dep-1",
         localDate: "2027-03-14",
         status: "available",
+        onlineSeats: 8,
         origins: [
           {
             city: "Test City A",
@@ -107,6 +108,7 @@ export const qaTrips: Trip[] = [
         origins: [{ city: "Test City A", packages: [{ id: "pkg-basic-2", name: "Basic", priceINR: 9999 }] }],
       },
     ],
+    ageLimit: { min: 18, max: 45 },
     policyUrls: { terms: "/terms", cancellation: "/cancellation-refunds" },
     published: true,
   },

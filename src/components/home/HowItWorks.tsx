@@ -1,13 +1,27 @@
+import { publicEvents, upcomingEvents } from "@/lib/events/repository";
+import { resolveItem } from "@/lib/payments/items";
 import styles from "./home.module.css";
 
-const steps = [
-  { title: "Message us on WhatsApp", text: "Say hi and tell us you’d like to come." },
-  { title: "We’ll send you the date", text: "As soon as the next evening is fixed, you get the date, place and price." },
-  {
-    title: "Come as you are",
-    text: "Alone or with a friend. You don’t need to know anyone or prepare anything.",
-  },
-];
+/** Follows the next event: how to book it, or how to hear about it while no date is fixed. */
+function getSteps() {
+  const next = upcomingEvents(publicEvents)[0];
+  const payable = next && resolveItem({ kind: "event", slug: next.slug });
+  return [
+    ...(next ? [
+      { title: "See the plan", text: "Check the date, place, price and what happens in the evening." },
+      {
+        title: "Book your seat",
+        text: payable
+          ? "Pay online and get a booking ID right away. Or message us on WhatsApp."
+          : "Message us on WhatsApp. Your seat is confirmed once we receive your payment.",
+      },
+    ] : [
+      { title: "Message us on WhatsApp", text: "Say hi and tell us you’d like to come." },
+      { title: "Get the date and book", text: "We send you the date, place, price and how to book as soon as the next evening is fixed." },
+    ]),
+    { title: "Come as you are", text: "Alone or with a friend. There’s nothing to prepare." },
+  ];
+}
 
 export default function HowItWorks() {
   return (
@@ -15,7 +29,7 @@ export default function HowItWorks() {
       <div className="container">
         <h2 className="sectionTitle">How to join</h2>
         <ol className={styles.steps}>
-          {steps.map((step, index) => (
+          {getSteps().map((step, index) => (
             <li key={step.title}>
               <span className={styles.stepNum} aria-hidden="true">{index + 1}</span>
               <div>

@@ -45,5 +45,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# cloudflare wrangler local state
-.wrangler/
+# vitest output
+/.vitest/

@@ -11,8 +11,7 @@ export default function RelatedTrips({ trips }: { trips: Trip[] }) {
       <div className="container">
         <div className={styles.relatedHead}>
           <div>
-            <p className="eyebrow">Keep exploring</p>
-            <h2>More journeys to dream about.</h2>
+            <h2>Other trips</h2>
           </div>
           <Link href="/trips" className="btnGhost">
             Back to trips ↗

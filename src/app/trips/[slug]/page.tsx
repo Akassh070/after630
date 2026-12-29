@@ -28,7 +28,7 @@ const RETIRED_SLUG = "15-strangers-and-stories";
 export function generateStaticParams() {
   const slugs = getAllSlugs();
   // The called-off trip keeps a page so its old ads and shared links go to
-  // /trips. (A static export also needs at least one route here.)
+  // /trips.
   return [...new Set([...slugs, RETIRED_SLUG])].map((slug) => ({ slug }));
 }
 
@@ -80,7 +80,7 @@ function getSubnav(trip: Trip, isOpen: boolean) {
 export default async function TripDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const trip = getTripBySlug(slug);
-  // Works on any host; public/_redirects does the same with a real 302 on Cloudflare.
+  // next.config.ts redirects first; this covers in-app navigation.
   if (!trip && slug === RETIRED_SLUG) redirect("/trips");
   if (!trip) notFound();
 

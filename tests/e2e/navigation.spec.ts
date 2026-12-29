@@ -9,6 +9,15 @@ test.describe("core navigation", () => {
     expect(new URL(href!).searchParams.get("text")).toContain("next community evening");
   });
 
+  test("the homepage shows the next trip at the top and right after the events", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#hero").getByText(/^Next trip:/)).toBeVisible();
+    await expect(page.locator("#hero").getByRole("link", { name: "See the trip" })).toHaveAttribute("href", /^\/trips\//);
+    await expect(page.locator("#upcoming-events + #upcoming")).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator("#upcoming img").first()).toBeVisible();
+  });
+
   test("the called-off trip's old link lands on /trips", async ({ page, request }) => {
     const response = await request.get("/trips/15-strangers-and-stories?utm_source=ad", { maxRedirects: 0 });
     expect(response.status()).toBe(302);

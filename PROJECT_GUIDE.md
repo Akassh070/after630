@@ -10,16 +10,19 @@
 ## 1. What this site is
 
 **After630** (`https://after630.club`) is an Indian company that runs **curated
-group trips**. Many travellers come solo. The site is a **discovery and
-enquiry site only**:
+group trips**. Many travellers come solo. The site is for
+**discovery, enquiry and, where turned on, online payment**:
 
 - Visitors browse trips, open a trip page, and pick a departure, origin city,
   package and traveller count.
 - The site then opens **WhatsApp** (`wa.me`) with a pre-filled enquiry message.
 - The After630 team confirms availability, payment and booking **by hand**.
+- An event or trip date with online booking turned on also has **Pay online**
+  (Cashfree). WhatsApp is always offered next to it. See §14.
 
-There is **no** checkout, payment, login, user account, database, CMS or
-backend API. Every page is statically rendered from TypeScript content files.
+There is **no** login, user account, admin panel or CMS. Content pages are
+statically rendered from TypeScript content files. Only the booking pages and
+`/api/payments/*` run on the server, with MongoDB for bookings.
 
 **The main product rule:** the site never pretends that an enquiry is a booking
 and never makes up data. Every WhatsApp message says "this is an enquiry, not
@@ -33,7 +36,7 @@ longer ones. The long-term goal is still the travel company.
 
 **Current state (29 Dec 2026):** no trip and no event is scheduled. The January
 2027 Sainj Valley trip was called off, so it is `published: false` in
-`content/trips.ts` and its old URL redirects to `/trips` (`public/_redirects`).
+`content/trips.ts` and its old URL redirects to `/trips` (`next.config.ts`).
 **No After630 trip has run yet.** Never imply past trips, trip reviews or past
 travellers. The site says events are planned "every month"; don't promise more, and
 don't say a date is coming until there is one. WhatsApp is a one-to-one chat, not
@@ -55,14 +58,16 @@ turned off.
 | Unit tests | Vitest (`tests/unit`, node env) |
 | E2E tests | Playwright + `@axe-core/playwright` (`tests/e2e`, Chromium, port 3100) |
 | Package manager | npm |
-| Runtime deps | Only `next`, `react`, `react-dom` |
+| Payments | Cashfree PG API `2025-01-01` (plain `fetch`), `@cashfreepayments/cashfree-js` for checkout |
+| Database | MongoDB (`mongodb` driver 7), for bookings only |
+| Runtime deps | `next`, `react`, `react-dom`, `mongodb`, `@cashfreepayments/cashfree-js` |
 
 ### Commands
 
 ```bash
 npm run dev          # local dev server, http://localhost:3000
 npm run build        # production build (works with NO env file)
-npm run preview      # serve the static export (out/) via Cloudflare's local runtime
+npm run start        # serve the production build (Node server)
 npm run lint         # ESLint (next core-web-vitals + typescript)
 npm run typecheck    # tsc --noEmit
 npm run test:unit    # Vitest
@@ -87,6 +92,9 @@ src/
     trips/[slug]/page.tsx      /trips/:slug (generateStaticParams + generateMetadata)
     about/ experiences/ contact/ faq/          secondary pages
     privacy/ terms/ cancellation-refunds/      legal pages (shared LegalPage component)
+    events/[slug]/book/ trips/[slug]/book/     booking form (noindex)
+    booking/[id]/              result page after payment (noindex)
+    api/payments/              availability, create, status, webhook, reconcile
     not-found.tsx              404
     sitemap.ts robots.ts manifest.ts           SEO / PWA metadata routes
     globals.css                imports styles/tokens.css; global classes (.container, .eyebrow, .btnPrimary…)
@@ -94,26 +102,28 @@ src/
   components/
     layout/    SiteHeader (client, mobile nav), SiteFooter, SkipLink, WhatsAppFloat (client)
     ui/        Button, Dialog (native <dialog>), Accordion, SmartImage, ImageSlideshow, Breadcrumb,
-               Notice, Pill, StatusBadge, SectionHeading, WhatsAppIcon, InstagramIcon
-    home/      Hero, NextTrip, Announcement, HowItWorks, HomeFaq  (styles: home.module.css)
-    events/    LastGathering, UpcomingEvents (also used on the homepage), and the event pages' parts
-    trips/     TripsHero, TripExplorer (client), TripCard, FeatureTripCard (trips.module.css)
+               StatusBadge, WhatsAppIcon, InstagramIcon
+    home/      Hero, NextTrip, TravelPlan, Announcement, HowItWorks, HomeFaq  (styles: home.module.css)
+    events/    LastGathering, NotDating, UpcomingEvents (also used on the homepage), and the event pages' parts
+    trips/     TripsHero, TripsPlan (no trip open), NextTripButton, TripExplorer (client), TripCard, FeatureTripCard (trips.module.css)
     trip/      TripHeader, Gallery (client, lightbox), Overview, Itinerary, Inclusions, Logistics,
                TripFaq, EnquirySection (client, main logic), DepartureFromUrl (client),
                TripCommunity, Refunds, RealMoments, RelatedTrips, EndCta (trip.module.css)
+    booking/   BookingPage, BookingForm, BookingStatus, OpenBookings, EventPay (booking.module.css)
     contact/   EnquiryComposer (client): general enquiry form → WhatsApp message
     faq/       FaqExplorer (client): search + category filter + accordion
     legal/     LegalPage: renders LegalPageContent, shows a draft notice until approved
     analytics/ MetaPixel (client), TrackViewContent (client)
-    secondary/ secondary.module.css: shared styles for about/experiences/contact/faq/legal/404
+    secondary/ secondary.module.css: shared styles for about/contact/faq/legal/404
   content/                     ALL copy and data (edit these to change what the site says)
     site.ts                    siteCopy: WhatsApp number, Instagram, Cloudinary cloud, site URL,
                                allowIndexing, metaPixelId, tagline, footer columns
     nav.ts                     primaryNav (one nav set used site-wide)
     trips.ts                   realTrips: the live trip catalog
     trips.qa.ts                qaTrips: fictional fixtures, only when AFTER630_TRIP_SOURCE=qa
+    events.qa.ts               fictional paid events, only when AFTER630_TRIP_SOURCE=qa
     images.ts                  imageManifest: every Cloudinary photo (key → publicId, alt, sourceUrl)
-    faq.ts                     site FAQ (categories: Booking, Trip Details, Payments, Changes, Safety)
+    faq.ts                     site FAQ, in the order shown (Community Evenings, Booking & Payments, Cancellations, Trips, During the Trip)
     legal/                     privacy.ts, terms.ts, cancellation.ts (+ types.ts: LegalPageContent)
   lib/
     config.ts                  siteConfig: validated config (env override → site.ts default)
@@ -122,6 +132,7 @@ src/
     trips/availability.ts      status → EnquiryMode logic, date/price formatting
     trips/filters.ts           /trips filter state, URL parse/serialize, filter/sort, facets, labels
     whatsapp.ts                wa.me link + every enquiry message template
+    payments/                  online payment, server side (see §14)
     images.ts                  img(key): the ONLY way to reference a manifest photo
     cloudinary-loader.ts       custom next/image loader
     meta-pixel.ts              safe no-op fbq wrapper
@@ -129,11 +140,10 @@ src/
   styles/tokens.css            design tokens (colors, radii, shadows, motion, hover)
 public/
   brand/                       after630-logo-ink.svg (header), -white.svg (footer), og-square.png (OG + QA fallback)
-  images/trips/15-strangers-and-stories.webp   Himachal trip artwork (local, not Cloudinary)
   android-chrome-*.png         PWA icons
 scripts/upload-images-to-cloudinary.mjs        backs `npm run images:upload`
 tests/unit/  tests/e2e/                        see §10
-README.md, IMPLEMENTATION_REPORT.md            human docs (partly stale, see §12)
+README.md, docs/DIGITALOCEAN_GUIDE.md          human docs
 ```
 
 ---
@@ -142,14 +152,16 @@ README.md, IMPLEMENTATION_REPORT.md            human docs (partly stale, see §1
 
 | Route | File | What it shows |
 |---|---|---|
-| `/` | `app/page.tsx` | In order: Hero (latest gathering's photo, WhatsApp button), LastGathering, UpcomingEvents (event card, or "The next date isn't fixed yet"), HowItWorks, NextTrip (only when a trip is published; dates link to `/trips/<slug>?departure=<id>`), Announcement (`Trip.announcement`, or `siteCopy.plan` with no trip), HomeFaq (the "Community Evenings" FAQs). |
-| `/trips` | `app/trips/page.tsx` | TripsHero + TripExplorer: search, category chips, duration/region/month filters, sort, active-filter chips, empty state, mobile filter sheet. **All filter state is in the URL query.** |
+| `/` | `app/page.tsx` | In order: Hero (story chits from the event's `game`, no photo; next event or WhatsApp button, next trip), LastGathering, NotDating, UpcomingEvents (event card, or "The next date isn't fixed yet"), NextTrip (when a trip is published; dates link to `/trips/<slug>?departure=<id>`) or TravelPlan (`siteCopy.plan` and a WhatsApp button, with no trip), HowItWorks (its steps follow the next event: pay online, WhatsApp, or no date yet), Announcement (only with `Trip.announcement`), HomeFaq (`homeFaqItems`, picked from the FAQs). |
+| `/trips` | `app/trips/page.tsx` | TripsHero, then TripsPlan when no trip is open, or TripExplorer: search, category chips, duration/region/month filters, sort, active-filter chips, empty state, mobile filter sheet. **All filter state is in the URL query.** |
 | `/trips/[slug]` | `app/trips/[slug]/page.tsx` | TripHeader, Gallery, **EnquirySection** (straight after the photos on phones, right column on desktop, plus a mobile sticky bar), section subnav (lists only sections that have data), Overview, Itinerary, Inclusions, RealMoments, Logistics, TripCommunity and Refunds (only while the trip is open), TripFaq, RelatedTrips, EndCta (only when it isn't open). `?departure=<id>` preselects a date. An unknown slug calls `notFound()`. The page is static via `generateStaticParams`. |
-| `/about` | `app/about/page.tsx` | Company story ("Our Story"), beliefs |
+| `/about` | `app/about/page.tsx` | "Our Story": who the evenings are for, city first then trips, what to expect |
 | `/experiences` | `app/experiences/page.tsx` | "Past Experiences": earlier storytelling/social events before the travel business. Placeholder imagery for now. |
 | `/contact` | `app/contact/page.tsx` | WhatsApp + Instagram cards, EnquiryComposer, "what happens next" steps |
 | `/faq` | `app/faq/page.tsx` | FaqExplorer + bottom CTA |
 | `/privacy`, `/terms`, `/cancellation-refunds` | `app/*/page.tsx` → `LegalPage` | Draft legal text. `noindex`, left out of the sitemap, and shown with a draft notice until `NEXT_PUBLIC_LEGAL_APPROVED=true`. |
+| `/events/[slug]/book`, `/trips/[slug]/book` | `BookingPage` | Booking form. 404 when online booking is off. `noindex`. |
+| `/booking/[id]` | `app/booking/[id]/page.tsx` | Payment result: confirmed, checking, not completed, expired or refund. `noindex`, no analytics. |
 | 404 | `app/not-found.tsx` | Links home and to /trips |
 | `/sitemap.xml` `/robots.txt` `/manifest.webmanifest` | `sitemap.ts` `robots.ts` `manifest.ts` | Generated from `siteConfig` and the public trips |
 
@@ -238,6 +250,8 @@ Details in `EnquirySection.tsx`:
   scrolls to the card. After that it shows the date and opens WhatsApp.
 - Departures don't expire by themselves. After a date passes, change its
   `status` in `content/trips.ts`.
+- Evenings: full refund at least 2 days before, none after. Set each event's
+  `details.refund` to `eveningRefundRule` from the same file.
 - The refund steps on the trip page come from `refundTiers` in
   `content/legal/cancellation.ts`, the same source as the policy page.
 
@@ -279,16 +293,17 @@ Each value comes from an optional env var if set, otherwise from the default in
 | `siteUrl` | `NEXT_PUBLIC_SITE_URL` | `https://after630.club` (trailing `/` stripped) |
 | `whatsappNumber` | `NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER` | `917016617715`. Digits only, 10–15 long, otherwise `null` |
 | `instagramUrl` | `NEXT_PUBLIC_INSTAGRAM_URL` | `https://www.instagram.com/after630club`. Must be an https instagram.com URL, otherwise `null` |
-| `tripSource` | `AFTER630_TRIP_SOURCE` | `live`. `qa` adds the fixtures |
+| `tripSource` | `AFTER630_TRIP_SOURCE` | `live`. `qa` adds the test fixtures |
 | `allowIndexing` | `NEXT_PUBLIC_ALLOW_INDEXING` (`true`/`false`) | `true` |
 | `legalApproved` | `NEXT_PUBLIC_LEGAL_APPROVED` | `false` (only the exact string `"true"` turns it on) |
 | `metaPixelId` | `NEXT_PUBLIC_META_PIXEL_ID` | `991343213555216`. Must be 8–20 digits, otherwise off |
 | (Cloudinary cloud) | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | `idavlcrv` (read directly by the loader and upload script) |
 
-Secrets: only `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`, and only the
-upload script uses them. They live in `.env.local`, which is gitignored. Never
-give them a `NEXT_PUBLIC_` name (a unit test checks this), and never put them on
-the web server.
+Secrets live in `.env.local`, which is gitignored. Never give one a
+`NEXT_PUBLIC_` name. `CLOUDINARY_API_KEY`/`CLOUDINARY_API_SECRET` are used only by
+the upload script and never go on the web server. The payment ones
+(`CASHFREE_*`, `MONGODB_*`, `PAYMENTS_*`, see `.env.example`) are needed there.
+If one is missing, online payment is simply off.
 
 Security headers (`next.config.ts`): `X-Content-Type-Options`, `X-Frame-Options:
 SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`. `poweredByHeader: false`.
@@ -333,6 +348,9 @@ There's no CSP yet; adding one is a known follow-up that needs nonces.
 - `images.test.ts`: loader URL shape, every `img()` key exists, no unused
   entries, unique publicIds, no Unsplash URLs outside `sourceUrl`, no
   `NEXT_PUBLIC_` Cloudinary secrets.
+- `payments.test.ts`: price from the server, age and seat limits, one winner for
+  the last seat, late, repeated and wrong-amount payments, webhook signature. Uses a
+  real temporary MongoDB (`mongodb-memory-server`).
 - `meta-pixel.test.ts`: no events are sent without an ID, the event queue
   keeps order, ID validation.
 - `seo.test.ts`: uses the real domain (never localhost), crawling allowed,
@@ -341,9 +359,10 @@ There's no CSP yet; adding one is a known follow-up that needs nonces.
 
 **E2E (`tests/e2e`):** `navigation`, `explore-trips`, `trip-details`,
 `accessibility` (axe wcag2a/aa on every route, 0 serious/critical),
-`responsive` (9 routes × 8 widths from 320 to 1440px: no horizontal overflow,
+`responsive` (every main route × 8 widths from 320 to 1440px: no horizontal overflow,
 no clipped content; screenshots go to `./screenshots/`), `hover`,
-`whatsapp`, `meta-pixel`. Playwright starts the server with
+`whatsapp`, `meta-pixel`, `payments` (against the fake Cashfree and temporary
+MongoDB in `payments-backend.mjs`, never a real account). Playwright starts the server with
 `AFTER630_TRIP_SOURCE=qa` and test number `919800000000`. The QA fixture
 slugs are `qa-announced-trip`, `qa-published-trip`, `qa-sold-out-trip`, `qa-postponed-trip` and
 `qa-future-trip`.
@@ -367,7 +386,7 @@ slugs are `qa-announced-trip`, `qa-published-trip`, `qa-sold-out-trip`, `qa-post
   iOS doesn't zoom. A focus-visible ring appears on everything.
 - **Hover:** put every `:hover` inside
   `@media (hover: hover) and (pointer: fine)`. Only add hover to elements you
-  can click. Lift and zoom use the tokens `--hover-lift`, `--hover-lift-lg`,
+  can click. Lift and zoom use the tokens `--hover-lift`,
   `--hover-zoom` and `--shadow-hover`. Under `prefers-reduced-motion`,
   transforms are turned off globally.
 - **Colors:** use the tokens in `styles/tokens.css`. Muted text is
@@ -384,42 +403,31 @@ slugs are `qa-announced-trip`, `qa-published-trip`, `qa-sold-out-trip`, `qa-post
 
 ---
 
-## 12. Known gaps and stale docs (don't trust these blindly)
+## 12. Known gaps
 
-- `README.md` mentions `.env.example`, but **that file isn't in the repo**.
-  The env vars are listed in §8 above.
-- `README.md` and `IMPLEMENTATION_REPORT.md` mention a **`DemoBanner`
-  component that no longer exists**.
-- `IMPLEMENTATION_REPORT.md` §2 says the WhatsApp number is unset by default,
-  and §8 says indexing is off by default. Both are **out of date**: both now
-  have built-in defaults (see §8 of this guide).
-- `public/images/fallback/` is empty. Trip fallbacks point at the trip
-  artwork, and QA fallbacks point at `/brand/after630-og-square.png`.
-- `.env.local` defines `NEXT_PUBLIC_WHATSAPP_NUMBER` and `MONGODB_URI`, but
-  **no code reads either one**. The code reads
-  `NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER`, and there is no database.
+- `.env.local` defines `NEXT_PUBLIC_WHATSAPP_NUMBER`, but **no code reads it**.
+  The code reads `NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER`.
 - `/experiences` and `/about` still use stock photos until the owner sends
   real event photos.
 - The legal text in `src/content/legal/*.ts` is a draft. To publish approved
   text, replace those files and set `NEXT_PUBLIC_LEGAL_APPROVED=true`.
-- Turning on Meta Pixel needs the Privacy Policy's "Cookies and analytics"
-  section updated first (it currently says there's no tracking), and ideally
-  a consent prompt.
+- Meta Pixel is described in section 5 of the Privacy Policy. It sends only our own events and is off on
+  `/book` and `/booking/` pages (`isPrivatePath`). Keep the two in step. There is no consent prompt.
 
 ---
 
 ## 13. Common tasks
 
-**Publish a trip.** Besides the steps below: remove its line from
-`public/_redirects` if it reuses the Sainj Valley slug, and update the "Do you run
-trips too?" answer in `content/faq.ts`, `siteCopy.plan` and the "No trip is open
-yet" line on `/about`. The nav link, homepage section and `/trips` list appear by
-themselves.
+**Publish a trip.** Besides the steps below: remove its redirect from
+`next.config.ts` if it reuses the Sainj Valley slug, and update
+`siteCopy.plan`. The nav link, homepage section, `/trips` list and the trip line on
+`/about` change by themselves.
 
 **Add an event.** Add it to `content/events.ts`. An upcoming event must have its
 times, venue, price, capacity and `details` (what's included and not, plan with
 times, booking steps, refund rule). The build fails and lists what's missing.
-Upcoming events use `UpcomingEventDetails`; finished ones keep the recap page.
+Upcoming events use `UpcomingEventDetails`, which has the trip page's layout and
+styles (photos, then details with a booking card beside them); finished ones keep the recap page.
 `tests/unit/upcoming-event.fixture.ts` is a complete example to copy the shape from. The homepage and `/events` show it
 until it ends, and the homepage photo and video switch once it has a `recap`.
 
@@ -449,10 +457,49 @@ the e2e route lists (accessibility and responsive).
 `*_LABELS` in `filters.ts`, and `CATEGORY_ORDER`/`DURATION_ORDER` in
 `TripExplorer.tsx`. Facets only show values that real trips have.
 
-**Deploy:** static export (`output: "export"`) on Cloudflare Workers static assets — see README §Deploying.
-No Node server, so no ISR/`revalidate`, `next.config` `headers()`, proxy or server actions; headers live in
-`public/_headers`. The nightly rebuild (`.github/workflows/daily-rebuild.yml`) is
-off: after an event, set its `status` to `Completed` in `content/events.ts` and push. The live domain
-(checked 29 Dec 2026) is served by nginx on a DigitalOcean server, which ignores `_redirects` and `_headers`,
-so page redirects must also work inside the page (see `/experiences`).
-Don't add `.env.local` values to Cloudflare.
+**Turn on online payment.** Event: `onlineBooking: { seats, minAge, maxAge }`.
+Trip: `ageLimit: { min, max }` on the trip and `onlineSeats` on the departure.
+Leave out seats sold on WhatsApp. See README §Online payment.
+
+**Deploy:** a Node server running `npm run start`, see README §Deploying. After an
+event, set its `status` to `Completed` in `content/events.ts` and deploy again.
+The live domain (checked 29 Dec 2026) was still static files behind nginx on
+DigitalOcean. It must run the Node server **before** the payment work reaches `main`.
+
+---
+
+## 14. Online payment (`src/lib/payments/`)
+
+Flow: booking form → `POST /api/payments/create` (checks the form,
+creates a Cashfree order) → Cashfree's page → `/booking/<id>`.
+
+| File | Job |
+|---|---|
+| `items.ts` | What can be paid for: price, seats, ages, closing time. The **only** source of the price. |
+| `validation.ts` | Form rules, shared by the form and the server |
+| `seats.ts` | Paid seats, one MongoDB document per event or date |
+| `bookings.ts` | Create a booking, `checkBooking`, and the cron sweep |
+| `cashfree.ts` | Cashfree API and webhook signature |
+| `config.ts`, `service.ts`, `rate-limit.ts` | Env vars, connections, request limit |
+
+Rules to keep:
+- **Only Cashfree's API decides if something is paid.** The return page, webhook
+  and cron all call `checkBooking`, which asks Cashfree. Never trust the redirect
+  or the webhook body.
+- **Seats are taken in one atomic update** (`takeSeats`). Don't split it into a
+  read and a write, or two people can get the last seat.
+- **Only a payment takes a seat.** Never hold seats for unpaid bookings: anyone could
+  block an event for free. If the seats are gone when a payment arrives, the booking
+  becomes `needs_refund` and is refunded automatically, with one fixed refund ID per
+  booking so it can't happen twice. The cron job retries it.
+- When seats run out, open orders that no longer fit are closed at Cashfree.
+- A wrong amount, or a refund Cashfree turns down, is refunded by hand.
+- `/booking/<id>` opens for anyone with the link: never return names, phone
+  numbers or ages from `/api/payments/status`, and keep analytics off it.
+- Don't log customer details.
+- `myBookings.ts` keeps booking IDs in the browser, and `OpenBookings` links back to
+  them from the event, trip and booking pages. Phones often close the tab while the UPI
+  app is open, so don't remove it.
+- Every wait has a limit (MongoDB in `service.ts`, Cashfree in `cashfree.ts`, the pages'
+  own requests), so a stuck server shows help instead of loading for ever.
+- An order can be paid for 16 minutes, because Cashfree refuses 15 or less.

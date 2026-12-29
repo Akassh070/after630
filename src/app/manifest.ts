@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-// Required by `output: "export"`: write this file once at build time.
+// Written once at build time.
 export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {

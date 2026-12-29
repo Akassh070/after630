@@ -2,14 +2,15 @@ import type { LegalPageContent } from "./types";
 
 /**
  * Owner-supplied Terms & Conditions (After 6:30 Website Policies, 18 Nov 2026).
+ * Community evenings and online payment added 29 Dec 2026 (owner review pending).
  * Section 15: the source left the court city as a placeholder. Until the owner
  * names it, the clause refers to competent courts in India without a city.
  */
 export const termsConditions: LegalPageContent = {
   title: "Terms & Conditions",
   intro:
-    "The terms that apply when you use the After630 website, enquire about our travel services or book a trip. Please read them carefully before confirming any booking.",
-  lastUpdated: "18 November 2026",
+    "The terms that apply when you use the After630 website, enquire about our events and travel services, or book a community evening or trip. Please read them carefully before confirming any booking.",
+  lastUpdated: "29 December 2026",
   sections: [
     {
       id: "overview",
@@ -17,7 +18,7 @@ export const termsConditions: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "Welcome to After630. By accessing our website, enquiring about our travel services or making a booking, you agree to the following Terms & Conditions. Please read them carefully before confirming any booking.",
+          text: "Welcome to After630. By accessing our website, enquiring about our events and travel services or making a booking, you agree to the following Terms & Conditions. Please read them carefully before confirming any booking.",
         },
       ],
     },
@@ -27,7 +28,11 @@ export const termsConditions: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "After630 provides curated travel experiences, group trips, customised travel arrangements, accommodation experiences and related travel services. Each trip may have different itineraries, inclusions, exclusions, pricing and participation requirements. The details in the trip description apply to that particular booking.",
+          text: "After630 hosts community evenings and events, and provides curated travel experiences, group trips, customised travel arrangements, accommodation experiences and related travel services. Each event or trip may have different plans, inclusions, exclusions, pricing and participation requirements. The details in its description apply to that particular booking.",
+        },
+        {
+          type: "p",
+          text: "In these terms, “traveller” also means a guest at a community evening, and “trip” also means a community evening, wherever the term can apply to one.",
         },
       ],
     },
@@ -40,6 +45,10 @@ export const termsConditions: LegalPageContent = {
           items: [
             "All bookings are subject to availability.",
             "A booking is confirmed only after the required payment has been received and confirmation has been issued.",
+            "When you pay on our website, your confirmation is the booking page that shows your booking ID. When you book on WhatsApp, it is our written message.",
+            "Opening the payment page or sending an enquiry does not hold a seat. If the last seat is sold before your online payment is received, your booking is not confirmed and the full amount is refunded automatically.",
+            "Some events and trips have an age limit, shown on the page before you book. It applies to every person in the booking. Please carry an ID that shows your age.",
+            "If a person’s ID shows an age outside that limit, they cannot join the event or trip, and the amount paid for their seat is not refunded.",
             "Travellers must provide accurate and complete information when registering.",
             "Incorrect or incomplete information may affect travel arrangements.",
             "After630 reserves the right to decline bookings where necessary for capacity, safety or operational reasons.",
@@ -55,9 +64,10 @@ export const termsConditions: LegalPageContent = {
           type: "list",
           items: [
             "All prices will be communicated before booking confirmation.",
+            "Online payments are in Indian rupees and are processed by our payment partner, Cashfree. The full amount shown is paid at the time of booking.",
             "Applicable taxes, additional charges and payment conditions will be specified wherever relevant.",
             "Any optional services or personal expenses not included in the package are paid by the traveller.",
-            "Bookings must be paid according to the payment schedule communicated for the trip.",
+            "Bookings not paid online must be paid according to the payment schedule communicated for the trip.",
             "Failure to complete payment within the specified timeline may result in cancellation of the booking.",
           ],
         },

@@ -11,12 +11,16 @@ export const refundTiers: [string, string][] = [
 export const refundDeductionNote =
   "Non-refundable third-party charges and payment gateway charges, if any, will be deducted where permitted and disclosed.";
 
-/** Owner-supplied Cancellation & Refund Policy (After 6:30 Website Policies, 18 Nov 2026). */
+/** Community evenings (owner's rule, 29 Dec 2026). Use it as `details.refund` of every event, so all pages say the same. */
+export const eveningRefundRule =
+  "Full refund if you cancel at least 2 days before the evening. No refund after that.";
+
+/** Owner-supplied Cancellation & Refund Policy (After 6:30 Website Policies, 18 Nov 2026). Community evenings and online payment added 29 Dec 2026 (owner review pending). */
 export const cancellationRefundPolicy: LegalPageContent = {
   title: "Cancellation & Refunds",
   intro:
-    "How cancellations, refunds, no-shows and booking transfers work for After630 trips. Please read this policy before you confirm your booking.",
-  lastUpdated: "18 November 2026",
+    "How cancellations, refunds, no-shows and booking transfers work for After630 community evenings and trips. Please read this policy before you confirm your booking.",
+  lastUpdated: "29 December 2026",
   sections: [
     {
       id: "overview",
@@ -26,6 +30,10 @@ export const cancellationRefundPolicy: LegalPageContent = {
           type: "p",
           text: "At After630, we understand that travel plans can change. We aim to keep cancellations transparent and fair while managing the advance commitments we make with accommodation providers, transport partners and other service providers.",
         },
+        {
+          type: "p",
+          text: "The rules for evenings and trips are both in section 1. The rest of this policy applies to both.",
+        },
       ],
     },
     {
@@ -34,8 +42,10 @@ export const cancellationRefundPolicy: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "To cancel your booking, send a written cancellation request through our official WhatsApp number. Your cancellation date is the date we receive your written request.",
+          text: "To cancel your booking, send a written cancellation request through our official WhatsApp number, with your booking ID if you have one. Your cancellation date is the date we receive your written request.",
         },
+        { type: "p", text: `Community evenings: ${eveningRefundRule}` },
+        { type: "p", text: "Trips: the refund depends on how long is left before departure." },
         {
           type: "table",
           head: ["Cancellation before departure", "Refund of package amount"],
@@ -53,13 +63,13 @@ export const cancellationRefundPolicy: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "If After630 cancels a confirmed trip for operational reasons or because too few people have booked, we will inform affected travellers. Depending on the circumstances, you will be offered:",
+          text: "If After630 cancels a confirmed community evening or trip for operational reasons or because too few people have booked, we will inform everyone who booked. Depending on the circumstances, you will be offered:",
         },
         {
           type: "list",
           items: [
-            "A refund of the amount received for the cancelled trip; or",
-            "An alternative trip or rescheduled date, if you agree to it.",
+            "A refund of the amount received for the cancelled event or trip; or",
+            "An alternative event or trip, or a rescheduled date, if you agree to it.",
           ],
         },
         { type: "p", text: "Any alternative arrangement will be explained clearly before you confirm it." },
@@ -85,11 +95,15 @@ export const cancellationRefundPolicy: LegalPageContent = {
     },
     {
       id: "no-show",
-      heading: "4. No-show policy",
+      heading: "4. No-shows and age limits",
       blocks: [
         {
           type: "p",
-          text: "If you don't arrive at the departure point, or don't join the trip, without cancelling in writing beforehand, your booking is treated as a no-show. No refund is ordinarily provided for no-shows.",
+          text: "If you don't arrive at the venue or departure point, or don't join the event or trip, without cancelling in writing beforehand, your booking is treated as a no-show. No refund is ordinarily provided for no-shows.",
+        },
+        {
+          type: "p",
+          text: "Some events and trips have an age limit, shown on the page before you book. If a person’s ID shows an age outside that limit, they cannot join, and the amount paid for their seat is not refunded.",
         },
       ],
     },
@@ -125,6 +139,10 @@ export const cancellationRefundPolicy: LegalPageContent = {
             "Refunds are generally made to the original payment method wherever possible.",
             "The time it takes to reach your account may depend on your bank or payment provider.",
           ],
+        },
+        {
+          type: "p",
+          text: "If you pay online but the last seat is sold before your payment is received, you don't need to ask for a refund. The full amount is sent back automatically to the account you paid from, with nothing deducted.",
         },
       ],
     },

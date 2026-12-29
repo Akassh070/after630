@@ -6,14 +6,18 @@ import Dialog from "@/components/ui/Dialog";
 import type { TripImage } from "@/lib/trips/types";
 import styles from "./trip.module.css";
 
+type GalleryImage = Omit<TripImage, "licensedForUse">;
+
 const SLOT_CLASSES = [styles.gallery1, styles.gallery2, "", ""];
 
 export default function Gallery({
   images,
   fallbackSrc,
+  title = "Trip photo gallery",
 }: {
-  images: TripImage[];
+  images: GalleryImage[];
   fallbackSrc: string;
+  title?: string;
 }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -81,7 +85,7 @@ export default function Gallery({
       <Dialog
         open={lightboxIndex !== null}
         onClose={() => setLightboxIndex(null)}
-        title="Trip photo gallery"
+        title={title}
         className={styles.lightbox}
       >
         {lightboxIndex !== null && (
@@ -103,7 +107,7 @@ function LightboxContent({
   fallbackSrc,
   onChangeIndex,
 }: {
-  images: TripImage[];
+  images: GalleryImage[];
   index: number;
   fallbackSrc: string;
   onChangeIndex: (index: number) => void;

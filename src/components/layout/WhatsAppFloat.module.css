@@ -61,11 +61,10 @@
   }
 }
 
-/* Pages with their own WhatsApp bar on phones (an upcoming event). */
-@media (max-width: 850px) {
-  :global(body:has([data-phone-bar])) .float {
-    display: none;
-  }
+/* An open event keeps its own WhatsApp button on screen: in the card beside the
+   details, or in the bar on phones. The float would cover it. */
+:global(body:has([data-phone-bar])) .float {
+  display: none;
 }
 
 @media print {

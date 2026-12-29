@@ -6,6 +6,7 @@ import { buildGeneralEnquiryMessage, buildWaLink } from "@/lib/whatsapp";
 import styles from "@/components/secondary/secondary.module.css";
 
 const EVENT = "The next community evening";
+const HELP = "Help with a booking or payment";
 const TRIP_TYPES = ["A group trip", "Private or customised group trip"];
 
 export default function EnquiryComposer({ whatsappNumber }: { whatsappNumber: string | null }) {
@@ -33,6 +34,7 @@ export default function EnquiryComposer({ whatsappNumber }: { whatsappNumber: st
         <select id="enquiry-type" className={styles.formControl} value={fields.type} onChange={(e) => update("type", e.target.value)}>
           <option>{EVENT}</option>
           {TRIP_TYPES.map((type) => <option key={type}>{type}</option>)}
+          <option>{HELP}</option>
           <option>Brand partnership</option>
           <option>General question</option>
         </select>
@@ -97,7 +99,7 @@ export default function EnquiryComposer({ whatsappNumber }: { whatsappNumber: st
           id="enquiry-message"
           className={styles.formControl}
           rows={3}
-          placeholder="Tell us what you'd like to know…"
+          placeholder={fields.type === HELP ? "Your booking ID, and what went wrong" : "Tell us what you'd like to know…"}
           value={fields.message}
           onChange={(e) => update("message", e.target.value)}
         />

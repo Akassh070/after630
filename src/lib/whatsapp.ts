@@ -1,9 +1,9 @@
 /**
  * WhatsApp booking message builders + link construction.
  *
- * Bookings happen on WhatsApp: "Enquire on WhatsApp" opens a chat with the
- * trip details filled in, and the team confirms the seat once payment is received (see
- * src/content/legal/terms.ts §2). Never build a wa.me link from an
+ * "Enquire on WhatsApp" opens a chat with the trip details filled in, and the
+ * team confirms the seat once payment is received (see src/content/legal/terms.ts
+ * §2). It is always offered, also next to "Pay online" (src/lib/payments). Never build a wa.me link from an
  * unverified/missing number — buildWaLink returns null in that case and
  * callers fall back to the Contact page.
  */
@@ -44,6 +44,11 @@ export function getBookingWaLink(whatsappNumber: string | null): string | null {
 /** wa.me link with the generic greeting, or null when no number is configured. */
 export function getGreetingWaLink(whatsappNumber: string | null): string | null {
   return buildWaLink(whatsappNumber, buildGreetingMessage());
+}
+
+/** wa.me link for hearing about the next trip while none is open, or null when no number is configured. */
+export function getNextTripWaLink(whatsappNumber: string | null): string | null {
+  return buildWaLink(whatsappNumber, "Hi After630! I'd like to know when your next trip opens.");
 }
 
 export type TripEnquiryDetails = {
@@ -93,6 +98,25 @@ export function buildFutureDatesMessage(tripTitle: string): string {
 
 export function buildEventEnquiryMessage(eventTitle: string): string {
   return `Hi After630! I'm interested in *${eventTitle}*. Could you share availability and how to join?`;
+}
+
+export type OnlineBooking = { code: string; title: string; detail: string; seats: number };
+
+/** Sent from the page people see after paying online. */
+export function buildBookingConfirmedMessage({ code, title, detail, seats }: OnlineBooking): string {
+  return [
+    "Hi After630! 👋",
+    "",
+    `I've paid online for *${title}*.`,
+    detail,
+    `Seats: ${seats}`,
+    `Booking ID: *${code}*`,
+  ].join("\n");
+}
+
+/** When an online payment didn't end in a confirmed seat. */
+export function buildBookingHelpMessage({ code, title }: { code: string; title?: string }): string {
+  return `Hi After630! I need help with my online payment${title ? ` for *${title}*` : ""}. Booking ID: *${code}*`;
 }
 
 /** Used for a non-trip-specific status (sold out / postponed / cancelled / completed). */

@@ -56,7 +56,7 @@ export const siteCopy = {
    */
   plan: {
     title: "First the city. Then the road.",
-    text: "We’re starting with evenings in Ahmedabad. Next come short trips nearby, with the people we meet here. Longer journeys come after that.",
+    text: "We meet in Ahmedabad first. Next come short trips nearby, so you can travel with people you already know. Longer journeys come after that.",
   },
   footerColumns: [
     {

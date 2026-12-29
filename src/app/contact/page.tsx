@@ -10,14 +10,14 @@ import styles from "@/components/secondary/secondary.module.css";
 export const metadata: Metadata = {
   title: "Contact Us on WhatsApp",
   description:
-    "Ask the After630 team about the next community evening in Ahmedabad, collaborations or future trips. Message us on WhatsApp or find us on Instagram.",
+    "Message After630 on WhatsApp about the next evening in Ahmedabad, a booking or payment, a collaboration or a future trip. Or find us on Instagram.",
   alternates: { canonical: "/contact" },
 };
 
 const STEPS = [
-  { kicker: "01 / Ask", title: "Send us a message.", text: "Ask about the next evening, a collaboration or anything else." },
-  { kicker: "02 / Details", title: "Get the date and price.", text: "We reply on WhatsApp and share the details as soon as they are fixed." },
-  { kicker: "03 / Your seat", title: "Pay and you're in.", text: "We share the payment details, and your seat is confirmed in writing as soon as payment is received." },
+  { kicker: "01", title: "You send a message.", text: "Your question opens in WhatsApp, already written. Check it and press send." },
+  { kicker: "02", title: "We reply on WhatsApp.", text: "We answer your question. If a date or price isn’t fixed yet, we tell you that and message you when it is." },
+  { kicker: "03", title: "You book if you want to.", text: "Pay on the event or trip page where that’s offered, or ask us for the payment details. Your seat is confirmed once your payment is received." },
 ];
 
 export default function ContactPage() {
@@ -29,10 +29,9 @@ export default function ContactPage() {
           <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
           <div className={styles.contactHeroGrid}>
             <div>
-              <p className="eyebrow">Let&apos;s talk</p>
               <h1>Questions? Just ask.</h1>
               <p>
-                Ask us about the next evening in Ahmedabad, a collaboration or a future trip.
+                Ask about the next evening in Ahmedabad, a booking, a collaboration or a future trip. Asking is free.
               </p>
 
               <div className={styles.contactMethods}>
@@ -64,7 +63,7 @@ export default function ContactPage() {
                     </span>
                     <div>
                       <h3>Instagram · {instagramHandle(siteConfig.instagramUrl)}</h3>
-                      <p>Community moments and announcements for the next evening. Opens in a new tab.</p>
+                      <p>Photos from our evenings and news about the next one. Opens in a new tab.</p>
                     </div>
                   </a>
                 ) : null}
@@ -78,8 +77,7 @@ export default function ContactPage() {
 
       <section className={styles.contactFollow}>
         <div className="container">
-          <p className="eyebrow">What happens next</p>
-          <h2 className="sectionTitle">Easy conversations. Clear next steps.</h2>
+          <h2 className="sectionTitle">What happens after you message us</h2>
           <div className={styles.followGrid}>
             {STEPS.map((step) => (
               <div key={step.kicker} className={styles.followCard}>

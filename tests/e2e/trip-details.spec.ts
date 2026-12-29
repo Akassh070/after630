@@ -49,7 +49,7 @@ test.describe("Trip Details — gallery, itinerary, booking", () => {
 
     const cta = booking.getByRole("link", { name: "Enquire on WhatsApp", exact: true });
     await expect(cta).toBeVisible();
-    await expect(booking.getByText("Opens WhatsApp. Tap Send to enquire. No payment required to ask questions.")).toBeVisible();
+    await expect(booking.getByText("Asking on WhatsApp is free. It doesn’t reserve a seat.")).toBeVisible();
     const href = await cta.getAttribute("href");
     expect(href).toContain("https://wa.me/919800000000?text=");
     const decoded = decodeURIComponent(href!.split("text=")[1]);

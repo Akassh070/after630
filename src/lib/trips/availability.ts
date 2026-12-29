@@ -11,7 +11,7 @@ export type EnquiryMode =
 
 /**
  * Maps a trip's status + departures to the single UX state that governs the
- * booking panel. Mirrors handoff/ux/After630_Phase1_UX_Implementation_Spec.md §5.
+ * booking panel.
  */
 export function getEnquiryMode(trip: Trip): EnquiryMode {
   if (trip.status === "sold-out") return "sold-out";
@@ -28,6 +28,16 @@ export function getEnquiryMode(trip: Trip): EnquiryMode {
 
 export function getAvailableDepartures(trip: Trip): TripDeparture[] {
   return trip.departures.filter((d) => d.status === "available");
+}
+
+/** Whether this date can be paid for online. The chosen package needs a price too. */
+export function departureTakesPayment(trip: Trip, departure: TripDeparture, now = Date.now()): boolean {
+  return getEnquiryMode(trip) === "enquire"
+    && departure.status === "available"
+    && Number.isInteger(departure.onlineSeats) && departure.onlineSeats! > 0
+    && Boolean(trip.ageLimit && trip.ageLimit.min <= trip.ageLimit.max)
+    // Bookings close when the departure day starts in India.
+    && Date.parse(`${departure.localDate}T00:00:00+05:30`) > now;
 }
 
 export function formatDepartureDate(localDate: string, endDate?: string): string {

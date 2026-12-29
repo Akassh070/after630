@@ -1,4 +1,6 @@
 import { events, type CommunityEvent } from "@/content/events";
+import { qaEvents } from "@/content/events.qa";
+import { siteConfig } from "@/lib/config";
 
 export const publicEvents = events.filter(event => event.published);
 for (const event of publicEvents) {
@@ -6,10 +8,13 @@ for (const event of publicEvents) {
   if (missing.length > 0) throw new Error(`Event "${event.slug}" can't be published yet. Missing: ${missing.join(", ")}.`);
 }
 
+/** Events that have a page. Test events open at their own URL only and are never listed. */
+export const eventsWithPages = siteConfig.tripSource === "qa" ? [...publicEvents, ...qaEvents] : publicEvents;
+
 /** What an upcoming event still needs, so nobody lands on a page with open questions. */
 export function missingDetails(event: CommunityEvent, now = Date.now()): string[] {
   if (["Completed", "Cancelled"].includes(eventStatus(event, now))) return [];
-  const { details } = event;
+  const { details, onlineBooking } = event;
   const checks: [string, unknown][] = [
     ["start time", event.startsAt?.includes("T")],
     ["end time", event.endsAt?.includes("T")],
@@ -23,12 +28,14 @@ export function missingDetails(event: CommunityEvent, now = Date.now()): string[
     ["good to know", details?.goodToKnow.length],
     ["how to book", details?.booking.length],
     ["refund rule", details?.refund],
+    ["a valid seat count and age range for online booking", !onlineBooking
+      || (Number.isInteger(onlineBooking.seats) && onlineBooking.seats > 0 && onlineBooking.minAge <= onlineBooking.maxAge)],
   ];
   return checks.filter(([, present]) => !present).map(([name]) => name);
 }
 
 export function getEvent(slug: string) {
-  return publicEvents.find(event => event.slug === slug);
+  return eventsWithPages.find(event => event.slug === slug);
 }
 
 export function eventStatus(event: CommunityEvent, now = Date.now()) {

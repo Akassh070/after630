@@ -10,18 +10,19 @@ const gathering = img("pages-archive-01-gathering");
 const latest = lastGathering(publicEvents)?.cover ?? gathering;
 const cover = shareImage(latest);
 export const metadata = {
-  title: "Community & Events",
-  description: "Meet people in your city through storytelling evenings, games and conversations with After630.",
+  title: "Storytelling Events in Ahmedabad",
+  description: "Meet new people at After630’s storytelling evenings in Ahmedabad. Come alone, join a small group and tell a story together. See photos and the next date.",
   alternates: { canonical: "/events" },
   openGraph: { url: "/events", images: [cover] },
   twitter: { card: "summary_large_image", images: [cover.url] },
 };
 
-const formats = [
-  ["Storytelling & games", "Make something up together, then share something real."],
-  ["Social meetups", "Meet someone outside your usual circle over a thoughtful question."],
-  ["Community collaborations", "Bring different interests to the same table."],
-  ["Travel conversations", "Swap experiences and ideas for the road ahead."],
+/** The plan of Strangers & Stories 2.0, in short. */
+const steps = [
+  ["Break the ice", "Make up a name, a job and one surprising detail. Then introduce that person to the room."],
+  ["Get your group", "Draw a chit. People whose chits match yours are your team."],
+  ["Write a story and perform it", "Your team gets a travel situation and a mood. You make up a short story and perform it together."],
+  ["Share real stories", "Then the talk turns to real life: a person, a book or a journey that changed something for you."],
 ];
 
 export default function EventsPage() {
@@ -30,10 +31,9 @@ export default function EventsPage() {
     <section className={`${styles.band} ${styles.soft}`}>
       <div className={`container ${styles.split}`}>
         <div>
-          <p className="eyebrow">Community</p>
-          <h1 className={`sectionTitle ${styles.pageTitle}`}>Good people.<br />Great conversations.</h1>
-          <p className="sectionText">Find your people over a story, a game or a cup of chai in Ahmedabad.</p>
-          <Button href="#upcoming-events">See what’s next ↓</Button>
+          <h1 className={`sectionTitle ${styles.pageTitle}`}>Storytelling evenings in Ahmedabad</h1>
+          <p className="sectionText">Meet new people over stories, games and chai. You can come alone. We’ll put you in a small group.</p>
+          <Button href="#upcoming-events">See the next evening ↓</Button>
         </div>
         <Image src={latest.src} alt={latest.alt} className={styles.photo} width={800} height={600} priority />
       </div>
@@ -42,10 +42,13 @@ export default function EventsPage() {
     <section className={`${styles.band} ${styles.soft}`}>
       <div className={`container ${styles.split}`}>
         <div>
-          <h2 className="sectionTitle">What brings us together</h2>
-          <p className="sectionText">The kinds of evenings we host and want to host, from a quiet conversation to a room full of stories.</p>
+          <h2 className="sectionTitle">What happens in an evening</h2>
+          <p className="sectionText">This was the plan at Strangers &amp; Stories 2.0. Each evening may be a little different.</p>
+          <p className="sectionText">This is not a dating event. Nobody is matched up.</p>
+          <h3 className={styles.stepTitle}>What we want to do next</h3>
+          <p className="sectionText">Social meetups, where you meet someone new over one good question. We haven’t held one yet.</p>
         </div>
-        <ol className={styles.steps}>{formats.map(([title, copy]) =>
+        <ol className={styles.steps}>{steps.map(([title, copy]) =>
           <li key={title}><h3 className={styles.stepTitle}>{title}</h3><p className="sectionText">{copy}</p></li>
         )}</ol>
       </div>
@@ -53,7 +56,7 @@ export default function EventsPage() {
     <section className={styles.band} id="past-experiences">
       <div className="container">
         <p className="eyebrow">Past gatherings</p>
-        <h2 className="sectionTitle">A few evenings we still talk about.</h2>
+        <h2 className="sectionTitle">Our evenings so far</h2>
         {past.map(event => <EventCard event={event} key={event.id} />)}
         <div className={styles.split}>
           <div>
@@ -61,18 +64,16 @@ export default function EventsPage() {
             <small className={styles.caption}>Illustration of a community gathering</small>
           </div>
           <div>
-            <h3 className={styles.cardTitle}>The first time we all came together.</h3>
-            <p className="sectionText">Our first gathering brought strangers into the same space to share stories and conversations.</p>
-            <h3 className={styles.cardTitle}>Another gathering. More stories.</h3>
-            <p className="sectionText">Our second experience continued the same spirit, creating a reason to show up, connect and be part of a shared moment.</p>
+            <h3 className={styles.cardTitle}>Strangers &amp; Stories 1.0</h3>
+            <p className="sectionText">Our first evening. Strangers sat together to share stories and talk.</p>
           </div>
         </div>
       </div>
     </section>
     {siteConfig.instagramUrl && <section className={`${styles.night} ${styles.center}`}>
       <div className="container">
-        <h2 className="sectionTitle">Until we meet.</h2>
-        <p className="sectionText">Find our next gathering on Instagram.</p>
+        <h2 className="sectionTitle">Hear about the next evening</h2>
+        <p className="sectionText">We share new dates and photos on Instagram.</p>
         <Button href={siteConfig.instagramUrl} external inverted>Follow After630 ↗</Button>
       </div>
     </section>}

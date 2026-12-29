@@ -11,6 +11,7 @@ type Fbq = ((...args: unknown[]) => void) & {
   push: Fbq;
   loaded: boolean;
   version: string;
+  disablePushState?: boolean;
 };
 
 declare global {
@@ -42,6 +43,10 @@ function ensureStub(): Fbq | null {
 export function initMetaPixel(pixelId: string): void {
   const fbq = ensureStub();
   if (!fbq || initializedFor === pixelId) return;
+  // We send every event ourselves. Left on, Meta's script also records in-site page
+  // changes (with private booking addresses), button clicks and form fields.
+  fbq.disablePushState = true;
+  fbq("set", "autoConfig", false, pixelId);
   fbq("init", pixelId);
   initializedFor = pixelId;
 }
@@ -52,6 +57,11 @@ export function trackMetaEvent(event: string, params?: Record<string, unknown>):
   if (!fbq) return;
   if (params) fbq("track", event, params);
   else fbq("track", event);
+}
+
+/** Booking results (the address opens the booking) and booking forms (personal details): no analytics there. */
+export function isPrivatePath(pathname: string): boolean {
+  return pathname.startsWith("/booking/") || pathname.endsWith("/book");
 }
 
 /** Which kind of "contact" an outbound link is, if any (used for the Contact event). */

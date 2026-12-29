@@ -6,7 +6,7 @@ import { siteConfig } from "@/lib/config";
  * src/content/site.ts); NEXT_PUBLIC_ALLOW_INDEXING=false blocks everything,
  * e.g. for a staging copy of the site.
  */
-// Required by `output: "export"`: write this file once at build time.
+// Written once at build time.
 export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {

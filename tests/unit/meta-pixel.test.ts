@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-type FbqLike = { queue: unknown[][] };
+type FbqLike = { queue: unknown[][]; disablePushState?: boolean };
 
 describe("meta pixel helper", () => {
   beforeEach(() => {
@@ -24,11 +24,20 @@ describe("meta pixel helper", () => {
     trackMetaEvent("PageView");
     trackMetaEvent("Contact", { method: "whatsapp" });
     const fbq = (globalThis as unknown as { window: { fbq: FbqLike } }).window.fbq;
+    // Meta's script must not record page changes, clicks or forms by itself.
+    expect(fbq.disablePushState).toBe(true);
     expect(fbq.queue).toEqual([
+      ["set", "autoConfig", false, "1234567890123456"],
       ["init", "1234567890123456"],
       ["track", "PageView"],
       ["track", "Contact", { method: "whatsapp" }],
     ]);
+  });
+
+  it("keeps analytics off booking forms and booking results", async () => {
+    const { isPrivatePath } = await import("@/lib/meta-pixel");
+    for (const path of ["/booking/a630_1", "/events/an-evening/book", "/trips/a-trip/book"]) expect(isPrivatePath(path)).toBe(true);
+    for (const path of ["/", "/events/an-evening", "/trips/a-trip", "/events/book-club"]) expect(isPrivatePath(path)).toBe(false);
   });
 
   it("classifies contact links", async () => {

@@ -20,7 +20,7 @@ export function GET() {
   const lines = [
     "# After630",
     "",
-    "> After630 is a community in Ahmedabad, India, that brings people together through storytelling evenings and local gatherings. Short group trips are planned for later. Enquiries and bookings happen on WhatsApp; the website itself does not take payments.",
+    "> After630 is a community in Ahmedabad, India, that brings people together through storytelling evenings and local gatherings. Short group trips are planned for later. Anyone can enquire and book on WhatsApp. Events and trips that show a Pay online button can also be paid for on the website.",
     "",
     "## Group trips",
     ...(trips.length > 0

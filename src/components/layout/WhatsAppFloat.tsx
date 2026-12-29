@@ -16,7 +16,8 @@ export default function WhatsAppFloat() {
   const href = getGreetingWaLink(siteConfig.whatsappNumber);
   if (!href) return null;
 
-  const onTripDetail = /^\/trips\/[^/]+/.test(pathname);
+  // Booking forms and results too: it would cover the Pay button or the booking details.
+  const onTripDetail = /^\/trips\/[^/]+|\/book$|^\/booking\//.test(pathname);
 
   return (
     <a

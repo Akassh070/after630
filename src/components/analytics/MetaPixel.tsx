@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { contactMethodForHref, initMetaPixel, trackMetaEvent } from "@/lib/meta-pixel";
+import { contactMethodForHref, initMetaPixel, isPrivatePath, trackMetaEvent } from "@/lib/meta-pixel";
 
 /**
  * Loads Meta Pixel only when an ID is configured (src/content/site.ts →
@@ -14,6 +14,11 @@ import { contactMethodForHref, initMetaPixel, trackMetaEvent } from "@/lib/meta-
  */
 export default function MetaPixel({ pixelId }: { pixelId: string }) {
   const pathname = usePathname();
+  // Never on booking forms, or on booking results, whose address opens the booking.
+  return isPrivatePath(pathname) ? null : <Pixel pixelId={pixelId} pathname={pathname} />;
+}
+
+function Pixel({ pixelId, pathname }: { pixelId: string; pathname: string }) {
   const lastTracked = useRef<string | null>(null);
 
   useEffect(() => {
@@ -22,7 +27,7 @@ export default function MetaPixel({ pixelId }: { pixelId: string }) {
     lastTracked.current = pathname;
     initMetaPixel(pixelId);
     trackMetaEvent("PageView");
-    if (pathname.startsWith("/events/")) {
+    if (/^\/events\/[^/]+$/.test(pathname)) {
       trackMetaEvent("ViewContent", {
         content_category: "Community event",
         content_ids: [pathname.slice("/events/".length)],

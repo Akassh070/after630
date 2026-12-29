@@ -1,8 +1,5 @@
 /**
- * Unified primary navigation. The prototypes used a different link set on
- * almost every page (see handoff/ui/docs) — this is the single coherent set
- * used everywhere per the UX audit checklist ("Header/footer navigation
- * coherent across all pages").
+ * Primary navigation: the one set of links used on every page.
  *
  * Community comes first: After630 is building it before running trips. The
  * header hides "Trips" while no trip is published and shows it again by itself.

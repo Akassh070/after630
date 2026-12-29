@@ -1,5 +1,3 @@
-/* Ported from handoff/ui/after630_trip_details_v1.html */
-
 .titleArea {
   display: flex;
   align-items: flex-end;
@@ -46,11 +44,6 @@
   font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
-}
-
-.tag.muted {
-  background: var(--color-soft);
-  color: var(--color-muted);
 }
 
 .tagHighlight {
@@ -120,26 +113,6 @@
   box-shadow: 0 9px 20px rgba(0, 0, 0, 0.13);
 }
 
-/* Preview callout */
-
-.previewCallout {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 17px;
-  margin-top: 19px;
-  background: var(--color-soft);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  font-size: 14px;
-  line-height: 1.75;
-  color: var(--color-text-muted);
-}
-
-.previewCallout b {
-  color: var(--color-text);
-}
-
 /* Subnav: sticks under the site header while the trip details scroll. */
 
 .subnav {
@@ -196,14 +169,9 @@
 }
 
 .section {
-  padding-bottom: 43px;
-  margin-bottom: 43px;
-  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 0;
+  margin-bottom: 56px;
   scroll-margin-top: 146px;
-}
-
-.section:last-child {
-  border-bottom: 0;
 }
 
 .section h2 {
@@ -260,8 +228,10 @@
   align-items: center;
   min-height: 64px;
   padding: 12px 14px;
-  border: 1.5px solid var(--color-border-strong);
+  /* Blue only when chosen. */
+  border: 1.5px solid transparent;
   border-radius: 13px;
+  background: var(--color-soft);
   font-size: 16px;
   cursor: pointer;
 }
@@ -279,7 +249,6 @@
 
 .dateOption:has(input:checked) {
   border-color: var(--color-blue-dark);
-  background: var(--color-soft);
 }
 
 .dateNote {
@@ -341,8 +310,7 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--color-border);
+  padding: 8px 0;
 }
 
 .refunds dd {
@@ -409,7 +377,7 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: var(--color-soft);
+  background: var(--color-surface);
   color: var(--color-blue-dark);
   display: flex;
   justify-content: center;
@@ -445,10 +413,9 @@
 }
 
 .incBox {
-  border: 1px solid var(--color-border);
   border-radius: 15px;
   padding: 21px;
-  background: var(--color-surface-muted);
+  background: var(--color-soft);
 }
 
 .incBox h3 {
@@ -493,8 +460,7 @@
 }
 
 .entries > div {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--color-border);
+  padding: 9px 0;
 }
 
 .entries dt {
@@ -515,15 +481,13 @@
   position: sticky;
   top: 105px;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
   border-radius: 20px;
   box-shadow: 0 16px 50px rgba(20, 43, 59, 0.1);
   overflow: hidden;
 }
 
 .bookingTop {
-  padding: 24px;
-  border-bottom: 1px solid var(--color-border);
+  padding: 24px 24px 0;
 }
 
 .bookingTag {
@@ -675,9 +639,8 @@
 /* Fixed-package trips: the trip facts in place of single-option dropdowns. */
 .bookingSummary {
   margin: 0 0 18px;
-  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: var(--color-surface-muted);
+  background: var(--color-soft);
 }
 
 .bookingSummary > div {
@@ -686,10 +649,6 @@
   align-items: baseline;
   gap: 16px;
   padding: 12px 14px;
-}
-
-.bookingSummary > div + div {
-  border-top: 1px solid var(--color-border);
 }
 
 .bookingSummary dt {
@@ -737,10 +696,13 @@
   text-align: center;
 }
 
+.bookingPrimaryCta + .bookingPrimaryCta {
+  margin-top: 10px;
+}
+
 .bookingBenefits {
   margin-top: 19px;
-  border-top: 1px solid var(--color-border);
-  padding-top: 15px;
+  padding-top: 0;
   display: flex;
   flex-direction: column;
   gap: 11px;
@@ -753,10 +715,6 @@
   display: flex;
   align-items: center;
   gap: 9px;
-}
-
-.statusNotice {
-  padding: 24px;
 }
 
 .policyLinks {
@@ -782,11 +740,6 @@
   .policyLinks a:hover {
     border-bottom-color: var(--color-blue-dark);
   }
-}
-
-.draftTag {
-  color: var(--color-muted);
-  font-weight: 600;
 }
 
 /* Related */
@@ -821,7 +774,6 @@
 
 .relatedCard {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
   border-radius: 17px;
   overflow: hidden;
   box-shadow: var(--shadow-md);
@@ -884,8 +836,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 9px;
-  padding-top: 15px;
-  border-top: 1px solid var(--color-border);
+  padding-top: 0;
 }
 
 .relatedBottom small {
@@ -980,6 +931,12 @@
   letter-spacing: -0.05em;
 }
 
+.mobileBookingPair {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
 .mobileBookingBtn {
   border: 0;
   border-radius: 9px;
@@ -1017,17 +974,6 @@ dialog.lightbox {
    letterbox bars dark inside the lightbox in both themes. */
 .lightboxImg > div {
   background: transparent;
-}
-
-.lightboxOverlay {
-  position: absolute;
-  top: 18px;
-  left: 18px;
-  right: 18px;
-  z-index: 3;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
 }
 
 .lightboxBottom {
@@ -1071,39 +1017,6 @@ dialog.lightbox {
     flex-basis: 100%;
     text-align: center;
   }
-}
-
-/* Inquiry preview dialog */
-
-.inquiryBody textarea {
-  resize: vertical;
-  width: 100%;
-  min-height: 138px;
-  max-height: 290px;
-  border: 1px solid #cddfe6;
-  border-radius: 12px;
-  padding: 14px;
-  font-size: var(--field-font-size);
-  font-weight: var(--field-font-weight);
-  color: var(--color-text);
-  line-height: 1.7;
-}
-
-.copyStatus {
-  color: var(--color-blue-dark);
-  font-size: 14px;
-  min-height: 18px;
-  margin-top: 9px;
-}
-
-.previewOnlyNote {
-  margin-top: 14px;
-  border-radius: 10px;
-  padding: 12px;
-  background: var(--color-soft);
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--color-text-muted);
 }
 
 @media (max-width: 1100px) {
@@ -1167,8 +1080,7 @@ dialog.lightbox {
     margin-bottom: 20px;
   }
   .section {
-    margin-bottom: 30px;
-    padding-bottom: 30px;
+    margin-bottom: 40px;
   }
   /* Edge to edge, so a cut-off last item reads as "scroll for more". */
   .subnav {
@@ -1250,10 +1162,9 @@ dialog.lightbox {
 
 .audience {
   margin-top: 22px;
-  border: 1px solid var(--color-border);
   border-radius: 15px;
   padding: 21px;
-  background: var(--color-surface-muted);
+  background: var(--color-soft);
 }
 
 .audience h3 {

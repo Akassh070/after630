@@ -46,8 +46,7 @@ export default function FaqExplorer() {
 
         <div className={styles.faqLayout}>
           <aside className={styles.faqAside}>
-            <p className="eyebrow">Need a hand?</p>
-            <h3>Still unsure?</h3>
+            <h3>Ask us directly</h3>
             <p>
               Send us your question on WhatsApp or through the contact page, and we&apos;ll reply there.
             </p>
@@ -68,7 +67,7 @@ export default function FaqExplorer() {
               <input
                 id="faq-query"
                 type="search"
-                placeholder="Search FAQs, bookings, payments…"
+                placeholder="Try “alone”, “refund” or “age”"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -77,7 +76,7 @@ export default function FaqExplorer() {
             {accordionItems.length > 0 ? (
               <Accordion items={accordionItems} />
             ) : (
-              <div className={styles.faqEmpty}>No answers matched. Try a different keyword or reset to All.</div>
+              <div className={styles.faqEmpty}>No answer found. Try another word, or tap All.</div>
             )}
           </div>
         </div>

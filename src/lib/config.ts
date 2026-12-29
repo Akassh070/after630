@@ -4,8 +4,7 @@ import { siteCopy } from "@/content/site";
  * Centralised, validated access to public configuration.
  *
  * Nothing in this file may fabricate a real-looking value when the owner
- * hasn't supplied one yet (see handoff/ux/After630_Phase1_UX_Implementation_Spec.md
- * §9 — "Items the owner must supply for production launch"). A missing value
+ * hasn't supplied one yet. A missing value
  * must resolve to `null`/`false`, never a placeholder that could be mistaken
  * for a verified business detail.
  */
@@ -13,8 +12,7 @@ import { siteCopy } from "@/content/site";
 type TripSource = "live" | "qa";
 
 function readTripSource(): TripSource {
-  const raw = process.env.AFTER630_TRIP_SOURCE?.trim().toLowerCase();
-  return raw === "qa" ? "qa" : "live";
+  return process.env.AFTER630_TRIP_SOURCE?.trim().toLowerCase() === "qa" ? "qa" : "live";
 }
 
 /**

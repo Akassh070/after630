@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import Script from "next/script";
-import { contactMethodForHref } from "@/lib/meta-pixel";
+import { usePathname } from "next/navigation";
+import { contactMethodForHref, isPrivatePath } from "@/lib/meta-pixel";
 
 declare global {
   interface Window {
@@ -20,6 +21,11 @@ declare global {
  * mark it as a Key event in GA to count enquiries.
  */
 export default function GoogleAnalytics({ measurementId }: { measurementId: string }) {
+  // A booking page's address opens that booking, so it's never sent to Google.
+  return isPrivatePath(usePathname()) ? null : <Analytics measurementId={measurementId} />;
+}
+
+function Analytics({ measurementId }: { measurementId: string }) {
   useEffect(() => {
     function onClick(event: MouseEvent) {
       const link = (event.target as Element | null)?.closest?.("a");

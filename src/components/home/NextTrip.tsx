@@ -14,15 +14,21 @@ export default function NextTrip({ trips }: { trips: Trip[] }) {
   if (!trip) return null;
 
   const departures = getAvailableDepartures(trip);
-  const photo = trip.images[1] ?? trip.images[0];
+  const photo = trip.images[0];
 
   return (
     <section id="upcoming" className={styles.nextTrip}>
       <div className={`container ${styles.nextTripGrid}`}>
+        <h2 className={`sectionTitle ${styles.nextTripHeading}`}>The next trip</h2>
+        {photo && (
+          <div className={styles.nextTripPhoto}>
+            <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 860px) 100vw, 45vw" />
+          </div>
+        )}
         <div>
-          <h2 className="sectionTitle">{departures.length > 0 ? "When can you come?" : "Our next trip"}</h2>
           <h3 className={styles.nextTripName}>{trip.title}</h3>
           <p className={styles.nextTripPlace}>{trip.place}</p>
+          <p className={styles.nextTripText}>{trip.blurb}</p>
           {departures.length > 0 && (
             <ul className={styles.dateList}>
               {departures.map((departure) => (
@@ -39,15 +45,10 @@ export default function NextTrip({ trips }: { trips: Trip[] }) {
             </ul>
           )}
           <p className={styles.nextTripPrice}>
-            <strong>{formatPriceINR(getStartingPriceINR(trip))}</strong> per person
+            From <strong>{formatPriceINR(getStartingPriceINR(trip))}</strong> per person
           </p>
           <Button href={`/trips/${trip.slug}`} className={styles.nextTripCta}>See the full plan</Button>
         </div>
-        {photo && (
-          <div className={styles.nextTripPhoto}>
-            <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 860px) 1px, 45vw" />
-          </div>
-        )}
       </div>
       {more.length > 0 && (
         <div className="container">

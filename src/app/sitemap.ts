@@ -9,7 +9,7 @@ const STATIC_ROUTES = ["/", "/trips", "/about", "/events", "/contact", "/faq"];
 // left out of the sitemap then (listing a noindex URL makes search consoles warn).
 const LEGAL_ROUTES = ["/privacy", "/terms", "/cancellation-refunds"];
 
-// Required by `output: "export"`: write this file once at build time.
+// Written once at build time.
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -10,9 +10,9 @@ import { breadcrumbSchema, faqSchema } from "@/lib/structured-data";
 import styles from "@/components/secondary/secondary.module.css";
 
 export const metadata: Metadata = {
-  title: "FAQs about community events and group trips",
+  title: "FAQs: Evenings, Booking & Trips",
   description:
-    "How to join local gatherings and group trips: joining solo, booking on WhatsApp, what the price includes, payments, changes and what to pack. Answers before you book.",
+    "Can I come alone? Is it a dating event? How do refunds work? Answers about After630’s evenings in Ahmedabad, booking, payment and group trips.",
   alternates: { canonical: "/faq" },
 };
 
@@ -32,26 +32,22 @@ export default function FaqPage() {
       <section className={styles.faqHero}>
         <div className="container">
           <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "FAQs" }]} />
-          <p className="eyebrow" style={{ display: "block" }}>
-            Good to know before you go
-          </p>
-          <h1>Questions? We have answers.</h1>
+          <h1>Before you come</h1>
           <p className="sectionText" style={{ marginInline: "auto" }}>
-            Find answers about local gatherings, group trips and travel enquiries.
+            What people ask us about the evenings, booking, refunds and trips.
           </p>
         </div>
       </section>
       <FaqExplorer />
       <section className={styles.faqBottomCta}>
         <div className="container">
-          <p className="eyebrow">Still have a question?</p>
-          <h2 className="sectionTitle">Talk to us, or keep exploring.</h2>
+          <h2 className="sectionTitle">Didn’t find your answer?</h2>
           <div className={styles.faqBottomActions}>
             <Button href={waLink ?? "/contact"} external={Boolean(waLink)} variant="whatsapp">
               Ask on WhatsApp ↗
             </Button>
             <Button href="/events" variant="ghost">
-              See our community ↗
+              See our evenings ↗
             </Button>
           </div>
         </div>

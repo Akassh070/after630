@@ -2,12 +2,8 @@
 
 A Next.js (App Router, TypeScript) implementation of After630's Phase 1 discovery
 website: browse curated group trips and enquire on WhatsApp. The team confirms
-availability, payment and booking manually — there is no checkout, login or
-automated confirmation in this phase.
-
-This project was built from the approved HTML/CSS/JS design handoff and the
-UX implementation spec (see `../handoff/` in the parent directory for the
-original source material and product boundaries).
+booking by hand, or people pay online with Cashfree where that is turned on (see
+"Online payment" below). There is no login or admin panel.
 
 ## Quick start
 
@@ -28,7 +24,7 @@ Open http://localhost:3000.
 | `npm run start` | Serve a production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run test:unit` | Vitest — trip filters, availability state machine, WhatsApp message builders, image manifest/loader |
+| `npm run test:unit` | Vitest — payments, trip filters, availability state machine, WhatsApp message builders, image manifest/loader |
 | `npm run test:e2e` | Playwright — navigation, filters, trip detail, accessibility, responsive (see below) |
 | `npm run images:upload` | Uploads any new/changed entries in `src/content/images.ts` to Cloudinary (see below) |
 
@@ -100,9 +96,8 @@ What it sends once on:
 | `Contact` | Someone clicks a WhatsApp link (`method: whatsapp`) |
 
 With no ID, no Meta script loads and no request goes to Facebook
-(`tests/e2e/meta-pixel.spec.ts`). Before switching it on, update the Privacy
-Policy's "Cookies and analytics" section (it currently says no tracking is
-used) and consider a cookie-consent prompt.
+(`tests/e2e/meta-pixel.spec.ts`). Privacy Policy section 5 describes
+the pixel: keep the two in step.
 
 ## Project structure
 
@@ -110,11 +105,12 @@ used) and consider a cookie-consent prompt.
 src/
   app/            Routes (App Router) — one folder per page, plus sitemap.ts/robots.ts
   components/
-    layout/       Header, footer, skip link, demo banner
+    layout/       Header, footer, skip link
     ui/           Button, Dialog, Accordion, SmartImage, Notice, StatusBadge, Breadcrumb...
     home/ trips/ trip/ contact/ faq/ legal/   Page-specific sections
   lib/
     trips/        Trip types, repository (single read path), filters, availability state machine
+    payments/     Cashfree, seats, bookings, form rules
     whatsapp.ts   Message builders + wa.me link construction — never fabricates a number
     config.ts     Validated env access
     images.ts     img() — the only way components read the image manifest
@@ -124,58 +120,108 @@ scripts/
   upload-images-to-cloudinary.mjs   `npm run images:upload`
 tests/
   unit/           Vitest
-  e2e/            Playwright (navigation, explore-trips, trip-details, accessibility, responsive)
+  e2e/            Playwright (navigation, explore-trips, trip-details, payments, accessibility, responsive)
 ```
 
-## What's implemented
+## Online payment (Cashfree)
 
-See `IMPLEMENTATION_REPORT.md` for the full route/feature list, test results,
-visual notes versus the original design handoff, and what the owner still
-needs to supply before a real launch.
+People can pay on the site for an event or trip date that has online booking
+turned on. WhatsApp is always offered next to it. Everything runs inside this
+Next.js app, with bookings saved in MongoDB. There is no admin panel: see
+bookings in MongoDB, and payments and refunds in the Cashfree dashboard.
+
+**Set up:** fill in the "Online payment" block of `.env.example` in `.env.local`.
+
+**Turn it on for an event** (`src/content/events.ts`):
+
+```ts
+onlineBooking: { seats: 20, minAge: 18, maxAge: 35 },
+```
+
+**Turn it on for a trip** (`src/content/trips.ts`): set `ageLimit: { min: 18, max: 45 }`
+on the trip and `onlineSeats: 12` on each departure that can be paid for online.
+The package needs a `priceINR`.
+
+`seats` and `onlineSeats` are the seats sold **on the website**. The site doesn't
+know about seats sold on WhatsApp, so leave those out of the number.
+
+**Try it:** build and start with the test event and trip, analytics off:
+
+```bash
+export AFTER630_TRIP_SOURCE=qa NEXT_PUBLIC_META_PIXEL_ID=disabled NEXT_PUBLIC_GA_MEASUREMENT_ID=disabled
+npm run build && npm run start
+```
+
+Then open `/events/qa-pay-event` or `/trips/qa-published-trip`. They never appear on
+the live site. In sandbox mode no real money moves.
+
+**Booking status in MongoDB** (`bookings` collection):
+
+| Status | Meaning |
+|---|---|
+| `pending` | Not paid yet. No seat is kept. |
+| `paid` | Paid, seat confirmed |
+| `expired` | Not paid within 16 minutes |
+| `needs_refund` | Paid, but no seat was left (`no_seat`) or the amount was wrong (`wrong_amount`) |
+| `refunded` | The automatic refund went through |
+
+A seat is taken only when the payment arrives, so nobody can block seats without
+paying. If two people pay for the last seat, the first keeps it and the other gets
+a full refund **automatically**.
+
+**When you must act:** a `needs_refund` booking with `refundReason: wrong_amount`, or
+with `refundStatus` `REJECTED` or `CANCELLED`, needs a refund by hand in Cashfree.
+`ONHOLD` means your Cashfree balance is too low: add balance and it goes through.
+Leave the others alone, or the automatic refund fails. Refunds for people who cancel
+are also made by hand.
+
+Refunding a `paid` booking doesn't free its seat. To sell it again, raise the event's
+or date's seat number by the seats refunded.
+
+**Cron, every 5 minutes on the live server.** It settles bookings whose customer
+closed the page before coming back, and retries refunds:
+
+```bash
+curl -fsS -X POST -H "Authorization: Bearer $PAYMENTS_CRON_SECRET" https://after630.club/api/payments/reconcile
+```
 
 ## Deploying
 
-The site is a **static export** (`output: "export"`) hosted on **Cloudflare
-Workers static assets** (free plan) — see `wrangler.jsonc`. There is no Node
-server: `npm run build` writes plain HTML/CSS/JS to `out/`, and Cloudflare
-serves it. It builds with **no env file at all** (WhatsApp, Instagram and the
-Cloudinary cloud name are built in via `src/content/site.ts`).
+Step-by-step server setup (in Hinglish): [docs/DIGITALOCEAN_GUIDE.md](docs/DIGITALOCEAN_GUIDE.md).
 
-**One-time Cloudflare setup:** Workers & Pages → Create → Import a repository →
-this repo. Build command `npm run build`, deploy command `npx wrangler deploy`.
-Then add the custom domain `after630.club` under the Worker's Settings → Domains.
-Every push to `main` then builds and deploys automatically.
-
-**Daily rebuild (currently off):** a static page freezes date-based content at build time (a
-community event only shows as "Completed" after a rebuild).
-`.github/workflows/daily-rebuild.yml` can trigger a rebuild every night at 00:05 IST,
-but its schedule is commented out. Until it is back on, mark finished events `Completed` by hand and push.
-Set it up once: Worker → Settings → Builds → Deploy Hooks → create a hook for
-`main`, then save its URL as the GitHub secret `CLOUDFLARE_DEPLOY_HOOK_URL`.
-
-Local checks:
+The site needs a **Node server**. Content pages are still built ahead of time;
+the booking pages and `/api/payments/*` run on the server.
 
 ```bash
+npm ci
 npm run build
-npm run preview          # serves out/ through Cloudflare's local runtime on :3000
-npm run deploy           # manual deploy from your machine (needs `npx wrangler login`)
+npm run start            # port 3000; put nginx in front and keep it running (e.g. systemd or pm2)
 ```
 
-Response headers (security headers, long cache for `/_next/static/*`) are in
-`public/_headers`; rewrites/redirects in `public/_redirects`. `next.config.ts`
-`headers()`, ISR (`revalidate`), proxy and server actions do **not** work in a
-static export — don't add them.
+nginx must pass requests to that port and set `X-Forwarded-For`, which the
+payment rate limit uses. Run one server process: the limit is kept in memory.
 
-Nothing else needs configuring for launch: the domain (`https://after630.club`)
-and search-engine indexing (on) are built in too. Optional overrides, set as
-Cloudflare build variables **before** the build (they're inlined at build time):
+> `after630.club` was served as static files by nginx on DigitalOcean when
+> payments were added (Dec 2026). Move it to `npm run start` **before** merging
+> the payment work into `main`, or the deploy can break.
+
+Security headers and redirects are in `next.config.ts`.
+
+Pages freeze date-based content at build time, so mark a finished event
+`Completed` in `src/content/events.ts` and deploy again.
+
+The domain and search-engine indexing are built in. Optional overrides, set
+**before** the build:
 
 | Variable | Use |
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | A different domain (e.g. a staging URL). |
 | `NEXT_PUBLIC_ALLOW_INDEXING` | `false` to block search engines (e.g. on staging). |
-| `NEXT_PUBLIC_LEGAL_APPROVED` | `true` once Privacy/Terms/Cancellation text is legally approved — until then those 3 pages show a draft notice, are `noindex`, and are left out of `sitemap.xml`. |
+| `NEXT_PUBLIC_LEGAL_APPROVED` | `true` once Privacy/Terms/Cancellation text is legally approved. Until then those 3 pages show a draft notice, are `noindex`, and are left out of `sitemap.xml`. |
 
-Do **not** add `.env.local` values (it holds the Cloudinary API secret) to
-Cloudflare — the site doesn't need them. See `IMPLEMENTATION_REPORT.md`
-§"Launch blockers" for content still outstanding (real trips, legal copy).
+The live server needs the payment variables, with live Cashfree keys and its own
+`MONGODB_DB`. Never put the Cloudinary API secret on it.
+
+**Before taking real money:** finish Cashfree KYC, whitelist the domain, and test
+that Cashfree's webhook reaches `/api/payments/webhook` on a public test URL. The
+webhook address is sent with every order when `PAYMENTS_BASE_URL` is https.

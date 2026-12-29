@@ -18,11 +18,10 @@ export default function LastGathering() {
           <h2 className="sectionTitle" id="last-gathering-title">Who will you meet?</h2>
           <p className="sectionText">
             People like these. They came to {event.title}, our {event.soldOut && "sold-out "}community evening in{" "}
-            {event.city.split(",")[0]}.
+            {event.city.split(",")[0]}
+            {event.startsAt && <> on <time dateTime={event.startsAt}>{formatEventDay(event.startsAt)}</time></>}.
           </p>
-          <p className="sectionText">
-            {event.startsAt && <><time dateTime={event.startsAt}>{formatEventDay(event.startsAt)}</time>.</>}
-          </p>
+          {recap.short && <p className="sectionText">{recap.short}</p>}
           <Button href={`/events/${event.slug}#recap`} variant="ghost" inverted>See the photos &amp; video</Button>
         </div>
         <EventVideo clip={recap.video} />

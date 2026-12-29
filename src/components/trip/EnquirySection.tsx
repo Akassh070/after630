@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import StatusBadge from "@/components/ui/StatusBadge";
 import {
+  departureTakesPayment,
   formatDepartureDate,
   formatPriceINR,
   getAvailableDepartures,
@@ -22,6 +23,9 @@ import {
 } from "@/lib/whatsapp";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import type { Trip } from "@/lib/trips/types";
+import { useSeatsLeft } from "@/components/booking/useSeatsLeft";
+import { seatsLeftText } from "@/components/booking/EventPay";
+import OpenBookings from "@/components/booking/OpenBookings";
 import DepartureFromUrl from "./DepartureFromUrl";
 import BrochureDownload from "./BrochureDownload";
 import styles from "./trip.module.css";
@@ -63,6 +67,16 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
 
   const pricePerPerson = selectedPackage?.priceINR ?? getStartingPriceINR(trip);
   const totalPrice = selectedPackage?.priceINR !== undefined ? selectedPackage.priceINR * travellers : undefined;
+  // Some date here can be paid for online. The server decides if it's still open (hence no clock: 0).
+  const takesPayment = departures.some((departure) => departureTakesPayment(trip, departure, 0));
+  const dateTakesPayment = Boolean(selectedDeparture && departureTakesPayment(trip, selectedDeparture, 0));
+  const seatsLeft = useSeatsLeft(dateTakesPayment
+    ? `kind=trip&slug=${encodeURIComponent(trip.slug)}&departure=${encodeURIComponent(departureId)}` : null);
+  const payHref = dateTakesPayment && selectedOrigin && selectedPackage?.priceINR
+    && seatsLeft !== null && (seatsLeft === undefined || seatsLeft >= travellers)
+    ? `/trips/${trip.slug}/book?${new URLSearchParams({
+      departure: departureId, city: selectedOrigin.city, package: selectedPackage.id, seats: String(travellers),
+    })}` : null;
   const { days, nights } = trip.duration ?? {};
   const durationText = days ? (nights ? `${days} days / ${nights} nights` : `${days} days`) : null;
 
@@ -183,7 +197,17 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
               <div className={styles.bookingPrice}>On request</div>
             </>
           )}
-          <p className={styles.bookingCopy}>{copy.help}</p>
+          <p className={styles.bookingCopy}>
+            {takesPayment ? "Pay online to book your seat, or ask us anything on WhatsApp first." : copy.help}
+          </p>
+          {takesPayment && trip.ageLimit && (
+            <p className={styles.bookingCopy} aria-live="polite">
+              <strong>Ages {trip.ageLimit.min} to {trip.ageLimit.max} only.</strong>{" "}
+              {!selectedDeparture ? "" : !dateTakesPayment || seatsLeft === null ? "Message us on WhatsApp to book this date."
+                : seatsLeft === undefined ? "" : seatsLeftText(seatsLeft)}
+            </p>
+          )}
+          {takesPayment && <OpenBookings path={`/trips/${trip.slug}`} />}
         </div>
 
         {mode === "enquire" && (
@@ -297,6 +321,10 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
               </div>
             )}
 
+            {takesPayment && (payHref
+              ? <Button href={payHref} fullWidth className={styles.bookingPrimaryCta}>Pay online</Button>
+              : <Button fullWidth disabled className={styles.bookingPrimaryCta}>Pay online</Button>)}
+
             {message ? (
               <Button
                 href={waLink ?? "/contact"}
@@ -314,7 +342,8 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
             )}
             <p className={styles.bookingHelp}>
               {message
-                ? "Opens WhatsApp. Tap Send to enquire. No payment required to ask questions."
+                ? takesPayment ? "Asking on WhatsApp is free. It doesn’t reserve a seat."
+                  : "Opens WhatsApp. Tap Send to enquire. No payment required to ask questions."
                 : "Choose a departure, origin and package to continue."}
             </p>
 
@@ -323,7 +352,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
                 <b>✓</b> Ask anything on WhatsApp first
               </span>
               <span>
-                <b>✓</b> Payment details shared by our team
+                <b>✓</b> {takesPayment ? "Pay by UPI, card or net banking" : "Payment details shared by our team"}
               </span>
               <span>
                 <b>✓</b> Written confirmation of your seat
@@ -413,7 +442,14 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
           </strong>
         </div>
         {waLink && !needsDate ? (
-          <Button
+          payHref ? (
+            <div className={styles.mobileBookingPair}>
+              <Button href={payHref}>Pay online</Button>
+              <Button href={waLink} external variant="whatsapp" aria-label="Enquire on WhatsApp">
+                <WhatsAppIcon className={styles.whatsappIcon} />
+              </Button>
+            </div>
+          ) : <Button
             href={waLink}
             external
             variant="primary"

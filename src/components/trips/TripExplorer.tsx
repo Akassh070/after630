@@ -211,7 +211,7 @@ export default function TripExplorer({ trips }: { trips: Trip[] }) {
               </div>
             </div>
             <button type="submit" className={styles.searchButton}>
-              Find Journeys ↗
+              Find trips ↗
             </button>
           </form>
         </div>
@@ -300,7 +300,7 @@ export default function TripExplorer({ trips }: { trips: Trip[] }) {
 
               {results.length === 0 ? (
                 <div className={styles.empty}>
-                  <h3>No journeys found.</h3>
+                  <h3>No trips found.</h3>
                   <p>Try another destination, change the duration or clear the filters.</p>
                   <Button variant="outline" onClick={() => updateParams(DEFAULT_FILTER_STATE)}>
                     Reset filters ↗
@@ -321,8 +321,8 @@ export default function TripExplorer({ trips }: { trips: Trip[] }) {
 
               <div className={styles.helpStrip}>
                 <div>
-                  <h3>Not sure where to start?</h3>
-                  <p>Tell us what kind of experience you&apos;re looking for and our team will help you choose.</p>
+                  <h3>Not sure which trip to pick?</h3>
+                  <p>Tell us your dates, your budget and who’s coming. We’ll help you choose.</p>
                 </div>
                 <Button href="/contact" variant="outline">
                   Message After630 ↗
@@ -344,11 +344,11 @@ export default function TripExplorer({ trips }: { trips: Trip[] }) {
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Filter journeys"
+        aria-label="Filter trips"
         className={`${styles.mobileSheet} ${sheetOpen ? styles.show : ""}`}
       >
         <div className={styles.sheetHead}>
-          <strong>Filter journeys</strong>
+          <strong>Filter trips</strong>
           <button type="button" className={styles.sheetClose} aria-label="Close filters" onClick={closeSheet}>
             ×
           </button>

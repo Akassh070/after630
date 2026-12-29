@@ -21,6 +21,10 @@ const ROUTES = [
   "/about",
   "/events",
   "/events/strangers-and-stories-2",
+  "/events/qa-pay-event",
+  "/events/qa-pay-event/book",
+  "/trips/qa-published-trip/book?departure=dep-1&city=Test+City+A&package=pkg-premium&seats=3",
+  "/booking/a630_00000000000000000000000000000000",
   "/contact",
   "/faq",
   "/privacy",
@@ -65,7 +69,7 @@ test.describe("responsive — no horizontal overflow, full-page screenshots", ()
         });
         expect(clipped, `content cut off at ${route} / ${viewport.name}px`).toEqual([]);
 
-        const fileName = `${route === "/" ? "home" : route.replace(/\//g, "_")}__${viewport.name}.png`;
+        const fileName = `${route === "/" ? "home" : route.replace(/\?.*/, "").replace(/\//g, "_")}__${viewport.name}.png`;
         await page.screenshot({ path: path.join(OUT_DIR, fileName), fullPage: true });
       });
     }

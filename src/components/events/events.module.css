@@ -47,13 +47,12 @@
   padding: 6px 14px;
   margin-bottom: 18px;
   color: var(--color-blue-dark);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
+  background: var(--color-soft);
   border-radius: 30px;
   font-size: 14px;
 }
 .steps { padding: 0; margin: 0; list-style: decimal-leading-zero inside; }
-.steps li { border-top: 1px solid var(--color-border); padding: 20px 0; }
+.steps li { padding: 12px 0; }
 .steps li::marker { color: var(--color-blue-dark); font-weight: 800; }
 .steps .stepTitle {
   display: inline;
@@ -112,9 +111,8 @@
 .comingSoon {
   margin-block: 24px 28px;
   padding: clamp(22px, 4vw, 40px);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background: var(--color-soft);
 }
 .comingSoon .cardTitle { margin-top: 0; }
 
@@ -278,26 +276,25 @@ dialog.lightbox {
 }
 
 /* ---- Upcoming event page ---- */
-.eventTop .split { align-items: start; }
-.summary {
-  margin-bottom: 22px;
-  max-width: 560px;
-  font-size: 18px;
-  line-height: 1.5;
-}
+/* Layout, gallery, card and sections come from trip.module.css. */
+.photoNote { margin-top: 10px; color: var(--color-body); font-size: 14px; }
+.eventBody { padding-bottom: 16px; }
+.cardButtons { display: grid; gap: 10px; }
+.wideButton { width: 100%; }
+.closedNote { margin-bottom: 14px; color: var(--color-body); font-size: 14px; line-height: 1.6; }
+.subTitle { margin: 28px 0 12px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 .facts {
   margin: 0 0 22px;
-  border: 1.5px solid var(--color-border-strong);
+  padding: 6px 0;
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-soft);
 }
 .facts > div {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
   gap: 12px;
-  padding: 14px 18px;
+  padding: 10px 18px;
 }
-.facts > div + div { border-top: 1px solid var(--color-border); }
 .facts dt {
   padding-top: 3px;
   color: var(--color-body);
@@ -325,19 +322,6 @@ dialog.lightbox {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.includedGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 36px clamp(28px, 5vw, 84px);
-}
-.blockTitle {
-  margin-bottom: 14px;
-  font-size: clamp(24px, 2.6vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.15;
-}
-.refundTitle { margin-top: 32px; }
 .checkList,
 .numberList {
   display: grid;
@@ -354,11 +338,8 @@ dialog.lightbox {
 }
 .checkList li span { color: #0e7a3c; font-weight: 800; }
 :global([data-theme="dark"]) .checkList li span { color: #5fcf8d; }
-.checkList.notIncluded li span,
-:global([data-theme="dark"]) .checkList.notIncluded li span { color: var(--color-body); }
 .numberList { padding-left: 22px; list-style: decimal; }
 .numberList li::marker { color: var(--color-blue-dark); font-weight: 800; }
-.plainText { font-size: 16px; line-height: 1.5; }
 .timeline {
   margin: 0;
   padding: 0;
@@ -368,21 +349,13 @@ dialog.lightbox {
   display: grid;
   grid-template-columns: 110px minmax(0, 1fr);
   gap: 16px;
-  padding: 18px 0;
-  border-top: 1px solid var(--color-border);
+  padding: 11px 0;
 }
 .time { color: var(--color-blue-dark); font-size: 17px; font-weight: 800; }
 .timeline h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
-.timeline p { margin-top: 4px; color: var(--color-body); font-size: 16px; line-height: 1.5; }
-.lastGatheringPhotos.photoRow {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: 18px;
-}
+.timeline li p { margin: 4px 0 0; color: var(--color-body); font-size: 16px; line-height: 1.5; }
 .phoneBar { display: none; }
-@media (max-width: 850px) {
-  .eventTop .pageTitle { font-size: clamp(36px, 10vw, 60px); }
-  .eventTop { padding-top: 24px; }
-  .includedGrid { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 840px) {
   .timeline li { grid-template-columns: 78px minmax(0, 1fr); gap: 12px; }
   .phoneBar {
     /* Sticky, not fixed: it ends with the page content, so it never covers the footer. */
@@ -398,9 +371,16 @@ dialog.lightbox {
     border-top: 1px solid var(--color-border);
     color: var(--color-text);
   }
+  .phoneBarButtons { display: flex; flex-shrink: 0; gap: 8px; }
   .phoneBar span { display: block; font-size: 13px; }
   .phoneBar strong { font-size: 17px; }
   /* The bar has the same button and is always on screen. */
-  .eventTop:has(~ .phoneBar) .actions,
-  .closing:has(~ .phoneBar) .actions { display: none; }
+  .cardButtons { display: none; }
+}
+
+/* Under the title of an open event. */
+.comeAlone {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
 }

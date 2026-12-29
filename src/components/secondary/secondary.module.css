@@ -1,26 +1,10 @@
-/* Shared layout patterns ported from the "secondary page" prototypes
-   (about / experiences / contact / faq / legal / 404) — they all shared one
-   stylesheet in handoff/ui, so this module keeps that same shared language. */
+/* Shared styles for about, contact, faq, legal, 404 and the Trips page while no trip is open. */
 
 .imageFrame {
   position: relative;
   background-color: #406474;
   overflow: hidden;
   isolation: isolate;
-}
-
-.imageNote {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  background: rgba(247, 250, 250, 0.93);
-  color: #142b3b;
-  border-radius: 6px;
-  padding: 7px 10px;
-  font-weight: 800;
-  font-size: 9px;
-  letter-spacing: 0.6px;
-  z-index: 2;
 }
 
 .bandDark {
@@ -119,7 +103,6 @@
 
 .chapterCard {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
   border-radius: 18px;
   overflow: hidden;
   box-shadow: var(--shadow-md);
@@ -180,16 +163,11 @@
   gap: 60px;
 }
 
-.beliefsList {
-  border-top: 1px solid var(--color-border);
-}
-
 .belief {
   display: grid;
   grid-template-columns: 52px 1fr;
   gap: 15px;
-  padding: 25px 0;
-  border-bottom: 1px solid var(--color-border);
+  padding: 16px 0;
 }
 
 .belief b {
@@ -227,124 +205,10 @@
 /* The breadcrumb sits at the very top of each hero (as on About and Trip
    pages), with consistent breathing room before the hero's own content —
    instead of a big empty band above it and the eyebrow glued underneath. */
-.archiveHero nav[aria-label="Breadcrumb"] + *,
 .contactHero nav[aria-label="Breadcrumb"] + *,
 .faqHero nav[aria-label="Breadcrumb"] + *,
 .legalHero nav[aria-label="Breadcrumb"] + * {
   margin-top: 36px;
-}
-
-.archiveHero {
-  padding: 0 0 56px;
-  background: var(--color-paper);
-}
-
-.archiveHero h1 {
-  font-size: clamp(34px, 8vw, 64px);
-  letter-spacing: -0.07em;
-  line-height: 1.08;
-  margin: 14px 0 0;
-  max-width: 14ch;
-}
-
-.archiveLede {
-  max-width: 38rem;
-  margin: 18px 0 0;
-  color: var(--color-muted);
-  font-size: 14px;
-  line-height: 1.85;
-}
-
-.archiveFeature {
-  padding: 70px 0 90px;
-}
-
-.archiveBlock {
-  display: grid;
-  grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
-  gap: 34px;
-  align-items: center;
-  padding: 35px 0 60px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.archiveBlock.reverse {
-  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
-}
-
-.archiveBlock.reverse .archivePicture {
-  order: 2;
-}
-
-.archivePicture {
-  height: 400px;
-  border-radius: 18px;
-  overflow: hidden;
-  position: relative;
-}
-
-.archiveNumber {
-  font-size: 11px;
-  color: var(--color-blue-dark);
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
-.archiveBlock h2 {
-  font-size: clamp(28px, 4.7vw, 54px);
-  letter-spacing: -0.07em;
-  line-height: 1.08;
-  margin: 14px 0 20px;
-}
-
-.archiveBlock p {
-  font-size: 13px;
-  color: var(--color-muted);
-  line-height: 1.95;
-}
-
-.archiveCapsule {
-  display: inline-block;
-  border: 1px solid #d7e7ec;
-  border-radius: 30px;
-  padding: 9px 12px;
-  font-size: 10px;
-  color: var(--color-text-muted);
-  font-weight: 800;
-  margin-top: 15px;
-}
-
-.archiveQuote {
-  padding: 85px 0;
-  text-align: center;
-}
-
-.archiveQuote p {
-  max-width: 920px;
-  margin: 18px auto 0;
-  font-weight: 800;
-  font-size: clamp(26px, 4vw, 48px);
-  line-height: 1.3;
-  letter-spacing: -0.055em;
-}
-
-.archiveLast {
-  padding: 75px 0;
-  background: var(--color-soft);
-}
-
-.archiveLastGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 45px;
-}
-
-.archiveLastPhoto {
-  height: 320px;
-  border-radius: 16px;
-  position: relative;
-  overflow: hidden;
 }
 
 /* ---- Contact ---- */
@@ -386,16 +250,8 @@
   gap: 14px;
   align-items: center;
   padding: 16px 18px;
-  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: var(--color-surface);
-}
-
-.contactMethodPlain {
-  border-color: transparent;
-  background: transparent;
-  padding-left: 0;
-  padding-right: 0;
+  background: var(--color-soft);
 }
 
 .contactMethodLink {
@@ -408,7 +264,6 @@
 
 @media (hover: hover) and (pointer: fine) {
   .contactMethodLink:hover {
-    border-color: var(--color-border-strong);
     box-shadow: var(--shadow-hover);
     transform: translateY(var(--hover-lift));
   }
@@ -456,7 +311,6 @@
 
 .contactCard {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
   border-radius: 20px;
   box-shadow: 0 25px 60px rgba(20, 43, 59, 0.09);
   padding: 26px;
@@ -474,16 +328,6 @@
   font-size: 21px;
   letter-spacing: -0.05em;
   margin: 0;
-}
-
-.draftPill {
-  font-size: 9px;
-  font-weight: 800;
-  background: var(--color-soft);
-  color: var(--color-blue-dark);
-  border-radius: 30px;
-  padding: 7px 10px;
-  white-space: nowrap;
 }
 
 .formSection {
@@ -521,15 +365,6 @@ select.formControl {
   }
 }
 
-.formRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  /* each .formSection already carries its own top margin; a row gap would
-     double the spacing once the row stacks on phones */
-  column-gap: 14px;
-  row-gap: 0;
-}
-
 .formActions {
   display: flex;
   gap: 12px;
@@ -550,26 +385,13 @@ select.formControl {
   margin-top: 32px;
 }
 
-.followGrid::before {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 38px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--color-blue), #7eb8cc 50%, var(--color-blue));
-  opacity: 0.35;
-  pointer-events: none;
-}
-
 .followCard {
   position: relative;
   z-index: 1;
-  border: 1px solid var(--color-border);
   border-radius: 14px;
   padding: 24px;
   min-height: 170px;
-  background: var(--color-surface);
+  background: var(--color-soft);
 }
 
 .followN {
@@ -728,12 +550,12 @@ select.formControl {
 }
 
 .faqEmpty {
-  border: 1px dashed #bdd5dd;
   border-radius: 12px;
   padding: 28px;
   text-align: center;
   color: var(--color-text-muted);
   font-size: 13px;
+  background: var(--color-soft);
 }
 
 /* ---- Legal ---- */
@@ -760,7 +582,6 @@ select.formControl {
 .legalTag {
   border-radius: 30px;
   background: var(--color-soft);
-  border: 1px solid var(--color-border);
   font-size: 10px;
   color: var(--color-muted);
   padding: 8px 11px;
@@ -781,10 +602,9 @@ select.formControl {
 .legalToc {
   position: sticky;
   top: 105px;
-  border: 1px solid var(--color-border);
   border-radius: 15px;
   padding: 20px;
-  background: var(--color-surface-muted);
+  background: var(--color-soft);
 }
 
 .legalToc h3 {
@@ -797,11 +617,10 @@ select.formControl {
 
 .legalToc a {
   display: block;
-  padding: 13px 0;
+  padding: 9px 0;
   font-size: 11px;
   font-weight: 800;
   color: var(--color-muted);
-  border-bottom: 1px solid #edf2f4;
   transition: color var(--duration-fast) var(--ease);
 }
 
@@ -816,8 +635,7 @@ select.formControl {
 }
 
 .legalSection {
-  padding: 26px 0;
-  border-bottom: 1px solid var(--color-border);
+  padding: 20px 0;
   scroll-margin-top: 100px;
 }
 
@@ -867,8 +685,8 @@ select.formControl {
 .legalTableWrap {
   margin-top: 16px;
   overflow-x: auto;
-  border: 1px solid var(--color-border);
   border-radius: 14px;
+  background: var(--color-soft);
 }
 
 .legalTable {
@@ -881,7 +699,6 @@ select.formControl {
 .legalTable td {
   padding: 13px 16px;
   text-align: left;
-  border-bottom: 1px solid var(--color-border);
 }
 
 .legalTable thead th {
@@ -901,11 +718,6 @@ select.formControl {
 .legalTable tbody td {
   font-weight: 800;
   color: var(--color-blue-dark);
-}
-
-.legalTable tbody tr:last-child th,
-.legalTable tbody tr:last-child td {
-  border-bottom: none;
 }
 
 .legalSection .legalNote {
@@ -993,17 +805,11 @@ select.formControl {
   .aboutHeroGrid,
   .chapterGrid,
   .beliefGrid,
-  .archiveBlock,
-  .archiveBlock.reverse,
-  .archiveLastGrid,
   .contactHeroGrid,
   .followGrid,
   .faqLayout,
   .legalGrid {
     grid-template-columns: 1fr;
-  }
-  .followGrid::before {
-    display: none;
   }
   .aboutHero {
     padding-bottom: 50px;
@@ -1017,9 +823,6 @@ select.formControl {
   .openingLine,
   .chapters,
   .beliefs,
-  .archiveFeature,
-  .archiveQuote,
-  .archiveLast,
   .contactFollow {
     padding: 56px 0;
   }
@@ -1029,31 +832,6 @@ select.formControl {
   .aboutCtaInner {
     flex-direction: column;
     align-items: flex-start;
-  }
-  .archiveHero {
-    padding: 0 0 40px;
-  }
-  .archiveHero h1 {
-    max-width: none;
-    font-size: clamp(32px, 9vw, 42px);
-    line-height: 1.1;
-  }
-  .archiveLede {
-    font-size: 13px;
-    margin-top: 14px;
-  }
-  .archiveBlock,
-  .archiveBlock.reverse {
-    gap: 20px;
-  }
-  .archiveBlock.reverse .archivePicture {
-    order: 0;
-  }
-  .archivePicture {
-    height: 280px;
-  }
-  .formRow {
-    grid-template-columns: 1fr;
   }
   .faqLayout {
     gap: 26px;

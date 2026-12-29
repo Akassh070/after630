@@ -1,47 +1,76 @@
-import Image from "next/image";
 import Button from "@/components/ui/Button";
 import NextEveningButton from "@/components/events/NextEveningButton";
 import { formatEventDate, formatEventPrice, formatEventTime } from "@/components/events/EventFactsBox";
 import { lastGathering, publicEvents, upcomingEvents } from "@/lib/events/repository";
+import { formatDepartureDate, formatPriceINR, getAvailableDepartures, getStartingPriceINR } from "@/lib/trips/availability";
+import type { Trip } from "@/lib/trips/types";
 import styles from "./home.module.css";
 
-/** Community first: one main action (the next event, or hearing about it once it is fixed) and a quiet link to the last one. */
-export default function Hero() {
+/**
+ * Words on the left, story chits on the right (below the words on phones). No photo behind the
+ * text on purpose: the real photos come right after, in LastGathering.
+ * Shows the next event (or hearing about it once it is fixed), then the next trip. With no trip
+ * open, a quiet link to the last evening instead.
+ */
+export default function Hero({ trip }: { trip?: Trip }) {
   const next = upcomingEvents(publicEvents)[0];
   const last = lastGathering(publicEvents);
+  // Two pairs of the prompts guests really draw from.
+  const game = publicEvents.find((event) => event.game)?.game;
+  const chits = game ? [game.situations[0], game.moods[0], game.situations[2], game.moods[1]].filter(Boolean) : [];
+  const departure = trip && getAvailableDepartures(trip)[0];
+  const tripPrice = trip && getStartingPriceINR(trip);
 
   return (
     <section id="hero" className={styles.hero}>
-      {last && (
-        <div className={styles.heroPhoto}>
-          <Image src={last.cover.src} alt={last.cover.alt} fill priority sizes="(max-width: 860px) 170vw, 100vw" />
-        </div>
-      )}
-      <div className={`container ${styles.heroContent}`}>
-        <h1 className={styles.heroTitle}>
-          Come as strangers.
-          <br />
-          Leave with stories.
-        </h1>
-        <p className={styles.heroLede}>
-          After630 is a community in Ahmedabad. We meet in the evening for stories, games and chai.
-        </p>
-        {next && (
-          <p className={styles.heroFacts}>
-            <strong>Next: {formatEventDate(next)}, {formatEventTime(next.startsAt!)}</strong>
-            <span>{next.venue} · {formatEventPrice(next)}</span>
+      <div className={`container ${styles.heroGrid}`}>
+        <div>
+          <h1 className={styles.heroTitle}>
+            Come as strangers.
+            <br />
+            Leave with stories.
+          </h1>
+          <p className={styles.heroLede}>
+            Meet new people in Ahmedabad, outside work and your usual circle. Come alone, join a small group and write a story together over chai.
           </p>
-        )}
-        <div className={styles.heroActions}>
-          {next
-            ? <Button href={`/events/${next.slug}`} inverted className={styles.heroCta}>See the event</Button>
-            : <NextEveningButton className={styles.heroCta} />}
-          {last ? (
-            <a href="#last-gathering" className={styles.heroLink}>See our last evening</a>
-          ) : (
-            <Button href="/events" variant="ghost" inverted>Our community</Button>
+          {next && (
+            <p className={styles.heroFacts}>
+              <strong>Next evening: {formatEventDate(next)}, {formatEventTime(next.startsAt!)}</strong>
+              <span>{next.venue} · {formatEventPrice(next)}</span>
+            </p>
           )}
+          {trip && (
+            <p className={styles.heroFacts}>
+              <strong>Next trip: {departure ? formatDepartureDate(departure.localDate, departure.endDate) : trip.title}</strong>
+              <span>{trip.place}{tripPrice !== undefined && ` · from ${formatPriceINR(tripPrice)}`}</span>
+            </p>
+          )}
+          <div className={`${styles.heroActions} ${next && trip ? styles.heroPair : ""}`}>
+            {next
+              ? <Button href={`/events/${next.slug}`} className={styles.heroCta}>See the event</Button>
+              : <NextEveningButton className={styles.heroCta} />}
+            {trip ? (
+              <Button href={`/trips/${trip.slug}`} variant="outline" className={styles.heroCta}>See the trip</Button>
+            ) : last ? (
+              <a href="#last-gathering" className={styles.heroLink}>See our last evening</a>
+            ) : (
+              <Button href="/events" variant="ghost">Our community</Button>
+            )}
+          </div>
         </div>
+        {chits.length === 4 && (
+          <figure className={styles.chits}>
+            <ul>
+              {chits.map((text, index) => (
+                <li key={text}>
+                  <small>{index % 2 === 0 ? "Situation" : "Mood"}</small>
+                  {text}
+                </li>
+              ))}
+            </ul>
+            <figcaption>Draw two chits. Your group makes up the rest.</figcaption>
+          </figure>
+        )}
       </div>
     </section>
   );

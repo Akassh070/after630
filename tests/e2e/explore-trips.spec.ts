@@ -28,10 +28,10 @@ test.describe("Explore Trips — search, filter, sort", () => {
   test("an unmatched search shows the empty state with a working reset", async ({ page }) => {
     await page.goto("/trips");
     await page.getByLabel("Where would you like to go?").fill("Antarctica expedition");
-    await expect(page.getByRole("heading", { name: "No journeys found." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No trips found." })).toBeVisible();
     await page.getByRole("button", { name: "Reset filters ↗" }).click();
     await expect(page).toHaveURL(/\/trips$/);
-    await expect(page.getByRole("heading", { name: "No journeys found." })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "No trips found." })).toHaveCount(0);
   });
 
   test("mobile filter sheet opens, traps focus, and Escape closes it", async ({ page }) => {
@@ -39,7 +39,7 @@ test.describe("Explore Trips — search, filter, sort", () => {
     await page.goto("/trips");
     const trigger = page.getByRole("button", { name: "☷ Filters" });
     await trigger.click();
-    const sheet = page.getByRole("dialog", { name: "Filter journeys" });
+    const sheet = page.getByRole("dialog", { name: "Filter trips" });
     await expect(sheet).toBeVisible();
 
     await page.keyboard.press("Escape");

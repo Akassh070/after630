@@ -236,11 +236,6 @@ ul {
   }
 }
 
-.mutedNote {
-  font-size: 11px;
-  color: var(--color-muted);
-}
-
 @media (max-width: 720px) {
   .sectionText {
     max-width: none;

@@ -5,33 +5,35 @@ import Link from "next/link";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import Button from "@/components/ui/Button";
 import styles from "@/components/secondary/secondary.module.css";
+import { getPublicTrips } from "@/lib/trips/repository";
 
 export const metadata: Metadata = {
-  title: "Our Story | A Community in Ahmedabad",
+  title: "Our Story: Meeting Strangers in Ahmedabad",
   description:
-    "After630 is a community in Ahmedabad that began with storytelling evenings. Short group trips come next.",
+    "After630 is a community in Ahmedabad where strangers meet over stories. See who our evenings are for, what we’ve done so far and what comes next.",
   alternates: { canonical: "/about" },
 };
 
-const BELIEFS = [
+const PROMISES = [
   {
     num: "01",
-    title: "Coming alone should feel easy.",
-    text: "You shouldn't need to know anyone to walk in. An evening or a trip should make room for you.",
+    title: "You can come alone.",
+    text: "You don’t need to know anyone. An icebreaker starts the evening, and you’re put into a small group.",
   },
   {
     num: "02",
-    title: "The people matter.",
-    text: "Real conversations and unexpected friendships are the reason we meet.",
+    title: "This is not a dating event.",
+    text: "Nobody is matched up. People come for the stories, the games and to make friends.",
   },
   {
     num: "03",
-    title: "Clarity builds trust.",
-    text: "Dates, prices and plans should be easy to understand before anyone pays. If something isn’t fixed, we say so.",
+    title: "You see the details before you pay.",
+    text: "The date, price, plan and refund rule are shared first. If something isn’t fixed yet, we say so.",
   },
 ];
 
 export default function AboutPage() {
+  const hasTrips = getPublicTrips().length > 0;
   return (
     <>
       <section className={styles.aboutHero}>
@@ -39,13 +41,12 @@ export default function AboutPage() {
           <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Our Story" }]} />
           <div className={styles.aboutHeroGrid}>
             <div className={styles.aboutHeroCopy}>
-              <p className="eyebrow">This is After630</p>
               <h1 className="sectionTitle" style={{ fontSize: "clamp(42px, 6.4vw, 72px)" }}>
-                It started with a conversation.
+                We started with strangers around a table.
               </h1>
               <p>
-                After630 began with a simple belief: a great experience can bring strangers into the same story.
-                Today we meet around tables in Ahmedabad, over stories, games and chai.
+                After630 is a community in Ahmedabad. For one evening, people who don’t know each other sit in small
+                groups, write a story together and perform it.
               </p>
               <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
                 <Button href="/events" variant="primary">
@@ -81,9 +82,8 @@ export default function AboutPage() {
         <div className="container">
           <div className={styles.openingLineInner}>
             <p>
-              We&apos;re not here just to fill your calendar. We want to create the kind of moments you carry
-              home — <span style={{ color: "var(--color-blue)" }}>stories, unexpected connections and a reason
-              to look forward to what&apos;s next.</span>
+              If most of the people you know are from your office,{" "}
+              <span style={{ color: "var(--color-blue)" }}>come and meet some new ones.</span>
             </p>
           </div>
         </div>
@@ -92,10 +92,9 @@ export default function AboutPage() {
       <section className={styles.chapters}>
         <div className="container">
           <div className={styles.chapterHead}>
-            <p className="eyebrow">Our journey</p>
             <h2 className="sectionTitle">First the city. Then the road.</h2>
             <p className="sectionText" style={{ marginInline: "auto" }}>
-              We’re building the community first. The trips will grow out of it.
+              We meet in Ahmedabad first. Then we travel with the people we’ve met.
             </p>
           </div>
 
@@ -112,12 +111,12 @@ export default function AboutPage() {
               </div>
               <div className={styles.chapterInfo}>
                 <span className={styles.chapterKicker}>Now · Evenings in Ahmedabad</span>
-                <h3>It began with people.</h3>
+                <h3>We meet over stories.</h3>
                 <p>
-                  Our first experiences centered on storytelling, conversation and bringing people together. The
-                  original spark behind After630 was social connection.
+                  Our first evening was Strangers &amp; Stories 1.0. At 2.0, guests wrote stories in small groups and
+                  took the mic to perform them. We plan to meet every month.
                 </p>
-                <span className="btnGhost">Community &amp; Events ↗</span>
+                <span className="btnGhost">See our evenings ↗</span>
               </div>
             </Link>
 
@@ -135,8 +134,8 @@ export default function AboutPage() {
                 <span className={styles.chapterKicker}>Next · Group trips</span>
                 <h3>Then we travel together.</h3>
                 <p>
-                  Short trips nearby come first, with people who have already met. Longer journeys come
-                  after that. No trip is open yet.
+                  Short trips nearby come first, so you can go with people you already know. Longer journeys come
+                  after that. {hasTrips ? "Dates and prices are on the Trips page." : "No trip is open yet."}
                 </p>
                 <span className="btnGhost">About our trips ↗</span>
               </div>
@@ -149,14 +148,13 @@ export default function AboutPage() {
         <div className="container">
           <div className={styles.beliefGrid}>
             <div>
-              <p className="eyebrow">What we believe</p>
-              <h2 className="sectionTitle">The best part is the together part.</h2>
+              <h2 className="sectionTitle">What to expect when you come.</h2>
               <p className="sectionText">
-                A brand built for people who&apos;d rather collect memories than just tick places off a list.
+                We plan our evenings with working professionals in mind. You don’t need to be a writer or a performer.
               </p>
             </div>
-            <div className={styles.beliefsList}>
-              {BELIEFS.map((belief) => (
+            <div>
+              {PROMISES.map((belief) => (
                 <div key={belief.num} className={styles.belief}>
                   <b>{belief.num} /</b>
                   <div>
@@ -173,11 +171,10 @@ export default function AboutPage() {
       <section className={`${styles.aboutCta} ${styles.bandDark}`}>
         <div className={`container ${styles.aboutCtaInner}`}>
           <div>
-            <p className="eyebrow">Your next chapter</p>
             <h2 className="sectionTitle">Come and meet us.</h2>
           </div>
-          <Button href="/contact" variant="primary" inverted>
-            Start a conversation ↗
+          <Button href="/events" variant="primary" inverted>
+            See our evenings ↗
           </Button>
         </div>
       </section>

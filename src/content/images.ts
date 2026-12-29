@@ -1,6 +1,6 @@
 /**
- * Manifest of every photo used on the site (logos, favicon and the local
- * SVG fallback illustrations are not here — see IMPLEMENTATION_REPORT.md).
+ * Manifest of every photo used on the site (not the logos and icons, which
+ * are in public/).
  *
  * Each entry is uploaded to Cloudinary once by
  * `npm run images:upload` (scripts/upload-images-to-cloudinary.mjs), which

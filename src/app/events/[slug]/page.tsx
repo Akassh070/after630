@@ -15,12 +15,12 @@ import styles from "@/components/events/events.module.css";
 import { breadcrumbSchema, eventSchema, faqSchema } from "@/lib/structured-data";
 import { siteConfig } from "@/lib/config";
 import { shareImage } from "@/lib/images";
-import { eventStatus, getEvent, publicEvents } from "@/lib/events/repository";
+import { eventStatus, eventsWithPages, getEvent } from "@/lib/events/repository";
 import { buildEventEnquiryMessage, buildWaLink, getGreetingWaLink } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ slug: string }> };
 export function generateStaticParams() {
-  return publicEvents.map(({ slug }) => ({ slug }));
+  return eventsWithPages.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `/events/${event.slug}`;
   const cover = shareImage(event.cover);
   return {
-    title: `${event.title} in ${event.city}`,
+    title: `${event.title} in ${event.city.split(",")[0]}`,
     description: event.description,
     alternates: { canonical: url },
     openGraph: { url, images: [cover] },
@@ -137,7 +137,7 @@ export default async function EventPage({ params }: Props) {
     </>}
     <section className={styles.band}>
       <div className={`container ${styles.split}`}>
-        <h2 className="sectionTitle">{event.game ? "Who will you be for the evening?" : "About the gathering"}</h2>
+        <h2 className="sectionTitle">{event.game ? "One made-up identity, one story" : "About the evening"}</h2>
         <p className="sectionText">{event.intro}</p>
       </div>
     </section>
@@ -145,7 +145,7 @@ export default async function EventPage({ params }: Props) {
     {!!event.activities.length && <section id="flow" className={styles.band}>
       <div className={`container ${styles.split}`}>
         <div>
-          <h2 className="sectionTitle">How the evening unfolds</h2>
+          <h2 className="sectionTitle">{isUpcoming ? "What happens in the evening" : "The plan for the evening"}</h2>
           <Image src={flowPhoto.src} alt={flowPhoto.alt} className={styles.photo} width={720} height={540} />
         </div>
         <ol className={styles.steps}>{event.activities.map(([title, copy]) =>
@@ -163,7 +163,7 @@ export default async function EventPage({ params }: Props) {
     </section>}
     {!!event.faq.length && <section className={styles.band}>
       <div className="container">
-        <h2 className="sectionTitle">Before you join</h2>
+        <h2 className="sectionTitle">{isUpcoming ? "Before you come" : "If you’re coming to the next one"}</h2>
         <Accordion items={event.faq.map(([title, content]) => ({ id: title, title, content }))} />
       </div>
     </section>}
@@ -174,7 +174,7 @@ export default async function EventPage({ params }: Props) {
         </h2>
         {isUpcoming && <p className="sectionText">Ask the After630 team about availability and how to join.</p>}
         {joinNextButton && <p className="sectionText">
-          {event.soldOut ? `${event.title} was sold out. ` : ""}Message us on WhatsApp to hear about the next gathering first.
+          {event.soldOut ? `${event.title} was sold out. ` : ""}Message us on WhatsApp and we’ll tell you when the next date is fixed.
         </p>}
         <div className={styles.actions}>
           {enquiryButton}

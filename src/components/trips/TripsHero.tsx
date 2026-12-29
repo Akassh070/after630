@@ -1,6 +1,6 @@
 import ImageSlideshow from "@/components/ui/ImageSlideshow";
 import Button from "@/components/ui/Button";
-import NextEveningButton from "@/components/events/NextEveningButton";
+import NextTripButton from "@/components/trips/NextTripButton";
 import { siteCopy } from "@/content/site";
 import { img } from "@/lib/images";
 import styles from "./trips.module.css";
@@ -25,23 +25,18 @@ export default function TripsHero({ tripCount }: { tripCount: number }) {
       <div className={`container ${styles.heroInner}`}>
         {tripCount === 0 ? (
           <>
-            <h1>No trip is open right now.</h1>
-            <p>{siteCopy.plan.text}</p>
+            <h1>Travel with people you’ve already met</h1>
+            <p>No trip is open right now. {siteCopy.plan.text}</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 24 }}>
-              <NextEveningButton />
-              <Button href="/events" variant="ghost" inverted>Meet our community</Button>
+              <NextTripButton />
+              <Button href="/events" variant="ghost" inverted>See our evenings</Button>
             </div>
           </>
         ) : (
           <>
-            <p className="eyebrow" style={{ color: "#a9dcee" }}>
-              {singleTrip ? "Upcoming departure" : "The next chapter is out there"}
-            </p>
-            <h1>{singleTrip ? "Upcoming group trips" : "Find your next group trip."}</h1>
+            <h1>{singleTrip ? "Upcoming group trips" : "Find your next group trip"}</h1>
             <p>
-              {singleTrip
-                ? "See the dates, price and itinerary for our next group trip."
-                : "From mountain trails to long roads and weekend resets. Explore journeys that take you somewhere new — and bring you back with stories."}
+              See the dates, the price and the plan for each day. You can come alone, as a couple or with friends.
             </p>
           </>
         )}

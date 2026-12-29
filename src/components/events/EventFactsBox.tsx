@@ -17,8 +17,11 @@ export function formatEventPrice({ priceINR }: CommunityEvent) {
   return priceINR === 0 ? "Free entry" : `₹${priceINR!.toLocaleString("en-IN")}`;
 }
 
-/** When, where and how much, for an event with a confirmed date and time. */
-export function EventFactsBox({ event, withMap = false }: { event: CommunityEvent; withMap?: boolean }) {
+/**
+ * When, where and how much, for an event with a confirmed date and time.
+ * In the booking card it adds a map link, and leaves out the price shown above it.
+ */
+export function EventFactsBox({ event, inCard = false }: { event: CommunityEvent; inCard?: boolean }) {
   const { startsAt, endsAt, venue } = event;
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venue}, ${event.city}`)}`;
   return (
@@ -34,13 +37,13 @@ export function EventFactsBox({ event, withMap = false }: { event: CommunityEven
         <dt>Where</dt>
         <dd>
           {venue}
-          {withMap && <a href={mapUrl} target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>}
+          {inCard && <a href={mapUrl} target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>}
         </dd>
       </div>
-      <div>
+      {!inCard && <div>
         <dt>Price</dt>
         <dd>{formatEventPrice(event)}{event.priceINR !== 0 && <span>per person</span>}</dd>
-      </div>
+      </div>}
     </dl>
   );
 }
