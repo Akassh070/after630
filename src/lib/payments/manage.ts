@@ -4,6 +4,7 @@ import { refundTiers } from "@/content/legal/cancellation";
 import {
   bookingCode, bookingsIn, guestsOf, isAutoRefund, PAY_METHODS, type Booking, type Guest, type Notice, type PayMethod,
 } from "./bookings";
+import { indiaDay } from "@/lib/trips/availability";
 import type { Gateway } from "./cashfree";
 import { getAdminItem, type AdminItem } from "./items";
 import { paidAmount, refundedAmount, settleRefunds, type Refund } from "./refunds";
@@ -137,7 +138,7 @@ export async function moveBooking(db: Db, id: string, rev: number, itemKey: stri
 }
 
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
-export const todayInIndia = (now = Date.now()) => new Date(now + 5.5 * 3_600_000).toISOString().slice(0, 10);
+export const todayInIndia = indiaDay;
 /** Two days ago: how long something that's over stays on the guest list. */
 export const recentDay = () => todayInIndia(Date.now() - 2 * 86_400_000);
 

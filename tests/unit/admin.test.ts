@@ -5,10 +5,10 @@ import { events } from "@/content/events";
 import { addMedia, listMedia, sign, uploadTicket } from "@/lib/admin/media";
 import { hashPassword, verifyPassword } from "@/lib/admin/password";
 import { changePassword, logIn, logOut, readSession } from "@/lib/admin/users";
-import { cleanEvent, finishEvent, publishIssues, slugFrom } from "@/lib/events/form";
-import {
-  archiveEvent, cancelEvent, copyEvent, createEvent, deleteEvent, ensureEvents, getEventDoc, listEvents, listVersions, mediaInUse, publishEvent, restoreVersion, saveDraft, unpublishEvent,
-} from "@/lib/events/store";
+import { cleanEvent, finishEvent, publishIssues } from "@/lib/events/form";
+import { slugFrom } from "@/lib/content/form";
+import { mediaInUse } from "@/lib/admin/stores";
+import { createEvent, listEvents, eventStore } from "@/lib/events/store";
 import { takeSeats } from "@/lib/payments/seats";
 import { upcomingEvent } from "./upcoming-event.fixture";
 
@@ -26,25 +26,25 @@ const complete = { ...upcomingEvent, slug: "new-evening", title: "New evening", 
 const book = (slug: string, status = "paid") => db.collection<{ _id: string }>("bookings").insertOne({ _id: `b-${slug}-${status}`, itemKey: `event:${slug}`, status } as never);
 async function ready(form: object = complete) {
   const id = await createEvent(db, "New evening");
-  expect(await saveDraft(db, id, 1, form)).toEqual({ ok: true, rev: 2 });
+  expect(await eventStore.save(db, id, 1, form)).toEqual({ ok: true, rev: 2 });
   return id;
 }
 async function live(form?: object) {
   const id = await ready(form);
-  expect(await publishEvent(db, id, 2, "test")).toEqual({ ok: true, rev: 3 });
+  expect(await eventStore.publish(db, id, 2, "test")).toEqual({ ok: true, rev: 3 });
   return id;
 }
 
 describe("moving events into the database", () => {
   it("copies what's in the code once, and can publish it again unchanged", async () => {
-    await Promise.all([ensureEvents(db), ensureEvents(db)]);
+    await Promise.all([eventStore.ensure(db), eventStore.ensure(db)]);
     const docs = await listEvents(db);
     expect(docs).toHaveLength(events.length);
     expect(docs[0].live).toEqual(JSON.parse(JSON.stringify(events[0])));
     // The form and the publish check must not lose or refuse anything that's already public.
-    expect(await saveDraft(db, docs[0]._id, 1, docs[0].draft)).toEqual({ ok: true, rev: 2 });
-    expect(await publishEvent(db, docs[0]._id, 2, "test")).toEqual({ ok: true, rev: 3 });
-    expect((await getEventDoc(db, docs[0]._id))!.live).toEqual(JSON.parse(JSON.stringify(events[0])));
+    expect(await eventStore.save(db, docs[0]._id, 1, docs[0].draft)).toEqual({ ok: true, rev: 2 });
+    expect(await eventStore.publish(db, docs[0]._id, 2, "test")).toEqual({ ok: true, rev: 3 });
+    expect((await eventStore.get(db, docs[0]._id))!.live).toEqual(JSON.parse(JSON.stringify(events[0])));
   });
 });
 
@@ -86,55 +86,55 @@ describe("the form", () => {
 describe("editing", () => {
   it("keeps the website as it was until publishing", async () => {
     const id = await live();
-    await saveDraft(db, id, 3, { ...complete, title: "Changed" });
-    expect((await getEventDoc(db, id))).toMatchObject({ changed: true, live: { title: "New evening" }, draft: { title: "Changed" } });
-    await publishEvent(db, id, 4, "test");
-    expect((await getEventDoc(db, id))).toMatchObject({ changed: false, live: { title: "Changed" } });
+    await eventStore.save(db, id, 3, { ...complete, title: "Changed" });
+    expect((await eventStore.get(db, id))).toMatchObject({ changed: true, live: { title: "New evening" }, draft: { title: "Changed" } });
+    await eventStore.publish(db, id, 4, "test");
+    expect((await eventStore.get(db, id))).toMatchObject({ changed: false, live: { title: "Changed" } });
   });
 
   it("won't let an old tab overwrite newer work", async () => {
     const id = await ready();
-    const [a, b] = await Promise.all([saveDraft(db, id, 2, complete), saveDraft(db, id, 2, complete)]);
+    const [a, b] = await Promise.all([eventStore.save(db, id, 2, complete), eventStore.save(db, id, 2, complete)]);
     expect([a.ok, b.ok].sort()).toEqual([false, true]);
-    expect(await publishEvent(db, id, 2, "test")).toEqual({ ok: false, reason: "conflict" });
+    expect(await eventStore.publish(db, id, 2, "test")).toEqual({ ok: false, reason: "conflict" });
   });
 
   it("refuses to publish an unfinished event or a link that's taken", async () => {
     const id = await createEvent(db, "Unfinished");
-    expect(await publishEvent(db, id, 1, "test")).toMatchObject({ ok: false, reason: "issues" });
+    expect(await eventStore.publish(db, id, 1, "test")).toMatchObject({ ok: false, reason: "issues" });
     const second = await ready({ ...complete, slug: "strangers-and-stories-2" });
-    expect(await publishEvent(db, second, 2, "test")).toMatchObject({ issues: [{ at: "basics", text: "Another event already uses this link." }] });
+    expect(await eventStore.publish(db, second, 2, "test")).toMatchObject({ issues: [{ at: "basics", text: "Another event already uses this link." }] });
   });
 
   it("remembers the old link after a change, and locks it once someone booked", async () => {
     const id = await live();
-    await saveDraft(db, id, 3, { ...complete, slug: "better-name" });
-    await publishEvent(db, id, 4, "test");
-    expect(await getEventDoc(db, id)).toMatchObject({ oldSlugs: ["new-evening"], live: { slug: "better-name" } });
+    await eventStore.save(db, id, 3, { ...complete, slug: "better-name" });
+    await eventStore.publish(db, id, 4, "test");
+    expect(await eventStore.get(db, id)).toMatchObject({ oldSlugs: ["new-evening"], live: { slug: "better-name" } });
     await book("better-name", "expired"); // even an unpaid one: a late payment may still arrive
-    expect(await saveDraft(db, id, 5, { ...complete, slug: "third" })).toEqual({ ok: false, reason: "slug_locked" });
+    expect(await eventStore.save(db, id, 5, { ...complete, slug: "third" })).toEqual({ ok: false, reason: "slug_locked" });
   });
 
   it("won't publish a changed link when a booking came in meanwhile", async () => {
     const id = await live();
-    await saveDraft(db, id, 3, { ...complete, slug: "better-name" });
+    await eventStore.save(db, id, 3, { ...complete, slug: "better-name" });
     await book("new-evening");
-    expect(await publishEvent(db, id, 4, "test")).toMatchObject({ issues: [{ at: "basics" }] });
+    expect(await eventStore.publish(db, id, 4, "test")).toMatchObject({ issues: [{ at: "basics" }] });
   });
 
   it("never offers fewer seats than were sold", async () => {
     const id = await live();
     await takeSeats(db, "event:new-evening", 20, { id: "b1", seats: 6 });
     const seats = (n: number) => ({ ...complete, onlineBooking: { seats: n, minAge: 18, maxAge: 40 } });
-    await saveDraft(db, id, 3, seats(5));
-    expect(await publishEvent(db, id, 4, "test")).toMatchObject({ issues: [{ at: "booking" }] });
-    await saveDraft(db, id, 4, seats(6));
-    expect(await publishEvent(db, id, 5, "test")).toMatchObject({ ok: true });
+    await eventStore.save(db, id, 3, seats(5));
+    expect(await eventStore.publish(db, id, 4, "test")).toMatchObject({ issues: [{ at: "booking" }] });
+    await eventStore.save(db, id, 4, seats(6));
+    expect(await eventStore.publish(db, id, 5, "test")).toMatchObject({ ok: true });
   });
 
   it("copies an event without its date, recap or link", async () => {
-    await ensureEvents(db);
-    const copy = (await getEventDoc(db, (await copyEvent(db, events[0].id))!))!;
+    await eventStore.ensure(db);
+    const copy = (await eventStore.get(db, (await eventStore.copy(db, events[0].id))!))!;
     expect(copy.live).toBeNull();
     expect(copy.draft).toMatchObject({ status: "Coming soon", soldOut: false, title: "Strangers & Stories 2.0 (copy)" });
     expect(copy.draft.slug).not.toBe(events[0].slug);
@@ -145,12 +145,12 @@ describe("editing", () => {
 
   it("brings an earlier version back into the form only", async () => {
     const id = await live();
-    await saveDraft(db, id, 3, { ...complete, title: "Second" });
-    await publishEvent(db, id, 4, "test");
-    const versions = await listVersions(db, id);
+    await eventStore.save(db, id, 3, { ...complete, title: "Second" });
+    await eventStore.publish(db, id, 4, "test");
+    const versions = await eventStore.listVersions(db, id);
     expect(versions).toHaveLength(2);
-    await restoreVersion(db, id, 5, versions[1]._id);
-    expect(await getEventDoc(db, id)).toMatchObject({ draft: { title: "New evening" }, live: { title: "Second" }, changed: true });
+    await eventStore.restore(db, id, 5, versions[1]._id);
+    expect(await eventStore.get(db, id)).toMatchObject({ draft: { title: "New evening" }, live: { title: "Second" }, changed: true });
   });
 });
 
@@ -158,25 +158,25 @@ describe("taking an event down", () => {
   it("can't hide a coming event people booked, but can cancel it", async () => {
     const id = await live();
     await book("new-evening");
-    expect(await unpublishEvent(db, id, 3)).toEqual({ ok: false, reason: "has_bookings" });
-    expect(await cancelEvent(db, id, 3)).toMatchObject({ ok: true });
-    expect(await getEventDoc(db, id)).toMatchObject({ live: { status: "Cancelled" }, draft: { status: "Cancelled" } });
+    expect(await eventStore.unpublish(db, id, 3)).toEqual({ ok: false, reason: "has_bookings" });
+    expect(await eventStore.cancel(db, id, 3)).toMatchObject({ ok: true });
+    expect(await eventStore.get(db, id)).toMatchObject({ live: { status: "Cancelled" }, draft: { status: "Cancelled" } });
   });
 
   it("only the cancel button can cancel", async () => {
     const id = await live();
-    await saveDraft(db, id, 3, { ...complete, status: "Cancelled" });
-    expect((await getEventDoc(db, id))?.draft.status).toBe("Coming soon");
+    await eventStore.save(db, id, 3, { ...complete, status: "Cancelled" });
+    expect((await eventStore.get(db, id))?.draft.status).toBe("Coming soon");
   });
 
   it("archives and deletes only what isn't public", async () => {
     const id = await live();
-    expect(await archiveEvent(db, id, 3, true)).toEqual({ ok: false, reason: "live" });
-    expect(await deleteEvent(db, id)).toEqual({ ok: false, reason: "live" });
-    await unpublishEvent(db, id, 3);
-    expect(await deleteEvent(db, id)).toEqual({ ok: false, reason: "live" }); // it was public once
-    expect(await archiveEvent(db, id, 4, true)).toMatchObject({ ok: true });
-    expect(await deleteEvent(db, await createEvent(db, "Never public"))).toMatchObject({ ok: true });
+    expect(await eventStore.archive(db, id, 3, true)).toEqual({ ok: false, reason: "live" });
+    expect(await eventStore.remove(db, id)).toEqual({ ok: false, reason: "live" });
+    await eventStore.unpublish(db, id, 3);
+    expect(await eventStore.remove(db, id)).toEqual({ ok: false, reason: "live" }); // it was public once
+    expect(await eventStore.archive(db, id, 4, true)).toMatchObject({ ok: true });
+    expect(await eventStore.remove(db, await createEvent(db, "Never public"))).toMatchObject({ ok: true });
   });
 });
 

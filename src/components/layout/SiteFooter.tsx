@@ -3,12 +3,12 @@ import Link from "next/link";
 import { siteCopy } from "@/content/site";
 import { instagramHandle, siteConfig } from "@/lib/config";
 import { formatWhatsappDisplay, getGreetingWaLink } from "@/lib/whatsapp";
-import { getPublicTrips } from "@/lib/trips/repository";
+import { getOpenTrips } from "@/lib/trips/repository";
 import styles from "./SiteFooter.module.css";
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
   const waLink = getGreetingWaLink(siteConfig.whatsappNumber);
-  const showTrips = getPublicTrips().length > 0;
+  const showTrips = (await getOpenTrips()).length > 0;
   return (
     <footer className={styles.footer}>
       <div className="container">

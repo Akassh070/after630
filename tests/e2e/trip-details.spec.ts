@@ -106,7 +106,7 @@ test.describe("Trip Details — gallery, itinerary, booking", () => {
     }
     await expect(booking.getByLabel("Travel from")).toHaveCount(0);
     await expect(page.locator("main")).not.toContainText(/15,999|Sainj Valley|Booking open/);
-    await expect(page.getByRole("link", { name: /Download itinerary/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Itinerary \(PDF/ })).toHaveCount(0);
     expect((await request.get("/downloads/after630-himachal-15-strangers-and-stories-dec-2026.pdf")).status()).toBe(404);
     await expect(page.locator("#itinerary button[aria-expanded]")).toHaveCount(5);
     await expect(page.locator("main video")).toHaveCount(2);

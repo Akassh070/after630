@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
-  const trips = getFeaturedTrips();
+export default async function HomePage() {
+  const trips = await getFeaturedTrips();
 
   return (
     <>

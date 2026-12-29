@@ -5,7 +5,7 @@ import type { TripVideo } from "@/lib/trips/types";
 import styles from "./trip.module.css";
 
 /**
- * Short, silent phone clips from Himachal. They play as muted loops
+ * Short, silent phone clips. They play as muted loops
  * only while on screen; with reduced motion enabled they stay paused on their
  * poster frame and show native controls instead.
  */
@@ -15,7 +15,7 @@ export default function RealMoments({ videos }: { videos: TripVideo[] }) {
   return (
     <section id="real-moments" className={styles.section}>
       <h2>See it for yourself</h2>
-      <p>Phone clips we shot in Himachal, not stock footage.</p>
+      <p>Our own phone clips, not stock footage.</p>
       <div className={styles.moments}>
         {videos.map((clip) => (
           <MomentClip key={clip.src} clip={clip} />

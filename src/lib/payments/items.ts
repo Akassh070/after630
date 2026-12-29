@@ -42,6 +42,8 @@ export function parseSelection(value: unknown): Selection | null {
 }
 
 export const eventKey = (slug: string) => `event:${slug}`;
+/** Every booking of a trip, whatever the date. */
+export const tripBookings = (slug: string) => new RegExp(`^trip:${slug.replace(/[^\w-]/g, "")}:`);
 export const departureKey = (slug: string, departureId: string) => `trip:${slug}:${departureId}`;
 
 /** The one place that decides price, seats and age limits. Null when it can't be paid for online. */
@@ -51,7 +53,7 @@ export async function resolveItem(selection: Selection, now = Date.now()): Promi
     return event ? eventItem(event, now) : null;
   }
 
-  const trip = getTripBySlug(selection.slug);
+  const trip = await getTripBySlug(selection.slug);
   const departure = trip?.departures.find(({ id }) => id === selection.departureId);
   if (!trip?.ageLimit || !departure || !departureTakesPayment(trip, departure, now)) return null;
   const origin = departure.origins.find(({ city }) => city === selection.originCity);
@@ -113,6 +115,8 @@ export type AdminItem = {
   capacity?: number;
   ages?: { min: number; max: number };
   cancelled: boolean;
+  /** Put off without a new date. Bookings stay, nobody can pay. */
+  postponed: boolean;
   /** What a booking can be for: one for an event, one per city and package for a trip. */
   options: { label: string; selection: Selection; priceINR?: number }[];
 };
@@ -126,21 +130,22 @@ export function eventAdminItem(event: CommunityEvent): AdminItem {
     firstDay: startsAt ? dayInIndia(startsAt) : "", lastDay: startsAt ? dayInIndia(endsAt ?? startsAt) : "",
     capacity: onlineBooking?.seats ?? event.capacity,
     ages: onlineBooking && { min: onlineBooking.minAge, max: onlineBooking.maxAge },
-    cancelled: event.status === "Cancelled",
+    cancelled: event.status === "Cancelled", postponed: false,
     options: [{ label: event.title, selection: { kind: "event", slug: event.slug }, priceINR: event.priceINR }],
   };
 }
 
 export function tripAdminItems(trip: Trip): AdminItem[] {
   return trip.departures.map((departure) => {
+    const postponed = [trip.status, departure.status].includes("postponed");
     const selection = (originCity: string, packageId: string): Selection => ({ kind: "trip", slug: trip.slug, departureId: departure.id, originCity, packageId });
     const packages = departure.origins.flatMap(({ city, packages }) => packages.map(({ id, name, priceINR }) => ({ label: `From ${city}, ${name}`, selection: selection(city, id), priceINR })));
     return {
       key: departureKey(trip.slug, departure.id), kind: "trip", title: trip.title,
-      detail: formatDepartureDate(departure.localDate, departure.endDate), path: `/trips/${trip.slug}`,
+      detail: `${formatDepartureDate(departure.localDate, departure.endDate)}${postponed ? " (postponed, new date to come)" : ""}`, path: `/trips/${trip.slug}`,
       firstDay: departure.localDate, lastDay: departure.endDate ?? departure.localDate,
       capacity: departure.onlineSeats, ages: trip.ageLimit,
-      cancelled: [trip.status, departure.status].includes("cancelled"),
+      cancelled: [trip.status, departure.status].includes("cancelled"), postponed,
       options: packages.length > 0 ? packages : [{ label: trip.title, selection: selection("", ""), priceINR: trip.priceINR }],
     };
   });
@@ -156,7 +161,7 @@ export const getAdminItem = async (key: string) => (await listAdminItems()).find
 /** Seat count for "how many are left", before a city or package is chosen. */
 export async function resolveSeats(kind: string, slug: string, departureId: string, now = Date.now()): Promise<{ key: string; seats: number } | null> {
   if (kind === "event") return resolveItem({ kind, slug }, now);
-  const trip = kind === "trip" ? getTripBySlug(slug) : undefined;
+  const trip = kind === "trip" ? await getTripBySlug(slug) : undefined;
   const departure = trip?.departures.find(({ id }) => id === departureId);
   if (!trip || !departure || !departureTakesPayment(trip, departure, now)) return null;
   return { key: departureKey(trip.slug, departure.id), seats: departure.onlineSeats! };

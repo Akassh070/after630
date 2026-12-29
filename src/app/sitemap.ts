@@ -20,6 +20,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // changes on every deploy whether or not the page did. Google learns to
   // ignore lastmod values that are always "now", so leaving it out is better.
   const staticEntries = routes.map((route) => ({ url: `${base}${route}` }));
-  const tripEntries = getPublicTrips().map((trip) => ({ url: `${base}/trips/${trip.slug}` }));
+  const tripEntries = (await getPublicTrips()).map((trip) => ({ url: `${base}/trips/${trip.slug}` }));
   return [...staticEntries, ...tripEntries, ...(await getPublicEvents()).map(event => ({ url: `${base}/events/${event.slug}` }))];
 }

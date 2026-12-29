@@ -66,7 +66,7 @@ export function shareImage(image: { src: string; alt: string }) {
 export function video(
   key: VideoKey,
   options: { width?: number; audio?: boolean; posterAt?: number } = {},
-): VideoSource {
+): VideoSource & { publicId: string } {
   const entry = videoManifest[key];
-  return videoSource(entry.publicId, entry.alt, options);
+  return { ...videoSource(entry.publicId, entry.alt, options), publicId: entry.publicId };
 }

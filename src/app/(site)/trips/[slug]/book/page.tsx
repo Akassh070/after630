@@ -17,7 +17,7 @@ type Props = {
 export default async function TripBookingPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const query = await searchParams;
-  const trip = getTripBySlug(slug);
+  const trip = await getTripBySlug(slug);
   if (!trip) notFound();
   const selection = parseSelection({ kind: "trip", slug, departureId: query.departure, originCity: query.city, packageId: query.package });
   const item = selection && (await resolveItem(selection));

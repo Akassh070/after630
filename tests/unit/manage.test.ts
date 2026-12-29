@@ -15,7 +15,7 @@ const { bookingsCsv, findBookings, needsAttention } = await import("@/lib/paymen
 const { heldSeats, seatsSold } = await import("@/lib/payments/seats");
 const { getAdminItem } = await import("@/lib/payments/items");
 const { refundedAmount } = await import("@/lib/payments/refunds");
-const { cancelEvent, createEvent, getEventDoc, publishEvent, saveDraft } = await import("@/lib/events/store");
+const { createEvent, eventStore } = await import("@/lib/events/store");
 
 let server: MongoMemoryServer;
 let client: MongoClient;
@@ -38,8 +38,8 @@ const OTHER = "event:evening-b";
 const evening = (slug: string, seats: number) => ({ ...upcomingEvent, slug, title: `Evening ${slug.at(-1)!.toUpperCase()}`, startsAt: "2035-01-17T18:30:00+05:30", endsAt: "2035-01-17T21:30:00+05:30", priceINR: 300, onlineBooking: { seats, minAge: 18, maxAge: 40 } });
 async function publish(slug: string, seats: number) {
   const id = await createEvent(db, slug);
-  await saveDraft(db, id, 1, evening(slug, seats));
-  expect(await publishEvent(db, id, 2, "test")).toMatchObject({ ok: true });
+  await eventStore.save(db, id, 1, evening(slug, seats));
+  expect(await eventStore.publish(db, id, 2, "test")).toMatchObject({ ok: true });
   return id;
 }
 const manual = (change: Partial<Parameters<typeof manage.addManualBooking>[1]> = {}) => manage.addManualBooking(db, {
@@ -76,8 +76,8 @@ describe("a booking added by hand", () => {
 
   it("works when nobody can pay online, and never goes to Cashfree", async () => {
     const id = await createEvent(db, "x");
-    await saveDraft(db, id, 1, { ...evening("evening-a", 5), onlineBooking: undefined, capacity: 2 });
-    await publishEvent(db, id, 2, "test");
+    await eventStore.save(db, id, 1, { ...evening("evening-a", 5), onlineBooking: undefined, capacity: 2 });
+    await eventStore.publish(db, id, 2, "test");
     const added = await manual();
     expect(added.ok).toBe(true);
     expect(await manual()).toEqual({ ok: false, reason: "full" });
@@ -238,14 +238,14 @@ describe("people to tell", () => {
   it("lists everyone with a seat when the date changes, and again when it's cancelled", async () => {
     const eventId = await publish("evening-a", 5);
     const id = await paid();
-    await saveDraft(db, eventId, 3, { ...evening("evening-a", 5), faq: [["New?", "Yes."]] });
-    await publishEvent(db, eventId, 4, "test");
+    await eventStore.save(db, eventId, 3, { ...evening("evening-a", 5), faq: [["New?", "Yes."]] });
+    await eventStore.publish(db, eventId, 4, "test");
     expect((await read(id)).notice).toBeUndefined();
-    await saveDraft(db, eventId, 5, { ...evening("evening-a", 5), startsAt: "2035-01-18T18:30:00+05:30", endsAt: "2035-01-18T21:30:00+05:30" });
-    await publishEvent(db, eventId, 6, "test");
+    await eventStore.save(db, eventId, 5, { ...evening("evening-a", 5), startsAt: "2035-01-18T18:30:00+05:30", endsAt: "2035-01-18T21:30:00+05:30" });
+    await eventStore.publish(db, eventId, 6, "test");
     expect(await read(id)).toMatchObject({ notice: { kind: "changed" }, detail: expect.stringContaining("18 January 2035") });
     await manage.markTold(db, id);
-    await cancelEvent(db, eventId, (await getEventDoc(db, eventId))!.rev);
+    await eventStore.cancel(db, eventId, (await eventStore.get(db, eventId))!.rev);
     const after = await read(id);
     expect(after.notice).toMatchObject({ kind: "cancelled" });
     expect(after.notice!.doneAt).toBeUndefined();

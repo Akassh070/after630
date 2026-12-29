@@ -3,7 +3,7 @@ import buttonStyles from "@/components/ui/Button.module.css";
 import styles from "./trip.module.css";
 
 /**
- * "Download itinerary (PDF)" link for a trip's brochure in /public. A plain
+ * "Itinerary (PDF)" link for a trip's brochure. A plain
  * <a download>, not next/link: it's a file, not a page, so the browser should
  * save it rather than route to it. Renders nothing when the trip has no
  * brochure, so there's never a dead download link.
@@ -17,11 +17,13 @@ export default function BrochureDownload({
   variant?: "button" | "link";
 }) {
   if (!brochure) return null;
-  const label = `Download itinerary (PDF${brochure.sizeLabel ? `, ${brochure.sizeLabel}` : ""})`;
+  const label = `Itinerary (PDF${brochure.sizeLabel ? `, ${brochure.sizeLabel}` : ""})`;
+  // On another site, such as Google Drive, it opens there: browsers only save files from our own.
+  const target = brochure.href.startsWith("https://") ? { target: "_blank", rel: "noopener noreferrer" } : { download: brochure.fileName };
 
   if (variant === "link") {
     return (
-      <a href={brochure.href} download={brochure.fileName} className={styles.brochureLink}>
+      <a href={brochure.href} {...target} className={styles.brochureLink}>
         <span aria-hidden="true">↓</span> {label}
       </a>
     );
@@ -30,7 +32,7 @@ export default function BrochureDownload({
   return (
     <a
       href={brochure.href}
-      download={brochure.fileName}
+      {...target}
       className={`${buttonStyles.base} ${buttonStyles.outline} ${buttonStyles.fullWidth} ${styles.brochureButton}`}
     >
       <span aria-hidden="true">↓</span> {label}

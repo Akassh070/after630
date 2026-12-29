@@ -1,6 +1,6 @@
 import { siteConfig } from "@/lib/config";
 import { absoluteImageSrc } from "@/lib/images";
-import { getAvailableDepartures, getStartingPriceINR } from "@/lib/trips/availability";
+import { getAvailableDepartures, getStartingPriceINR, isTripOver } from "@/lib/trips/availability";
 import type { Trip } from "@/lib/trips/types";
 import type { CommunityEvent } from "@/content/events";
 import { eventStatus } from "@/lib/events/status";
@@ -92,7 +92,7 @@ export function tripSchema(trip: Trip) {
           },
         }
       : {}),
-    ...(price !== undefined && departure && trip.status !== "dates-announced"
+    ...(price !== undefined && departure && trip.status !== "dates-announced" && !isTripOver(trip)
       ? {
           offers: {
             "@type": "Offer",

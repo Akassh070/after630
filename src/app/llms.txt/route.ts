@@ -1,7 +1,7 @@
 import { siteConfig } from "@/lib/config";
 import { siteCopy } from "@/content/site";
 import { faqItems } from "@/content/faq";
-import { getPublicTrips } from "@/lib/trips/repository";
+import { getOpenTrips } from "@/lib/trips/repository";
 import { formatPriceINR, getStartingPriceINR, getTripDepartureLabels } from "@/lib/trips/availability";
 import { getPublicEvents } from "@/lib/events/repository";
 import { eventStatus, upcomingEvents } from "@/lib/events/status";
@@ -16,7 +16,7 @@ export const revalidate = 600;
 
 export async function GET() {
   const base = siteConfig.siteUrl;
-  const trips = getPublicTrips();
+  const trips = await getOpenTrips();
   const events = upcomingEvents(await getPublicEvents());
 
   const lines = [

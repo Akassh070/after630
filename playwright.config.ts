@@ -1,9 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3100;
+/** Another number runs a second set of servers next to this one. */
+const PORT = Number(process.env.E2E_PORT ?? 3100);
 // tests/e2e/payments-backend.mjs: a fake Cashfree and a temporary MongoDB.
-const FAKE_CASHFREE_PORT = 3101;
-const FAKE_MONGO_PORT = 3102;
+export const FAKE_CASHFREE_PORT = PORT + 1;
+const FAKE_MONGO_PORT = PORT + 2;
 
 /** Only for the temporary database of a test run. */
 export const ADMIN_TEST_PASSWORD = "only-for-browser-tests";

@@ -12,7 +12,7 @@ const { seatsSold, takeSeats } = await import("@/lib/payments/seats");
 const { normalizePhone, validateBooking } = await import("@/lib/payments/validation");
 const { getPublicEvents } = await import("@/lib/events/repository");
 const { missingDetails } = await import("@/lib/events/status");
-const { cancelEvent, createEvent, publishEvent, saveDraft } = await import("@/lib/events/store");
+const { createEvent, eventStore } = await import("@/lib/events/store");
 const { qaEvents } = await import("@/content/events.qa");
 
 const event = { kind: "event", slug: "qa-pay-event" } as const;
@@ -116,14 +116,14 @@ describe("an event from the admin panel", () => {
     vi.stubEnv("MONGODB_DB", "payments_unit");
     const selection = { kind: "event", slug: "panel-event" } as const;
     const id = await createEvent(db, "Panel event");
-    await saveDraft(db, id, 1, { ...qaEvents[0], title: "Panel event", slug: "panel-event", intro: "x", cover: { ...qaEvents[0].cover } });
+    await eventStore.save(db, id, 1, { ...qaEvents[0], title: "Panel event", slug: "panel-event", intro: "x", cover: { ...qaEvents[0].cover } });
     expect(await book(selection)).toMatchObject({ reason: "closed" });
-    expect(await publishEvent(db, id, 2, "test")).toMatchObject({ ok: true });
+    expect(await eventStore.publish(db, id, 2, "test")).toMatchObject({ ok: true });
     const [early, late] = [await bookOk(selection), await bookOk(selection)];
     pay(early.bookingId);
     expect(await checkBooking(deps(), early.bookingId)).toMatchObject({ state: "confirmed" });
 
-    await cancelEvent(db, id, 3);
+    await eventStore.cancel(db, id, 3);
     await closeOpenOrders(deps(), "event:panel-event");
     expect(fake.closed).toEqual([late.bookingId]);
     expect(await checkBooking(deps(), late.bookingId)).toMatchObject({ canPay: false });

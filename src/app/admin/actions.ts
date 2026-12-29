@@ -8,13 +8,13 @@ import { addMedia, deleteMedia, listMedia, updateMedia, uploadTicket, type Media
 import { MIN_PASSWORD } from "@/lib/admin/password";
 import { refreshSite } from "@/lib/admin/refresh";
 import { addHelper, changePassword, cleanName, logIn, logOut, logOutOthers, removeHelper, writeLog } from "@/lib/admin/users";
-import {
-  archiveEvent, cancelEvent, copyEvent, createEvent, deleteEvent, getEventDoc, mediaInUse, publishEvent, restoreVersion, saveDraft, unpublishEvent,
-} from "@/lib/events/store";
+import { mediaInUse, STORES, type ContentKind } from "@/lib/admin/stores";
+import { createEvent } from "@/lib/events/store";
 import { closeOpenOrders } from "@/lib/payments/bookings";
-import { eventKey } from "@/lib/payments/items";
+import type { AdminItem } from "@/lib/payments/items";
 import { isRateLimited } from "@/lib/payments/rate-limit";
 import { paymentsService } from "@/lib/payments/service";
+import { createTrip } from "@/lib/trips/store";
 
 /**
  * Everything the admin panel can do. Each of these can be called by anyone who
@@ -80,66 +80,77 @@ export async function deleteHelper(name: string) {
   refresh();
 }
 
-export async function newEvent(_: FormState, form: FormData): Promise<FormState> {
+/** Which form it is, from what the browser sent. */
+function storeOf(kind: unknown) {
+  if (typeof kind !== "string" || !Object.hasOwn(STORES, kind)) throw new Error("Unknown kind");
+  return STORES[kind as ContentKind];
+}
+const pathOf = (kind: ContentKind) => (kind === "trip" ? "/admin/trips" : "/admin/events");
+
+export async function newContent(kind: ContentKind, _: FormState, form: FormData): Promise<FormState> {
   const { db, session } = await requireOwner();
+  const { word } = storeOf(kind);
   const title = str(form.get("title"), 120).trim();
-  if (!title) return { error: "Give the event a name first." };
-  const id = await createEvent(db, title);
+  if (!title) return { error: `Give the ${word} a name first.` };
+  const id = await (kind === "trip" ? createTrip(db, title) : createEvent(db, title));
   await writeLog(db, session.user, `Created "${title}"`);
-  redirect(`/admin/events/${id}`);
+  redirect(`${pathOf(kind)}/${id}`);
 }
 
-export async function duplicateEvent(id: string) {
+export async function duplicate(kind: ContentKind, id: string) {
   const { db, session } = await requireOwner();
-  const copy = await copyEvent(db, str(id));
-  if (!copy) redirect("/admin/events");
-  await writeLog(db, session.user, `Copied an event to "${(await getEventDoc(db, copy))?.draft.title}"`);
-  redirect(`/admin/events/${copy}`);
+  const store = storeOf(kind);
+  const copy = await store.copy(db, str(id));
+  if (!copy) redirect(pathOf(kind));
+  await writeLog(db, session.user, `Copied to "${(await store.get(db, copy))?.draft.title}"`);
+  redirect(`${pathOf(kind)}/${copy}`);
 }
 
-export async function saveEvent(id: string, rev: number, form: unknown) {
+export async function saveContent(kind: ContentKind, id: string, rev: number, form: unknown) {
   const { db } = await requireOwner();
-  return saveDraft(db, str(id), num(rev), form);
+  return storeOf(kind).save(db, str(id), num(rev), form);
 }
 
-export async function publish(id: string, rev: number) {
+export async function publish(kind: ContentKind, id: string, rev: number) {
   const { db, session } = await requireOwner();
-  const result = await publishEvent(db, str(id), num(rev), session.user);
-  if (result.ok) await changed(id, "Published");
+  const result = await storeOf(kind).publish(db, str(id), num(rev), session.user);
+  if (result.ok) await changed(kind, id, "Published");
   return result;
 }
 
-export type EventStep = "unpublish" | "cancel" | "archive" | "unarchive" | "delete";
-export async function changeEvent(id: string, rev: number, step: EventStep) {
+export type ContentStep = "unpublish" | "cancel" | "archive" | "unarchive" | "delete";
+export async function changeContent(kind: ContentKind, id: string, rev: number, step: ContentStep) {
   const { db } = await requireOwner();
-  const doc = await getEventDoc(db, str(id));
+  const store = storeOf(kind);
+  const title = (await store.get(db, str(id)))?.draft.title;
   const args = [db, str(id), num(rev)] as const;
-  const result = step === "unpublish" ? await unpublishEvent(...args)
-    : step === "cancel" ? await cancelEvent(...args)
-    : step === "delete" ? await deleteEvent(db, str(id))
-    : await archiveEvent(...args, step === "archive");
+  const result = step === "unpublish" ? await store.unpublish(...args)
+    : step === "cancel" ? await store.cancel(...args)
+    : step === "delete" ? await store.remove(db, str(id))
+    : await store.archive(...args, step === "archive");
   if (!result.ok) return result;
-  if (step === "cancel" && doc?.live) {
-    // Stop people who are paying right now. A payment that still gets through is refunded by itself.
-    const service = await paymentsService().catch(() => null);
-    if (service) await closeOpenOrders(service, eventKey(doc.live.slug));
-  }
-  const DONE: Record<EventStep, string> = { unpublish: "Took off the website", cancel: "Cancelled", archive: "Archived", unarchive: "Brought back", delete: "Deleted" };
-  await changed(id, DONE[step], doc?.draft.title);
+  const DONE: Record<ContentStep, string> = { unpublish: "Took off the website", cancel: "Cancelled", archive: "Archived", unarchive: "Brought back", delete: "Deleted" };
+  await changed(kind, id, DONE[step], title);
   return result;
 }
 
-export async function restore(id: string, rev: number, versionId: string) {
+export async function restore(kind: ContentKind, id: string, rev: number, versionId: string) {
   const { db } = await requireOwner();
-  const result = await restoreVersion(db, str(id), num(rev), str(versionId));
-  if (result.ok) await changed(id, "Put back an earlier version of");
+  const result = await storeOf(kind).restore(db, str(id), num(rev), str(versionId));
+  if (result.ok) await changed(kind, id, "Put back an earlier version of");
   return result;
 }
 
-async function changed(id: string, what: string, title?: string) {
+async function changed(kind: ContentKind, id: string, what: string, title?: string) {
   const { db, session } = await requireOwner();
-  await writeLog(db, session.user, `${what} "${title ?? (await getEventDoc(db, id))?.draft.title}"`);
+  const { items } = STORES[kind] as { items: (content: unknown) => AdminItem[] };
+  const doc = await STORES[kind].get(db, id);
+  await writeLog(db, session.user, `${what} "${title ?? doc?.draft.title}"`);
   refreshSite();
+  // Stop people who are paying right now for something called off. A payment that still gets through is refunded by itself.
+  const off = doc?.live ? items(doc.live).filter(({ cancelled, postponed }) => cancelled || postponed) : [];
+  const service = off.length > 0 ? await paymentsService().catch(() => null) : null;
+  if (service) for (const { key } of off) await closeOpenOrders(service, key);
 }
 
 export async function getMedia() {

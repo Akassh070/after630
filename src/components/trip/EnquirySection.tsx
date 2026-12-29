@@ -12,6 +12,7 @@ import {
   getAvailableDepartures,
   getEnquiryMode,
   getStartingPriceINR,
+  tripStatus,
   type EnquiryMode,
 } from "@/lib/trips/availability";
 import {
@@ -383,7 +384,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
 
         {(mode === "sold-out" || mode === "postponed" || mode === "cancelled") && (
           <div className={styles.bookingFields}>
-            <StatusBadge status={trip.status} />
+            <StatusBadge status={tripStatus(trip)} />
             <p style={{ fontSize: 14, color: "var(--color-muted)", marginTop: 12 }}>
               This departure isn&apos;t open for booking right now. Explore other journeys, or ask us about
               alternate dates for this one.
@@ -405,7 +406,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
 
         {mode === "completed" && (
           <div className={styles.bookingFields}>
-            <StatusBadge status={trip.status} />
+            <StatusBadge status={tripStatus(trip)} />
             <p style={{ fontSize: 14, color: "var(--color-muted)", marginTop: 12 }}>
               This journey has already taken place. Take a look at past experiences, or explore upcoming trips.
             </p>

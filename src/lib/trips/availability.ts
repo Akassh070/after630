@@ -1,4 +1,4 @@
-import type { Trip, TripDeparture } from "./types";
+import type { Trip, TripDeparture, TripStatus } from "./types";
 
 export type EnquiryMode =
   | "enquire" // has at least one available departure → full selector + WhatsApp enquiry
@@ -9,30 +9,43 @@ export type EnquiryMode =
   | "cancelled"
   | "completed";
 
+/** YYYY-MM-DD in India. */
+export const indiaDay = (now = Date.now()) => new Date(now + 5.5 * 3_600_000).toISOString().slice(0, 10);
+
 /**
  * Maps a trip's status + departures to the single UX state that governs the
  * booking panel.
  */
-export function getEnquiryMode(trip: Trip): EnquiryMode {
+export function getEnquiryMode(trip: Trip, now = Date.now()): EnquiryMode {
   if (trip.status === "sold-out") return "sold-out";
   if (trip.status === "postponed") return "postponed";
   if (trip.status === "cancelled") return "cancelled";
   if (trip.status === "completed") return "completed";
 
-  const hasAvailableDeparture = trip.departures.some((d) => d.status === "available");
+  const today = indiaDay(now);
+  const ran = trip.departures.filter(({ status }) => status === "available" || status === "sold-out");
+  if (ran.length > 0 && ran.every(({ localDate, endDate }) => (endDate ?? localDate) < today)) return "completed";
+
+  const hasAvailableDeparture = getAvailableDepartures(trip, now).length > 0;
   if (trip.status === "published" && hasAvailableDeparture) return "enquire";
   if (trip.status === "dates-announced" && hasAvailableDeparture) return "scheduled";
 
   return "future-dates";
 }
 
-export function getAvailableDepartures(trip: Trip): TripDeparture[] {
-  return trip.departures.filter((d) => d.status === "available");
+/** Open dates that haven't started yet. */
+export function getAvailableDepartures(trip: Trip, now = Date.now()): TripDeparture[] {
+  const today = indiaDay(now);
+  return trip.departures.filter(({ status, localDate }) => status === "available" && localDate > today);
 }
+
+/** The status to show: a trip becomes "completed" by itself after its last date. */
+export const tripStatus = (trip: Trip, now = Date.now()): TripStatus => (getEnquiryMode(trip, now) === "completed" ? "completed" : trip.status);
+export const isTripOver = (trip: Trip, now = Date.now()) => ["completed", "cancelled"].includes(tripStatus(trip, now));
 
 /** Whether this date can be paid for online. The chosen package needs a price too. */
 export function departureTakesPayment(trip: Trip, departure: TripDeparture, now = Date.now()): boolean {
-  return getEnquiryMode(trip) === "enquire"
+  return getEnquiryMode(trip, now) === "enquire"
     && departure.status === "available"
     && Number.isInteger(departure.onlineSeats) && departure.onlineSeats! > 0
     && Boolean(trip.ageLimit && trip.ageLimit.min <= trip.ageLimit.max)

@@ -12,6 +12,7 @@ const himachalPhotos = [
   img("himachal-log-wall-sign"),
 ];
 
+/** Starting trips for an empty database. After that, trips are edited in the admin panel and this file does nothing. */
 export const realTrips: Trip[] = [
   {
     id: "15-strangers-and-stories",

@@ -1,38 +1,54 @@
-import { siteConfig } from "@/lib/config";
+import { cache } from "react";
 import { realTrips } from "@/content/trips";
 import { qaTrips } from "@/content/trips.qa";
+import { readLive } from "@/lib/content/read";
+import { siteConfig } from "@/lib/config";
+import { getDb } from "@/lib/db";
+import { isTripOver } from "./availability";
 import type { Trip } from "./types";
 
 /**
- * Single read path for trip data. Swapping this for a real API/CMS later
- * only means changing this file — nothing else in the app should import
- * content/trips*.ts directly.
+ * The only read path for trips on the website. They come from the database,
+ * where the admin panel publishes them; until the panel has been used, from
+ * content/trips.ts. See lib/events/repository.ts for how pages are refreshed.
  */
-/** Trips a visitor is allowed to see: published and not in draft status. */
-export function getPublicTrips(): Trip[] {
-  const trips = siteConfig.tripSource === "qa" ? [...realTrips, ...qaTrips] : realTrips;
-  return trips.filter((trip) => trip.published && trip.status !== "draft");
+const readTrips = cache(async () => (await readLive<Trip>(await getDb(), "trips"))
+  ?? { live: realTrips.filter(({ published, status }) => published && status !== "draft"), moved: {} as Record<string, string> });
+
+const nextDay = ({ departures }: Trip) => departures.map(({ localDate }) => localDate).sort()[0] ?? "9999";
+
+/** Every trip with a page, also past and cancelled ones. */
+export async function getPublicTrips(): Promise<Trip[]> {
+  const live = [...(await readTrips()).live].sort((a, b) => nextDay(a).localeCompare(nextDay(b)));
+  return siteConfig.tripSource === "qa" ? [...live, ...qaTrips] : live;
 }
 
-export function getTripBySlug(slug: string): Trip | undefined {
-  return getPublicTrips().find((trip) => trip.slug === slug);
+/** Trips to show people: not over and not cancelled. */
+export async function getOpenTrips(): Promise<Trip[]> {
+  return (await getPublicTrips()).filter((trip) => !isTripOver(trip));
 }
 
-export function getAllSlugs(): string[] {
-  return getPublicTrips().map((trip) => trip.slug);
+export async function getTripBySlug(slug: string): Promise<Trip | undefined> {
+  return (await getPublicTrips()).find((trip) => trip.slug === slug);
 }
 
-/** Featured trips for the homepage "Upcoming Trips" section. */
-export function getFeaturedTrips(limit = 3): Trip[] {
-  const trips = getPublicTrips();
-  const featured = trips.filter((trip) => trip.featured);
-  const rest = trips.filter((trip) => !trip.featured);
-  return [...featured, ...rest].slice(0, limit);
+/** Where an old link leads: the new link, or the list when the trip was taken off the website. Undefined for one that never was. */
+export async function getMovedTrip(slug: string): Promise<string | undefined> {
+  const newSlug = (await readTrips()).moved[slug];
+  if (newSlug) return `/trips/${newSlug}`;
+  if (realTrips.some((trip) => trip.slug === slug)) return "/trips";
+  const db = await getDb();
+  const doc = db && (await db.collection("trips").findOne({ publishedAt: { $exists: true }, $or: [{ "draft.slug": slug }, { oldSlugs: slug }] }, { projection: { _id: 1 } }));
+  return doc ? "/trips" : undefined;
 }
 
-export function getRelatedTrips(trip: Trip, limit = 3): Trip[] {
-  const others = getPublicTrips().filter((t) => t.id !== trip.id);
-  const sameCategory = others.filter((t) => t.category === trip.category);
-  const rest = others.filter((t) => t.category !== trip.category);
-  return [...sameCategory, ...rest].slice(0, limit);
+/** For the homepage: the featured ones first. */
+export async function getFeaturedTrips(limit = 3): Promise<Trip[]> {
+  const trips = await getOpenTrips();
+  return [...trips.filter(({ featured }) => featured), ...trips.filter(({ featured }) => !featured)].slice(0, limit);
+}
+
+export async function getRelatedTrips(trip: Trip, limit = 3): Promise<Trip[]> {
+  const others = (await getOpenTrips()).filter(({ id }) => id !== trip.id);
+  return [...others.filter(({ category }) => category === trip.category), ...others.filter(({ category }) => category !== trip.category)].slice(0, limit);
 }

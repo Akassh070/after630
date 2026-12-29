@@ -1,9 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { createHmac } from "node:crypto";
+import { FAKE_CASHFREE_PORT } from "../../playwright.config";
 
 // Cashfree and the database are both fake here: see payments-backend.mjs.
-const FAKE_CASHFREE = "http://localhost:3101";
+const FAKE_CASHFREE = `http://localhost:${FAKE_CASHFREE_PORT}`;
 const EVENT = "/events/qa-pay-event";
 const TRIP_BOOK = "/trips/qa-published-trip/book?departure=dep-1&city=Test+City+A&package=pkg-premium&seats=2";
 

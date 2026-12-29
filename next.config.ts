@@ -38,9 +38,6 @@ const nextConfig: NextConfig = {
     return [
       // Keep in sync with src/app/experiences/page.tsx.
       { source: "/experiences", destination: "/events#past-experiences", permanent: true },
-      // The Sainj Valley trip isn't running. Old ads and shared links land on
-      // /trips, which says no trip is open. Remove this if it's published again.
-      { source: "/trips/15-strangers-and-stories", destination: "/trips", statusCode: 302 },
     ];
   },
 };

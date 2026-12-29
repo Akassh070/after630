@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import NewEventForm from "@/components/admin/NewEventForm";
+import NewContentForm from "@/components/admin/NewContentForm";
 import styles from "@/components/admin/admin.module.css";
 import { requireOwner } from "@/lib/admin/auth";
-import { bookingCounts, listEvents, type EventDoc } from "@/lib/events/store";
+import { eventStore, listEvents, type EventDoc } from "@/lib/events/store";
 import { eventStatus, isOver } from "@/lib/events/status";
 
 export const metadata: Metadata = { title: "Events" };
@@ -19,7 +19,7 @@ function when({ draft: { startsAt } }: EventDoc) {
 export default async function EventsAdminPage() {
   const { db } = await requireOwner();
   const docs = await listEvents(db);
-  const counts = new Map(await Promise.all(docs.map(async (doc) => [doc._id, await bookingCounts(db, (doc.live ?? doc.draft).slug)] as const)));
+  const counts = new Map(await Promise.all(docs.map(async (doc) => [doc._id, await eventStore.counts(db, doc)] as const)));
   const groups: [string, EventDoc[]][] = [
     ["Coming up", docs.filter(({ live }) => live && !isOver(live)).reverse()],
     ["Not on the website", docs.filter(({ live, archived }) => !live && !archived)],
@@ -28,7 +28,7 @@ export default async function EventsAdminPage() {
   ];
   return <>
     <h1>Events</h1>
-    <NewEventForm />
+    <NewContentForm kind="event" />
     {groups.filter(([name, items]) => items.length > 0 || name === "Coming up").map(([name, items]) => (
       <section key={name} className={styles.group}>
         <h2>{name}</h2>

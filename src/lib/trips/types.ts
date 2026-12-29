@@ -65,6 +65,8 @@ export type TripVideo = {
   poster: string;
   alt: string;
   caption?: string;
+  /** On Cloudinary, for the admin panel. */
+  publicId?: string;
 };
 
 export type TripItineraryDay = {
@@ -130,7 +132,7 @@ export type Trip = {
   /** Who can book online, both ages included. */
   ageLimit?: { min: number; max: number };
   policyUrls?: { terms?: string; cancellation?: string };
-  /** Downloadable itinerary PDF, served from /public (e.g. "/downloads/trip.pdf"). */
+  /** Link to the itinerary as a PDF. */
   brochure?: { href: string; fileName: string; sizeLabel?: string };
   published: boolean;
   featured?: boolean;

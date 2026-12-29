@@ -1,33 +1,15 @@
 import type { CommunityEvent } from "@/content/events";
 import { eveningRefundRule } from "@/content/legal/cancellation";
+import {
+  both, cleanPhoto, httpsUrl, isSlug, lines, list, pairs, photos, PUBLIC_ID, record, rows, slugFrom, text, trim, whole, withoutUndefined, type Issue,
+} from "@/lib/content/form";
 import { videoSource } from "@/lib/video-source";
 import { eventStatus, isOver, missingDetails } from "./status";
 
 /** Turning what the admin form sends into an event, and checking it before it goes live. No database here. */
 
-export type Photo = CommunityEvent["cover"];
 export type EventStatus = CommunityEvent["status"];
 const STATUSES: EventStatus[] = ["Coming soon", "Sold out", "Registrations closed", "Completed", "Cancelled"];
-
-const text = (value: unknown, max = 3_000) => (typeof value === "string" ? value.slice(0, max) : "");
-const list = (value: unknown) => (Array.isArray(value) ? value.slice(0, 80) : []);
-const record = (value: unknown) => (value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
-const lines = (value: unknown) => list(value).map((item) => text(item, 500));
-const pairs = (value: unknown) => list(value).map((item): [string, string] => [text(list(item)[0], 300), text(list(item)[1])]);
-const whole = (value: unknown) => (typeof value === "number" && Number.isInteger(value) && value >= 0 && value < 10_000_000 ? value : undefined);
-const PUBLIC_ID = /^[\w\-./]{1,200}$/;
-
-export function cleanPhoto(value: unknown): Photo {
-  const photo = record(value);
-  const src = text(photo.src, 220);
-  const position = text(photo.position, 20);
-  return {
-    src: src.startsWith("cloudinary:") && PUBLIC_ID.test(src.slice(11)) ? src : "",
-    alt: text(photo.alt, 300),
-    ...(/^\d{1,3}% \d{1,3}%$/.test(position) ? { position } : {}),
-  };
-}
-const photos = (value: unknown) => list(value).map(cleanPhoto).filter(({ src }) => src);
 
 /** A day ("2027-01-17"), or a time in India ("2027-01-17T18:30:00+05:30"). */
 function instant(value: unknown): string | undefined {
@@ -38,15 +20,6 @@ function instant(value: unknown): string | undefined {
   if (Number.isNaN(parsed)) return undefined;
   const day = new Date(at.includes("T") ? parsed + 5.5 * 3_600_000 : parsed).toISOString().slice(0, 10);
   return day === at.slice(0, 10) ? at : undefined;
-}
-
-function httpsUrl(value: unknown): string | undefined {
-  try {
-    const url = new URL(text(value, 1_000).trim());
-    return url.protocol === "https:" ? url.toString() : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 /** Never trusts the form: anything unknown, too long or of the wrong type is dropped. Unfinished is fine. */
@@ -110,14 +83,8 @@ export function cleanEvent(id: string, value: unknown): CommunityEvent {
   return withoutUndefined(event);
 }
 
-/** MongoDB would save undefined as null. */
-const withoutUndefined = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
-
 /** Tidies a draft for publishing: no stray spaces, no empty rows. */
 export function finishEvent(event: CommunityEvent, now = Date.now()): CommunityEvent {
-  const trim = (value: string) => value.replace(/\s+/g, " ").trim();
-  const rows = (items: string[]) => items.map(trim).filter(Boolean);
-  const both = (items: [string, string][]) => items.map(([a, b]): [string, string] => [trim(a), trim(b)]).filter(([a, b]) => a || b);
   const { details, game, recap } = event;
   const over = isOver(event, now);
   const hasDetails = details && (details.summary.trim() || details.plan.length > 0
@@ -143,8 +110,6 @@ export function finishEvent(event: CommunityEvent, now = Date.now()): CommunityE
   });
 }
 
-/** `at` is the form section to open. */
-export type Issue = { at: Section; text: string };
 export type Section = "basics" | "when" | "booking" | "plan" | "game" | "faq" | "recap";
 
 const SECTION_OF: Record<string, Section> = {
@@ -157,7 +122,7 @@ export function publishIssues(event: CommunityEvent, now = Date.now()): Issue[] 
   const issues: Issue[] = [];
   const need = (at: Section, ok: unknown, message: string) => { if (!ok) issues.push({ at, text: message }); };
   need("basics", event.title, "Add a title.");
-  need("basics", /^[a-z0-9]+(-[a-z0-9]+)*$/.test(event.slug), "Add a link: small letters, numbers and dashes only.");
+  need("basics", isSlug(event.slug), "Add a link: small letters, numbers and dashes only.");
   need("basics", event.city, "Add the city.");
   need("basics", event.category, "Add the type of event.");
   need("basics", event.description, "Add the short description.");
@@ -180,7 +145,7 @@ export function publishIssues(event: CommunityEvent, now = Date.now()): Issue[] 
   need("plan", event.activities.every(([title, about]) => title && about), "Fill in or remove the unfinished activity.");
   need("faq", event.faq.every(([question, answer]) => question && answer), "Every question needs an answer.");
   need("game", !game || (game.situations.length >= 3 && game.moods.length >= 2), "The game needs at least 3 situations and 2 moods, or none at all.");
-  const rows: [Section, string, (string | undefined)[]][] = [
+  const lists: [Section, string, (string | undefined)[]][] = [
     ["basics", "community", event.partners.map(([name]) => name)],
     ["plan", "activity", event.activities.map(([title]) => title)],
     ["plan", "step of the plan", details?.plan.map(({ title }) => title) ?? []],
@@ -193,7 +158,7 @@ export function publishIssues(event: CommunityEvent, now = Date.now()): Issue[] 
     ["recap", "gallery photo", recap?.gallery.map(({ src }) => src) ?? []],
     ["recap", "homepage photo", recap?.highlights.map(({ src }) => src) ?? []],
   ];
-  for (const [at, name, items] of rows) need(at, new Set(items).size === items.length, `The same ${name} is there twice.`);
+  for (const [at, name, items] of lists) need(at, new Set(items).size === items.length, `The same ${name} is there twice.`);
   if (recap) {
     need("recap", eventStatus(event, now) === "Completed", "The recap can only go live once the event is over.");
     need("recap", recap.text, "Add a few lines on how it went.");
@@ -203,11 +168,6 @@ export function publishIssues(event: CommunityEvent, now = Date.now()): Issue[] 
     need("recap", !recap.video || recap.video.alt.trim(), "Describe the video.");
   }
   return issues;
-}
-
-/** "Strangers & Stories 3.0" → "strangers-and-stories-3-0" */
-export function slugFrom(title: string): string {
-  return title.toLowerCase().replace(/&/g, " and ").normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
 }
 
 export function emptyEvent(id: string, title: string): CommunityEvent {

@@ -20,7 +20,7 @@ test.describe("core navigation", () => {
 
   test("the called-off trip's old link lands on /trips", async ({ page, request }) => {
     const response = await request.get("/trips/15-strangers-and-stories?utm_source=ad", { maxRedirects: 0 });
-    expect(response.status()).toBe(302);
+    expect(response.status()).toBe(307); // temporary: the trip may run later
     await page.goto("/trips/15-strangers-and-stories");
     await expect(page).toHaveURL(/\/trips$/);
   });

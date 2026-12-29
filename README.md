@@ -40,15 +40,13 @@ approval).
 
 ### Trip data (`AFTER630_TRIP_SOURCE`)
 
-- `live` (default) — shows only the published trips in `src/content/trips.ts`.
+- `live` (default) — shows only the trips published in the admin panel.
 - `qa` — adds fictional fixtures for the Playwright suite to exercise the departure selector and availability states.
 
 ## Adding a real trip
 
-Add an entry to `realTrips` in `src/content/trips.ts`, following the `Trip`
-type in `src/lib/trips/types.ts`. Leave `priceINR`/dates out entirely rather
-than guessing — the UI shows "To be announced" / "Price on enquiry" for
-anything unset. Set `endDate` on a departure when the return date is confirmed.
+In the admin panel, under Trips. Leave a price or date empty rather than
+guessing: the page shows "To be announced" or "Price on enquiry".
 
 ## Images (Cloudinary)
 
@@ -126,9 +124,9 @@ tests/
 
 ## Admin panel (`/admin`)
 
-Create, edit, preview, publish and cancel events, and upload photos and videos,
-without touching code. It needs `MONGODB_URI`, `MONGODB_DB` and the
-`CLOUDINARY_*` keys. Trips, bookings and page text aren't in it yet: see
+Create, edit, preview, publish and cancel events and trips, upload photos and
+videos, and handle bookings and refunds, without touching code. It needs
+`MONGODB_URI`, `MONGODB_DB` and the `CLOUDINARY_*` keys. The full list:
 [docs/ADMIN_PANEL_PLAN.md](docs/ADMIN_PANEL_PLAN.md).
 
 **Create the login, or set a new password when it's forgotten:**
@@ -137,11 +135,11 @@ without touching code. It needs `MONGODB_URI`, `MONGODB_DB` and the
 npm run admin:password
 ```
 
-The first time the panel is opened, it copies the events from
-`src/content/events.ts` into the database. From then on events are edited in the
-panel, and changes to that file do nothing.
+The first time the panel is opened, it copies the events and trips
+from `src/content/events.ts` and `src/content/trips.ts` into the database. From
+then on they are edited in the panel, and changes to those files do nothing.
 
-`npm run build` reads the events, so the database must be reachable from the
+`npm run build` reads the events and trips, so the database must be reachable from the
 machine that builds (MongoDB Atlas → Network Access). After that, pages already
 built keep working even when the database is down.
 
@@ -155,9 +153,8 @@ Next.js app, with bookings saved in MongoDB and handled in the admin panel.
 
 **Turn it on for an event:** in the admin panel, under "Price & booking".
 
-**Turn it on for a trip** (`src/content/trips.ts`): set `ageLimit: { min: 18, max: 45 }`
-on the trip and `onlineSeats: 12` on each departure that can be paid for online.
-The package needs a `priceINR`.
+**Turn it on for a trip:** in the admin panel. The trip needs an age limit, and
+each date its total seats and a price.
 
 `seats` and `onlineSeats` are **all** the seats you sell. People who pay you
 directly are added in the panel under Bookings and use the same count.

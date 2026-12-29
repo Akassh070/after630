@@ -1,9 +1,9 @@
 import { cache } from "react";
 import { events as codeEvents, type CommunityEvent } from "@/content/events";
 import { qaEvents } from "@/content/events.qa";
+import { readLive } from "@/lib/content/read";
 import { siteConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
-import { eventDocs } from "./store";
 
 /**
  * The events on the website. They come from the database, where the admin panel
@@ -14,22 +14,14 @@ import { eventDocs } from "./store";
  * or after ten minutes (app/layout.tsx). If the database can't be reached then,
  * Next keeps serving the last good page.
  */
-const readEvents = cache(async (): Promise<{ live: CommunityEvent[]; moved: Record<string, string> }> => {
-  const db = await getDb();
-  const docs = db ? await eventDocs(db).find({}, { projection: { live: 1, oldSlugs: 1 } }).toArray() : [];
-  if (docs.length === 0) return { live: codeEvents.filter(({ published }) => published), moved: {} };
-  const live = docs.filter((doc) => doc.live);
-  return {
-    live: live.map((doc) => doc.live!).sort((a, b) => time(b) - time(a)),
-    moved: Object.fromEntries(live.flatMap((doc) => doc.oldSlugs.map((slug) => [slug, doc.live!.slug]))),
-  };
-});
+const readEvents = cache(async () => (await readLive<CommunityEvent>(await getDb(), "events"))
+  ?? { live: codeEvents.filter(({ published }) => published), moved: {} as Record<string, string> });
 
 const time = ({ startsAt }: CommunityEvent) => (startsAt ? Date.parse(startsAt) : Infinity);
 
 /** Newest first. */
 export async function getPublicEvents(): Promise<CommunityEvent[]> {
-  return (await readEvents()).live;
+  return [...(await readEvents()).live].sort((a, b) => time(b) - time(a));
 }
 
 /** Events that have a page. Test events open at their own URL only and are never listed. */

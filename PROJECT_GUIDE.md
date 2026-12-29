@@ -36,8 +36,8 @@ through evening events. The plan is short trips nearby with that audience, then
 longer ones. The long-term goal is still the travel company.
 
 **Current state (29 Dec 2026):** no trip and no event is scheduled. The January
-2027 Sainj Valley trip was called off, so it is `published: false` in
-`content/trips.ts` and its old URL redirects to `/trips` (`next.config.ts`).
+2027 Sainj Valley trip was called off, so it is a draft in
+the admin panel and its old URL redirects to `/trips` (`getMovedTrip`).
 **No After630 trip has run yet.** Never imply past trips, trip reviews or past
 travellers. The site says events are planned "every month"; don't promise more, and
 don't say a date is coming until there is one. WhatsApp is a one-to-one chat, not
@@ -120,7 +120,7 @@ src/
     site.ts                    siteCopy: WhatsApp number, Instagram, Cloudinary cloud, site URL,
                                allowIndexing, metaPixelId, tagline, footer columns
     nav.ts                     primaryNav (one nav set used site-wide)
-    trips.ts                   realTrips: the live trip catalog
+    trips.ts                   realTrips: starting trips for an empty database, then unused
     trips.qa.ts                qaTrips: fictional fixtures, only when AFTER630_TRIP_SOURCE=qa
     events.qa.ts               fictional paid events, only when AFTER630_TRIP_SOURCE=qa
     images.ts                  imageManifest: every Cloudinary photo (key → publicId, alt, sourceUrl)
@@ -213,16 +213,16 @@ Rules:
 
 ### Data access (`src/lib/trips/repository.ts`)
 
-This is the **only** module that imports `content/trips*.ts`. Components and
-pages call:
+This is the **only** read path for public trips (from MongoDB, published in the
+admin panel). Everything is async. Components and pages call:
 
-- `getPublicTrips()`: `published && status !== "draft"`. Includes `qaTrips`
+- `getPublicTrips()`: published trips. Includes `qaTrips`
   only when `AFTER630_TRIP_SOURCE=qa`.
+- `getOpenTrips()`: the ones that aren't over
+- `getMovedTrip(slug)`: where an old or removed link leads
 - `getTripBySlug(slug)`, `getAllSlugs()`
 - `getFeaturedTrips(limit=3)`: featured trips first, then the rest
 - `getRelatedTrips(trip, limit=3)`: same category first
-
-To move to a CMS or API later, only this file should need to change.
 
 ---
 
@@ -249,8 +249,8 @@ Details in `EnquirySection.tsx`:
 - A mobile sticky bar shows until the card is properly in view
   (IntersectionObserver). With no date chosen its button is "Choose date" and
   scrolls to the card. After that it shows the date and opens WhatsApp.
-- Departures don't expire by themselves. After a date passes, change its
-  `status` in `content/trips.ts`.
+- Dates that have passed drop out by themselves. When all of them have, the trip
+  counts as completed (`tripStatus`) and moves to "Trips we've done".
 - Evenings: full refund at least 2 days before, none after. Set each event's
   `details.refund` to `eveningRefundRule` from the same file.
 - The refund steps on the trip page come from `refundTiers` in
@@ -419,10 +419,10 @@ slugs are `qa-announced-trip`, `qa-published-trip`, `qa-sold-out-trip`, `qa-post
 
 ## 13. Common tasks
 
-**Publish a trip.** Besides the steps below: remove its redirect from
-`next.config.ts` if it reuses the Sainj Valley slug, and update
-`siteCopy.plan`. The nav link, homepage section, `/trips` list and the trip line on
-`/about` change by themselves.
+**Add, change or publish a trip.** In the admin panel, not in code. The nav link,
+homepage section, `/trips` list and the trip line on `/about` change by themselves.
+`tripIssues` in `lib/trips/form.ts` lists what stops it from being published.
+`TripsHero` changes its text for zero, one or several trips (`tripCount`).
 
 **Add an event.** In the admin panel, not in code. It can't be published until
 its times, venue, price, capacity and `details` are complete (`publishIssues`).
@@ -431,13 +431,7 @@ styles (photos, then details with a booking card beside them); finished ones kee
 `tests/unit/upcoming-event.fixture.ts` is a complete example to copy the shape from. The homepage and `/events` show it
 until it ends, and the homepage photo and video switch once it has a `recap`.
 
-**Add or change a trip.** Edit `realTrips` in `src/content/trips.ts` to match
-the `Trip` type. Set `published: true` and a non-draft `status`. Leave unknown
-prices and dates out. Use `featured: true` to put it first on the homepage.
-Then update `tests/unit/seo.test.ts`, which asserts the live slug list.
-`TripsHero` changes its text for zero, one or several trips (`tripCount`).
-
-**Mark a trip sold out or postponed.** Change `status` on the trip (this sets
+**Mark a trip sold out or postponed.** In the panel, change the status of the trip (this sets
 the whole trip's mode) or on one departure (that departure disappears from the
 selector, and if none are left the mode becomes `future-dates`).
 
@@ -457,8 +451,8 @@ the e2e route lists (accessibility and responsive).
 `*_LABELS` in `filters.ts`, and `CATEGORY_ORDER`/`DURATION_ORDER` in
 `TripExplorer.tsx`. Facets only show values that real trips have.
 
-**Turn on online payment.** Event: in the admin panel.
-Trip: `ageLimit: { min, max }` on the trip and `onlineSeats` on the departure.
+**Turn on online payment.** In the admin panel, for events and trips.
+A trip needs an age limit, and seats and a price on the date.
 Seats are the total, also counting WhatsApp bookings added in the panel. See README §Online payment.
 
 **Deploy:** a Node server running `npm run start`, see README §Deploying. 
@@ -512,13 +506,14 @@ Rules to keep:
 
 ## 15. Admin panel (`/admin`)
 
-The plan and what's still to come: `docs/ADMIN_PANEL_PLAN.md`. Built so far: login, helpers, events, photos and videos, bookings.
+The plan and what's still to come: `docs/ADMIN_PANEL_PLAN.md`. Built so far: login, helpers, events, trips, photos and videos, bookings.
 
 | Where | What |
 |---|---|
-| `lib/events/store.ts` | Events in MongoDB: `draft` (the form) and `live` (the website), versions, publish, cancel, archive |
-| `lib/events/form.ts` | `cleanEvent` (never trust the form), `finishEvent`, `publishIssues` |
-| `lib/events/repository.ts` | The only read path for public events. `status.ts` holds the rules that need no database |
+| `lib/content/store.ts` | Shared by everything the panel edits: `draft` (the form) and `live` (the website), versions, publish, cancel, archive |
+| `lib/events/`, `lib/trips/` | `store.ts` (what's special about each), `form.ts` (clean the form, what stops publishing), `repository.ts` (the only public read path) |
+| `lib/admin/stores.ts` | `STORES`: the kinds of content `actions.ts` can work with |
+| `components/admin/useDraft.ts` | Autosave, conflicts and publishing for every editor |
 | `lib/admin/` | Login and sessions, Cloudinary uploads, `refreshSite()` |
 | `app/admin/actions.ts`, `booking-actions.ts` | Every action. Each one starts with `requireOwner()` |
 | `app/admin/(staff)/guests` | The guest list, the only page helpers can open (`requireStaff()`) |
@@ -533,6 +528,7 @@ Rules to keep:
 - Bookings and sold seats are filed under the event's slug, so it is locked after the first booking. Before that, `oldSlugs` redirect.
 - Seats can't go below seats taken. An event people booked can be cancelled, not hidden.
 - A payment that arrives after a cancellation is refunded automatically (`refundReason: "cancelled"`).
-- `content/events.ts` is only the starting content for an empty database.
+- A trip date people booked can be cancelled, not deleted: its ID is where the bookings are filed.
+- `content/events.ts` and `content/trips.ts` are only the starting content for an empty database.
 - Pages in `app/(site)` get the header, footer and analytics from `SiteChrome`. `/admin` has none of them.
 - `admin.spec.ts` runs after the other browser tests, because it changes the homepage.

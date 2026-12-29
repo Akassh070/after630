@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN_TEST_PASSWORD } from "../../playwright.config";
+import { ADMIN_TEST_PASSWORD, FAKE_CASHFREE_PORT } from "../../playwright.config";
 
 // One story, told in order: each test continues where the last one stopped.
 test.describe.configure({ mode: "serial" });
@@ -24,7 +24,7 @@ async function addLine(group: string, text: string) {
 async function payOnline(customer: Page, path: string, name: string, phone: string) {
   await customer.route("https://sdk.cashfree.com/**", (route) => route.fulfill({
     contentType: "text/javascript",
-    body: `window.Cashfree = () => ({ checkout: async ({ paymentSessionId }) => { location.href = "http://localhost:3101/checkout?session=" + paymentSessionId; return {}; } });`,
+    body: `window.Cashfree = () => ({ checkout: async ({ paymentSessionId }) => { location.href = "http://localhost:${FAKE_CASHFREE_PORT}/checkout?session=" + paymentSessionId; return {}; } });`,
   }));
   await customer.goto(path);
   await customer.getByLabel("Full name").first().fill(name);
@@ -38,7 +38,7 @@ async function payOnline(customer: Page, path: string, name: string, phone: stri
 }
 
 test("nothing opens without a login", async ({ request }) => {
-  for (const path of ["/admin", "/admin/bookings", "/admin/bookings/new", "/admin/guests", "/admin/interested", "/admin/events", "/admin/events/stories-2", "/admin/photos", "/admin/settings"]) {
+  for (const path of ["/admin", "/admin/bookings", "/admin/bookings/new", "/admin/guests", "/admin/interested", "/admin/events", "/admin/events/stories-2", "/admin/trips", "/admin/trips/15-strangers-and-stories", "/admin/photos", "/admin/settings"]) {
     await page.goto(path);
     await expect(page).toHaveURL("/admin/login");
   }
@@ -172,7 +172,7 @@ test("a second tab can't overwrite newer work", async () => {
   await page.getByLabel("People in total").fill("31");
   await saved();
   await other.getByLabel("People in total").fill("99");
-  await expect(other.getByText("This event was changed in another tab")).toBeVisible();
+  await expect(other.getByText("This was changed in another tab")).toBeVisible();
   await other.close({ runBeforeUnload: false });
   await page.reload();
   await expect(page.getByLabel("People in total")).toHaveValue("31");
@@ -289,7 +289,7 @@ test("a helper ticks off guests and gets nowhere else", async ({ browser }) => {
   await helper.getByLabel("Password").fill("helper-password-1");
   await helper.getByRole("button", { name: "Log in" }).click();
   await expect(helper).toHaveURL("/admin/guests");
-  for (const path of ["/admin", "/admin/bookings", new URL(bookingUrl).pathname, "/admin/bookings/new", "/admin/interested", "/admin/events", new URL(editorUrl).pathname, "/admin/photos", "/admin/settings", "/admin/bookings/export"]) {
+  for (const path of ["/admin", "/admin/bookings", new URL(bookingUrl).pathname, "/admin/bookings/new", "/admin/interested", "/admin/trips", "/admin/events", new URL(editorUrl).pathname, "/admin/photos", "/admin/settings", "/admin/bookings/export"]) {
     await helper.goto(path);
     await expect(helper, path).toHaveURL("/admin/guests");
   }
@@ -316,10 +316,84 @@ test("a helper ticks off guests and gets nowhere else", async ({ browser }) => {
   await context.close();
 });
 
+const TRIP = "/trips/panel-test-trip";
+let tripUrl = "";
+
+test("a trip goes from draft to a paid booking", async ({ browser, request }) => {
+  await page.goto("/admin/trips");
+  await expect(page.getByRole("link", { name: /15 Strangers & Stories/ })).toContainText("Draft");
+  await page.getByLabel("New trip").fill("Panel Test Trip");
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Panel Test Trip" })).toBeVisible();
+  tripUrl = page.url();
+  await page.getByLabel("Place", { exact: true }).fill("Test Hills, Gujarat");
+  await page.getByLabel("Short description").fill("Two days in the test hills.");
+  await addLine("Stops", "Test Hills");
+  await page.getByRole("button", { name: "Choose photos" }).click();
+  const dialog = page.getByRole("dialog", { name: "Choose photos" });
+  for (let n = 0; n < 4; n += 1) await dialog.getByRole("button", { name: /himachal|mountain|village|house|trail/i }).nth(n).click();
+  await dialog.getByRole("button", { name: "Done, 4 chosen" }).click();
+  await page.getByLabel("This trip is").selectOption("published");
+  await page.getByLabel("Days", { exact: true }).fill("2");
+  await page.getByLabel("Nights", { exact: true }).fill("1");
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Add an open date/ })).toBeVisible();
+
+  await page.getByLabel("There’s an age limit").check();
+  await page.getByRole("button", { name: "Add date" }).click();
+  await page.getByLabel("First day").fill("2035-05-05");
+  await page.getByLabel("Last day").fill("2035-05-06");
+  await page.getByLabel("Seats in total").fill("3");
+  await page.getByRole("button", { name: "Add city" }).click();
+  await page.getByLabel("date 1, city 1: name").fill("Ahmedabad");
+  await page.getByLabel("date 1, city 1, package 1: price in ₹").fill("4500");
+  await page.getByRole("button", { name: "Copy date 1" }).click();
+  await page.getByLabel("First day").nth(1).fill("2035-06-02");
+  await saved();
+  const [preview] = await Promise.all([page.waitForEvent("popup"), page.getByRole("button", { name: "Preview", exact: true }).click()]);
+  await expect(preview.getByRole("heading", { level: 1, name: "Panel Test Trip" })).toBeVisible();
+  await preview.close();
+  expect((await request.get(TRIP)).status()).toBe(404);
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Published" })).toBeDisabled();
+  expect(await (await request.get("/sitemap.xml")).text()).toContain(TRIP);
+
+  const customer = await (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": "10.9.0.2" } })).newPage();
+  await customer.goto(TRIP);
+  const panel = customer.getByRole("complementary", { name: "Book this trip" });
+  await panel.getByRole("radio", { name: /5.*May 2035/ }).check();
+  await expect(panel.getByText("3 seats left.")).toBeVisible();
+  await panel.getByLabel("Travel from").selectOption("Ahmedabad");
+  await panel.getByLabel("Package").selectOption({ index: 1 });
+  const pay = await panel.getByRole("link", { name: "Pay online" }).getAttribute("href");
+  await payOnline(customer, pay!, "Trisha Rao", "9876500004");
+  await customer.context().close();
+  await page.goto("/admin/bookings?q=Trisha");
+  await expect(page.getByRole("link", { name: /Trisha Rao/ })).toContainText("from Ahmedabad · Standard");
+});
+
+test("cancelling one date leaves the other open, and the booked one stays in the form", async ({ request }) => {
+  await page.goto(tripUrl);
+  await expect(page.getByText("1 seat taken. Someone booked this date")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove date 1", exact: true })).toBeDisabled();
+  await expect(page.getByLabel("Link", { exact: true })).toBeDisabled();
+  await page.getByLabel("This date is").first().selectOption("cancelled");
+  await page.getByRole("button", { name: "Publish changes" }).click();
+  await expect(page.getByRole("button", { name: "Published" })).toBeDisabled();
+  const html = await (await request.get(TRIP)).text();
+  expect(html).toContain("2 June 2035");
+  expect(html).not.toContain("5–6 May 2035");
+  await page.goto("/admin/bookings");
+  await page.locator("#tell").getByRole("link", { name: /Trisha Rao/ }).click();
+  await expect(page.getByLabel("Amount to give back")).toHaveValue("4500");
+  await page.getByRole("button", { name: "Refund ₹4,500" }).click();
+  await expect(page.getByText("₹4,500: on its way")).toBeVisible();
+});
+
 for (const [name, size] of [["phone", { width: 360, height: 740 }], ["laptop", { width: 1280, height: 800 }]] as const) {
   test(`every admin page is accessible and fits on a ${name}`, async () => {
     await page.setViewportSize(size);
-    for (const path of [editorUrl, "/admin/bookings", `/admin/bookings?item=${ITEM}`, bookingUrl, "/admin/bookings/new", `/admin/guests?item=${ITEM}`, "/admin/interested", "/admin/events", "/admin/photos", "/admin/settings"]) {
+    for (const path of [editorUrl, "/admin/bookings", `/admin/bookings?item=${ITEM}`, bookingUrl, "/admin/bookings/new", `/admin/guests?item=${ITEM}`, "/admin/interested", "/admin/trips", tripUrl, "/admin/events", "/admin/photos", "/admin/settings"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBe(0);
@@ -341,7 +415,7 @@ test("cancelling shows on the page and stops booking", async ({ request }) => {
   expect(await (await request.get("/api/payments/availability?kind=event&slug=panel-test-renamed")).json()).toEqual({ seatsLeft: null });
   expect(await (await request.get("/")).text()).not.toContain("Next evening: Sunday");
   await page.getByRole("button", { name: "Take off the website" }).click();
-  await expect(page.getByText("People have booked this event, so it can’t just disappear.")).toBeVisible();
+  await expect(page.getByText("People have booked, so this can’t just disappear.")).toBeVisible();
 
   await page.goto("/admin/bookings");
   await page.locator("#tell").getByRole("link", { name: /Meera Shah/ }).click();
@@ -350,7 +424,7 @@ test("cancelling shows on the page and stops booking", async ({ request }) => {
   await page.getByRole("button", { name: "I’ve told them" }).click();
   await expect(page.getByRole("heading", { name: "Told them" })).toBeVisible();
   await page.goto("/admin/bookings");
-  await expect(page.locator("#tell")).toBeHidden();
+  await expect(page.locator("#tell").getByRole("link", { name: /Meera Shah/ })).toBeHidden();
 });
 
 test("a photo in use can't be deleted, and logout ends the session", async () => {

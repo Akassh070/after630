@@ -1,6 +1,6 @@
 # After630 admin panel: poora plan
 
-29 December 2026. Step 1 (login, events, photos) ban gaya hai. Baaki steps abhi baaki hain.
+29 December 2026. Login, events, photos, bookings, refund, helper login aur trips ban gaye hain. Website ka text aur panel ka home baaki hain.
 
 **Maqsad:** naya event, trip, photo, price, date, seat, FAQ ya booking ka kaam bina code ke ho. Panel isi website ke andar `/admin` par chalega, phone aur laptop dono par. Purane `after630-admin` aur `after630-api` folders ko nahi chhedenge.
 
@@ -133,8 +133,8 @@ Ye lines abhi code mein likhi hain aur agle event ke baad purani ho jayengi:
 Har step ke baad aap khud chala kar dekhoge.
 
 1. **Login, Events, photo upload.** (ban gaya) Abhi ke events database mein, preview, publish, versions.
-2. **Bookings.** Guest list, WhatsApp booking, cancel, refund, date badalna, interested log.
-3. **Trips.** Dates, cities, packages, day plan.
+2. **Bookings.** (ban gaya) Guest list, WhatsApp booking, cancel, refund, date badalna, interested log.
+3. **Trips.** (ban gaya) Dates, cities, packages, day plan.
 4. **Website text, recap, home, backup, poori testing.**
 
 **Testing:** galat password, bina login ke URL, do log ek saath last seat, WhatsApp aur online booking ek saath, seats kam karna, cancel ke beech payment, database band, chhota phone, dark mode, aur purane saare tests.

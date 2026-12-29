@@ -5,7 +5,7 @@ import Link from "next/link";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import Button from "@/components/ui/Button";
 import styles from "@/components/secondary/secondary.module.css";
-import { getPublicTrips } from "@/lib/trips/repository";
+import { getOpenTrips } from "@/lib/trips/repository";
 
 export const metadata: Metadata = {
   title: "Our Story: Meeting Strangers in Ahmedabad",
@@ -32,8 +32,8 @@ const PROMISES = [
   },
 ];
 
-export default function AboutPage() {
-  const hasTrips = getPublicTrips().length > 0;
+export default async function AboutPage() {
+  const hasTrips = (await getOpenTrips()).length > 0;
   return (
     <>
       <section className={styles.aboutHero}>

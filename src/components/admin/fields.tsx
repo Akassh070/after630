@@ -5,7 +5,7 @@ import { getMedia } from "@/app/admin/actions";
 import Button from "@/components/ui/Button";
 import Dialog from "@/components/ui/Dialog";
 import type { Media, MediaKind } from "@/lib/admin/media";
-import type { Photo } from "@/lib/events/form";
+import type { Photo } from "@/lib/content/form";
 import FocusPoint from "./FocusPoint";
 import MediaGrid, { MediaThumb } from "./MediaGrid";
 import styles from "./admin.module.css";
@@ -53,11 +53,15 @@ const move = <T,>(items: T[], from: number, to: number) => {
 };
 
 /** A list you can add to, shorten and reorder. */
-export function Rows<T>({ title, hint, name, items, blank, onChange, children }: {
+export function Rows<T>({ title, hint, name, within = "", items, blank, locked, onChange, children }: {
   title: string; hint?: string;
   /** What one row is, for the buttons: "question" gives "Add question". */
   name: string;
-  items: T[]; blank: T; onChange: (items: T[]) => void;
+  /** The row this list is inside of, so its buttons can be told apart. */
+  within?: string;
+  items: T[]; blank: () => T; onChange: (items: T[]) => void;
+  /** Rows that can't be removed. */
+  locked?: (item: T) => boolean;
   children: (item: T, set: (item: T) => void, label: string) => ReactNode;
 }) {
   return (
@@ -66,27 +70,27 @@ export function Rows<T>({ title, hint, name, items, blank, onChange, children }:
       {hint && <p className={styles.hint}>{hint}</p>}
       <ol>
         {items.map((item, index) => {
-          const label = `${name} ${index + 1}`;
+          const label = `${within && `${within}, `}${name} ${index + 1}`;
           return (
             <li key={index}>
               <div className={styles.rowFields}>{children(item, (next) => onChange(items.map((old, i) => (i === index ? next : old))), label)}</div>
               <div className={styles.rowButtons}>
                 <button type="button" aria-label={`Move ${label} up`} disabled={index === 0} onClick={() => onChange(move(items, index, index - 1))}>↑</button>
                 <button type="button" aria-label={`Move ${label} down`} disabled={index === items.length - 1} onClick={() => onChange(move(items, index, index + 1))}>↓</button>
-                <button type="button" aria-label={`Remove ${label}`} onClick={() => onChange(items.filter((_, i) => i !== index))}>×</button>
+                <button type="button" aria-label={`Remove ${label}`} disabled={locked?.(item)} onClick={() => onChange(items.filter((_, i) => i !== index))}>×</button>
               </div>
             </li>
           );
         })}
       </ol>
-      <Button variant="ghost" onClick={() => onChange([...items, blank])}>Add {name}</Button>
+      <Button variant="ghost" onClick={() => onChange([...items, blank()])}>Add {name}</Button>
     </fieldset>
   );
 }
 
 export function Lines({ title, name, hint, items, onChange }: { title: string; name: string; hint?: string; items: string[]; onChange: (items: string[]) => void }) {
   return (
-    <Rows title={title} name={name} hint={hint} items={items} blank="" onChange={onChange}>
+    <Rows title={title} name={name} hint={hint} items={items} blank={() => ""} onChange={onChange}>
       {(item, set, label) => <input aria-label={`${title}: ${label}`} value={item} maxLength={500} onChange={(event) => set(event.target.value)} />}
     </Rows>
   );
@@ -96,7 +100,7 @@ export function Pairs({ title, name, hint, first, second, items, onChange }: {
   title: string; name: string; hint?: string; first: string; second: string; items: [string, string][]; onChange: (items: [string, string][]) => void;
 }) {
   return (
-    <Rows title={title} name={name} hint={hint} items={items} blank={["", ""]} onChange={onChange}>
+    <Rows<[string, string]> title={title} name={name} hint={hint} items={items} blank={() => ["", ""]} onChange={onChange}>
       {([a, b], set, label) => <>
         <input aria-label={`${label}: ${first}`} placeholder={first} value={a} maxLength={300} onChange={(event) => set([event.target.value, b])} />
         <textarea aria-label={`${label}: ${second}`} placeholder={second} rows={2} value={b} maxLength={3000} onChange={(event) => set([a, event.target.value])} />

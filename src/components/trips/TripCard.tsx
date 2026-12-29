@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ImageSlideshow from "@/components/ui/ImageSlideshow";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { getStartingPriceINR, formatPriceINR, getTripDepartureLabels } from "@/lib/trips/availability";
+import { getStartingPriceINR, formatPriceINR, getTripDepartureLabels, tripStatus } from "@/lib/trips/availability";
 import type { Trip } from "@/lib/trips/types";
 import styles from "./trips.module.css";
 
@@ -35,7 +35,7 @@ export default function TripCard({ trip }: { trip: Trip }) {
         <div className={styles.cardMeta}>
           {departures.map((date) => <span className={styles.metaPill} key={date}>{date}</span>)}
           <span className={styles.metaPill}>{durationLabel(trip)}</span>
-          <StatusBadge status={trip.status} />
+          <StatusBadge status={tripStatus(trip)} />
         </div>
         <div className={styles.cardBottom}>
           <div>
