@@ -10,7 +10,7 @@ export default async function LoginPage() {
   if (await getSession()) redirect("/admin");
   return (
     <main className={styles.login}>
-      <h1>After630 admin</h1>
+      <div className={styles.top}><p className={styles.brand}>After630<span>Admin</span></p><h1>Log in</h1></div>
       <LoginForm />
     </main>
   );

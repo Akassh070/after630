@@ -2,11 +2,12 @@
 
 import { faqCategories, type FaqCategory } from "@/content/faq";
 import { newRowId } from "@/lib/content/form";
-import { isRule, whatsappDigits, type SiteSection } from "@/lib/site/form";
+import { finishSite, isRule, siteIssues, whatsappDigits, type SiteSection } from "@/lib/site/form";
 import type { Question, SiteText } from "@/lib/site/types";
 import { formatWhatsappDisplay } from "@/lib/whatsapp";
-import { Chips, Issues, SaveBar, Versions } from "./DraftParts";
+import { Issues, SaveBar, Versions } from "./DraftParts";
 import { Pairs, PhotoField, Rows, TextField } from "./fields";
+import { Step, Steps, type StepInfo } from "./Steps";
 import { useDraft, type DraftProps } from "./useDraft";
 import styles from "./admin.module.css";
 
@@ -16,14 +17,21 @@ type Props = DraftProps<SiteText> & {
   setOnServer: { whatsapp: boolean; instagram: boolean };
 };
 
-const SECTIONS: [SiteSection, string][] = [
-  ["announcement", "Announcement"], ["contact", "Contact"], ["faq", "FAQs"], ["home-faq", "Homepage FAQs"], ["plan", "Travel plan"], ["events", "Community page"], ["about", "Our Story"],
+const STEPS: (StepInfo & { id: SiteSection })[] = [
+  { id: "announcement", name: "Announcement", help: "A yellow band near the top of the homepage, for news. Off most of the time." },
+  { id: "contact", name: "Number & Instagram", help: "Used by every WhatsApp button and Instagram link on the website." },
+  { id: "faq", name: "All FAQs", help: "The FAQs page. Tap a group to see its questions. Answers about refunds and ages repeat the Terms, so they can’t be changed here." },
+  { id: "home-faq", name: "Homepage FAQs", help: "Which of those questions the homepage shows." },
+  { id: "plan", name: "Travel plan", help: "On the homepage and the Trips page while no trip is open." },
+  { id: "events", name: "Community page", help: "The page that lists your events, under “Community” in the website’s menu." },
+  { id: "about", name: "Our Story page", help: "The page about who you are." },
 ];
+const check = (site: SiteText) => siteIssues(finishSite(site));
 const ON_SERVER = "This is set on the server, so a change here does nothing.";
 
 export default function SiteEditor(props: Props) {
   const { liveNumber, setOnServer } = props;
-  const draft = useDraft("site", props, "/admin/website");
+  const draft = useDraft("site", props, "/admin/website", check);
   const { value: site, set } = draft;
   const { announcement, plan, events, about, faq, homeFaq } = site;
   const setEvents = (change: Partial<typeof events>) => set({ events: { ...events, ...change } });
@@ -43,29 +51,25 @@ export default function SiteEditor(props: Props) {
     <div className={styles.editor}>
       <div className={styles.top}>
         <h1>Website text</h1>
-        {draft.changed && <p className={styles.tags}><b className={styles.warn}>Unpublished changes</b></p>}
+        {draft.changed && <p className={styles.tags}><b className={styles.warn}>Changes not on the website yet</b></p>}
       </div>
-      <Chips sections={SECTIONS} />
       <Issues issues={draft.issues} />
+      <Steps steps={STEPS} todo={draft.todo} isNew={false}>
 
-      <section id="announcement" className={styles.box}>
-        <h2>Announcement</h2>
+      <Step id="announcement">
         <label className={styles.check}><input type="checkbox" checked={announcement.on} onChange={({ target }) => set({ announcement: { ...announcement, on: target.checked } })} />Show it on the homepage</label>
         <TextField label="Announcement title" max={120} value={announcement.title} onChange={(title) => set({ announcement: { ...announcement, title } })} />
         <TextField label="Announcement text" rows={2} max={500} value={announcement.text} onChange={(text) => set({ announcement: { ...announcement, text } })} hint="Remember to turn it off when it’s old news." />
-      </section>
+      </Step>
 
-      <section id="contact" className={styles.box}>
-        <h2>Contact</h2>
+      <Step id="contact">
         <TextField label="WhatsApp number" max={30} disabled={setOnServer.whatsapp} value={site.whatsappNumber} onChange={(whatsappNumber) => set({ whatsappNumber })}
           hint={setOnServer.whatsapp ? ON_SERVER : `Every WhatsApp button opens a chat with ${/^\d{11,15}$/.test(number) ? formatWhatsappDisplay(number) : "this number"}.`} />
         <TextField label="Instagram" max={200} disabled={setOnServer.instagram} value={site.instagramUrl} onChange={(instagramUrl) => set({ instagramUrl })} hint={setOnServer.instagram ? ON_SERVER : "Your name, like @after630club, or the link."} />
         <TextField label="Line in the footer" max={200} value={site.tagline} onChange={(tagline) => set({ tagline })} />
-      </section>
+      </Step>
 
-      <section id="faq" className={styles.box}>
-        <h2>FAQs</h2>
-        <p className={styles.hint}>Answers about refunds and ages repeat the Terms, so they can’t be changed here.</p>
+      <Step id="faq">
         {faqCategories.map((category) => (
           <details key={category}>
             <summary>{category} ({faq.filter((item) => item.category === category).length})</summary>
@@ -86,10 +90,9 @@ export default function SiteEditor(props: Props) {
             </Rows>
           </details>
         ))}
-      </section>
+      </Step>
 
-      <section id="home-faq" className={styles.box}>
-        <h2>Homepage FAQs</h2>
+      <Step id="home-faq">
         <Rows title="Questions on the homepage" hint="3 to 10, in this order." name="homepage question" items={homeFaq} blank={() => ""} onChange={(items) => set({ homeFaq: items })}>
           {(id, setId, label) => (
             <select aria-label={label} value={faq.some((item) => item.id === id) ? id : ""} onChange={({ target }) => setId(target.value)}>
@@ -102,17 +105,14 @@ export default function SiteEditor(props: Props) {
             </select>
           )}
         </Rows>
-      </section>
+      </Step>
 
-      <section id="plan" className={styles.box}>
-        <h2>Travel plan</h2>
-        <p className={styles.hint}>On the homepage and the Trips page while no trip is open.</p>
+      <Step id="plan">
         <TextField label="Plan title" max={200} value={plan.title} onChange={(title) => set({ plan: { ...plan, title } })} />
         <TextField label="Plan text" rows={3} value={plan.text} onChange={(text) => set({ plan: { ...plan, text } })} />
-      </section>
+      </Step>
 
-      <section id="events" className={styles.box}>
-        <h2>Community page</h2>
+      <Step id="events">
         <TextField label="What happens in an evening: introduction" rows={2} value={events.planNote} onChange={(planNote) => setEvents({ planNote })} />
         <Pairs title="Steps of an evening" name="step" first="Title" second="What happens" items={events.steps} onChange={(steps) => setEvents({ steps })} />
         <TextField label="What we want to do next (optional)" rows={2} value={events.next} onChange={(next) => setEvents({ next })} hint="Leave it empty to hide this part." />
@@ -120,10 +120,9 @@ export default function SiteEditor(props: Props) {
         <TextField label="First evening: text" rows={2} value={events.first.text} onChange={(text) => setEvents({ first: { ...events.first, text } })} />
         <PhotoField label="First evening: photo" photo={events.first.photo} onChange={(photo) => setEvents({ first: { ...events.first, photo } })} />
         <TextField label="First evening: line under the photo (optional)" max={200} value={events.first.caption} onChange={(caption) => setEvents({ first: { ...events.first, caption } })} hint="Say so if the photo isn’t from that evening." />
-      </section>
+      </Step>
 
-      <section id="about" className={styles.box}>
-        <h2>Our Story</h2>
+      <Step id="about">
         <TextField label="Main title" max={200} value={about.title} onChange={(title) => setAbout({ title })} />
         <TextField label="Introduction" rows={3} value={about.intro} onChange={(intro) => setAbout({ intro })} />
         <PhotoField label="Big photo" photo={about.photos[0]} onChange={(photo) => setAbout({ photos: [photo, about.photos[1]] })} />
@@ -146,12 +145,13 @@ export default function SiteEditor(props: Props) {
         <TextField label="What to expect: text" rows={2} value={about.expectText} onChange={(expectText) => setAbout({ expectText })} />
         <Pairs title="What to expect: points" name="point" first="Title" second="Text" items={about.promises} onChange={(promises) => setAbout({ promises })} />
         <TextField label="Last line" max={200} value={about.closing} onChange={(closing) => setAbout({ closing })} />
-      </section>
+      </Step>
 
-      {props.versions.length > 0 && <section className={styles.box}><Versions draft={draft} versions={props.versions} /></section>}
+      </Steps>
+      {props.versions.length > 0 && <div className={styles.box}><Versions draft={draft} versions={props.versions} /></div>}
       <SaveBar draft={draft} isLive question={number !== liveNumber
-        ? `Every WhatsApp button on the website will open a chat with ${formatWhatsappDisplay(number)}. Is that the right number?\n\nPublish these changes?`
-        : "Publish these changes?"} />
+        ? `Every WhatsApp button on the website will open a chat with ${formatWhatsappDisplay(number)}. Is that the right number?\n\nUpdate the website?`
+        : "Update the website with these changes?"} />
     </div>
   );
 }

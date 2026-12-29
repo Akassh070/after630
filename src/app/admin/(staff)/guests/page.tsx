@@ -19,6 +19,7 @@ export default async function GuestsAdminPage({ searchParams }: { searchParams: 
   const item = (session.role === "owner" ? items : current).find(({ key }) => key === wanted) ?? (current.length === 1 ? current[0] : undefined);
   if (!item) return <>
     <h1>Guest list</h1>
+    {current.length > 0 && <p className={styles.hint}>Choose the event. Then tick people as they come in.</p>}
     {current.length === 0 && <p className={styles.hint}>No event or trip is coming up.</p>}
     <ul className={styles.cards}>
       {current.map(({ key, title, detail }) => <li key={key}><Link href={`/admin/guests?item=${encodeURIComponent(key)}`} className={styles.card}><strong>{title}</strong><span>{detail}</span></Link></li>)}

@@ -6,7 +6,7 @@ import { paidAmount, refundedAmount } from "./refunds";
 
 /** Finding and reading bookings in the admin panel. */
 
-export const FILTERS = { "": "All paid", attention: "Needs you", cancelled: "Cancelled or refunded", unpaid: "Not paid" } as const;
+export const FILTERS = { "": "Confirmed", attention: "Refund stuck", cancelled: "Cancelled or refunded", unpaid: "Not paid" } as const;
 export type StatusFilter = keyof typeof FILTERS;
 export const isFilter = (value: string): value is StatusFilter => value in FILTERS;
 

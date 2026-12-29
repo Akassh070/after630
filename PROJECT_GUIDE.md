@@ -523,6 +523,9 @@ The plan and what's still to come: `docs/ADMIN_PANEL_PLAN.md`. Built so far: log
 | `lib/events/`, `lib/trips/` | `store.ts` (what's special about each), `form.ts` (clean the form, what stops publishing), `repository.ts` (the only public read path) |
 | `lib/site/` | The website's own words: one document that can only be edited. `showDraft()` makes a preview use the draft for that request only |
 | `lib/admin/stores.ts` | `STORES`: the kinds of content `actions.ts` can work with |
+| `components/admin/AdminNav.tsx` | The sidebar; on phones a bar with a Menu button. Add new pages to its groups |
+| `components/admin/Steps.tsx` | Shows a long form one part at a time (open part in the URL hash) and what is still to do in each |
+| `app/admin/(panel)/help` | “How do I…?” for people who use the panel. Update it when a button’s name changes |
 | `components/admin/useDraft.ts` | Autosave, conflicts and publishing for every editor |
 | `lib/admin/` | Login and sessions, Cloudinary uploads, `refreshSite()` |
 | `app/admin/actions.ts`, `booking-actions.ts` | Every action. Each one starts with `requireOwner()` |

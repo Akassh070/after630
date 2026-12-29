@@ -37,7 +37,7 @@ export default async function BookingAdminPage({ params }: { params: Promise<{ i
       <h1>{customer.name}</h1>
       <p>{title}<br />{detail}</p>
       <p className={styles.tags}>
-        <b className={isConfirmed ? styles.good : styles.plain}>{item?.cancelled && isConfirmed ? "Date cancelled" : STATUS_NAMES[booking.status]}</b>
+        <b className={!isConfirmed ? styles.plain : item?.cancelled ? styles.warn : styles.good}>{item?.cancelled && isConfirmed ? "Date cancelled" : STATUS_NAMES[booking.status]}</b>
         <b className={styles.plain}>{code}</b>
         {isConfirmed && <b className={styles.plain}>{seats} {seats === 1 ? "seat" : "seats"}</b>}
       </p>

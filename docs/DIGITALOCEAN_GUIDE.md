@@ -361,7 +361,7 @@ echo '*/5 * * * * root /usr/local/bin/after630-reconcile live 2>&1 >/dev/null | 
 
 - [ ] `https://after630.club` aur sabhi pages khul rahe hain, kahin "[QA]" nahi likha
 - [ ] `https://after630.club/admin` par login ho raha hai
-- [ ] Panel mein asli event banao (sahi seats, price, age), Preview dekho, phir Publish
+- [ ] Panel mein asli event banao (sahi seats, price, age), “See how it looks” se dekho, phir “Put on website”
 - [ ] Ek **asli** payment khud karo, phir panel → Bookings → us booking se refund karo
 - [ ] `after630-reconcile live` sahi jawab de raha hai
 

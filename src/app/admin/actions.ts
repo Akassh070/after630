@@ -118,7 +118,7 @@ export async function saveContent(kind: ContentKind, id: string, rev: number, fo
 export async function publish(kind: ContentKind, id: string, rev: number) {
   const { db, session } = await requireOwner();
   const result = await storeOf(kind).publish(db, str(id), num(rev), session.user);
-  if (result.ok) await changed(kind, id, "Published");
+  if (result.ok) await changed(kind, id, "Put on the website:");
   return result;
 }
 
@@ -133,7 +133,7 @@ export async function changeContent(kind: ContentKind, id: string, rev: number, 
     : step === "delete" ? await store.remove(db, str(id))
     : await store.archive(...args, step === "archive");
   if (!result.ok) return result;
-  const DONE: Record<ContentStep, string> = { unpublish: "Took off the website", cancel: "Cancelled", archive: "Archived", unarchive: "Brought back", delete: "Deleted" };
+  const DONE: Record<ContentStep, string> = { unpublish: "Took off the website", cancel: "Cancelled", archive: "Put away", unarchive: "Brought back", delete: "Deleted" };
   await changed(kind, id, DONE[step], title);
   return result;
 }

@@ -32,14 +32,18 @@ export type DraftProps<T> = {
 };
 
 /** The state of one admin form: saves by itself, then previews, publishes or cancels what was saved. */
-export function useDraft<T extends object>(kind: ContentKind, props: DraftProps<T>, listPath: string) {
+export function useDraft<T extends object>(kind: ContentKind, props: DraftProps<T>, listPath: string, check: (value: T) => Issue[]) {
   const { id, previewKey } = props;
   const router = useRouter();
   const [value, setValue] = useState(props.draft);
   const [changed, setChanged] = useState(props.changed);
   const [saved, setSaved] = useState(true);
   const [problem, setProblem] = useState("");
-  const [issues, setIssues] = useState<Issue[]>([]);
+  /** What only the server can know, like a web address that's taken. */
+  const [refused, setRefused] = useState<Issue[]>([]);
+  /** "Put on website" was pressed while something was missing. */
+  const [asked, setAsked] = useState(false);
+  const todo = check(value);
   const [busy, setBusy] = useState(false);
 
   // Saving runs outside React: one save at a time, always with the newest text.
@@ -80,6 +84,7 @@ export function useDraft<T extends object>(kind: ContentKind, props: DraftProps<
     latest.current = next;
     dirty.current = true;
     setValue(next);
+    setRefused([]);
     setSaved(false);
     setChanged(true);
     clearTimeout(timer.current);
@@ -100,12 +105,12 @@ export function useDraft<T extends object>(kind: ContentKind, props: DraftProps<
   /** Saves first, then does something that needs the saved draft. */
   async function run(action: () => Promise<{ ok: true } | { ok: false; reason: string; issues?: Issue[] }>) {
     setBusy(true);
-    setIssues([]);
+    setRefused([]);
     try {
       if (!(await save())) return;
       const result = await action();
       if (result.ok) router.refresh();
-      else if (result.issues) setIssues(result.issues);
+      else if (result.issues) setRefused(result.issues);
       else setProblem(PROBLEMS[result.reason]);
     } catch {
       setProblem("That didn’t work. Check your internet and try again.");
@@ -114,7 +119,8 @@ export function useDraft<T extends object>(kind: ContentKind, props: DraftProps<
     }
   }
   return {
-    value, set, changed, saved, problem, issues, busy, save,
+    value, set, changed, saved, problem, busy, save, todo,
+    issues: asked && todo.length > 0 ? todo : refused,
     step(name: ContentStep, question: string) {
       if (!window.confirm(question)) return;
       run(async () => {
@@ -124,10 +130,12 @@ export function useDraft<T extends object>(kind: ContentKind, props: DraftProps<
       });
     },
     publishNow(question: string) {
+      setAsked(true);
+      if (todo.length > 0) return window.scrollTo({ top: 0 });
       if (window.confirm(question)) run(() => publish(kind, id, rev.current));
     },
     restore(versionId: string) {
-      if (window.confirm("Put this version back into the form? What’s in the form now is replaced. The website changes only when you publish.")) run(() => restore(kind, id, rev.current, versionId));
+      if (window.confirm("Put this version back into the form? What’s in the form now is replaced. The website changes only when you tap “Update website”.")) run(() => restore(kind, id, rev.current, versionId));
     },
     async openPreview() {
       // Opened before saving: browsers block windows that open later.

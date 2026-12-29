@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { unhold } from "@/app/admin/booking-actions";
+import BookingFilter from "@/components/admin/BookingFilter";
 import { HoldForm } from "@/components/admin/SmallForms";
 import Button from "@/components/ui/Button";
 import styles from "@/components/admin/admin.module.css";
@@ -52,35 +53,26 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
     <h1>Bookings</h1>
     <div className={styles.row}>
       <Button href={`/admin/bookings/new${itemKey ? `?item=${encodeURIComponent(itemKey)}` : ""}`}>Add a WhatsApp booking</Button>
-      <Button href="/admin/interested" variant="ghost">Interested people</Button>
     </div>
     {attention.length > 0 && status !== "attention" && <section className={styles.group}><h2>Refunds that need you</h2><ul className={styles.cards}>{attention.map((booking) => <BookingCard key={booking._id} booking={booking} />)}</ul></section>}
     {toTell.length > 0 && <section className={styles.group} id="tell">
       <h2>People to tell</h2>
-      <p className={styles.hint}>Something changed or was cancelled. Open each one for a ready WhatsApp message.</p>
+      <p className={styles.hint}>Something changed or was cancelled. Tap a name: the WhatsApp message is already written.</p>
       <ul className={styles.cards}>{toTell.map((booking) => <BookingCard key={booking._id} booking={booking} />)}</ul>
     </section>}
 
-    <form className={styles.box}>
-      <div className={styles.three}>
-        <label className={styles.field}>Event or trip
-          <select name="item" defaultValue={itemKey}>
-            <option value="">All</option>
-            {items.toReversed().map(({ key, title, detail, lastDay }) => <option key={key} value={key}>{title} · {detail}{lastDay && lastDay < today ? " (over)" : ""}</option>)}
-            {itemKey && !item && <option value={itemKey}>{itemKey}</option>}
-          </select>
-        </label>
-        <label className={styles.field}>Show
-          <select name="status" defaultValue={status}>{Object.entries(FILTERS).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select>
-        </label>
-        <label className={styles.field}>Name, number or booking ID<input type="search" name="q" defaultValue={q} maxLength={80} /></label>
-      </div>
-      <div className={styles.row}>
-        <Button type="submit">Show</Button>
-        {/* A plain link: this is a file, not a page. */}
-        <a className={styles.textLink} href={`/admin/bookings/export?${query}`} download>Download for Excel</a>
-      </div>
-    </form>
+    <section className={styles.box}>
+      <BookingFilter
+        key={String(query)} itemKey={itemKey} status={status} q={q}
+        items={[
+          ...items.toReversed().map(({ key, title, detail, lastDay }) => ({ key, name: `${title} · ${detail}${lastDay && lastDay < today ? " (over)" : ""}` })),
+          ...(itemKey && !item ? [{ key: itemKey, name: itemKey }] : []),
+        ]}
+      />
+      <nav className={styles.tabs} aria-label="Which bookings">
+        {Object.entries(FILTERS).map(([value, name]) => <Link key={value} href={`/admin/bookings?${new URLSearchParams({ item: itemKey, status: value, q })}`} aria-current={value === status ? "page" : undefined}>{name}</Link>)}
+      </nav>
+    </section>
 
     {itemKey && sums && <section className={styles.box}>
       <h2>{item?.title ?? itemKey}</h2>
@@ -101,8 +93,10 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
 
     <section className={styles.group}>
       <h2>{q ? "Found" : FILTERS[status]}: {bookings.length}{bookings.length === 300 && ", the newest"}</h2>
-      {bookings.length === 0 && <p className={styles.hint}>Nothing here{q || status || itemKey ? " with this choice" : " yet"}.</p>}
+      {bookings.length === 0 && <p className={styles.hint}>{q ? "Nobody found. Check the spelling, or try the phone number." : status || itemKey ? "None here." : "No bookings yet."}</p>}
       <ul className={styles.cards}>{bookings.map((booking) => <BookingCard key={booking._id} booking={booking} />)}</ul>
+      {/* A plain link: this is a file, not a page. */}
+      {bookings.length > 0 && <a className={styles.textLink} href={`/admin/bookings/export?${query}`} download>Download this list for Excel</a>}
     </section>
   </>;
 }

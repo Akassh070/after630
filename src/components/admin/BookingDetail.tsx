@@ -60,8 +60,9 @@ export default function BookingDetail(props: Props) {
       </div>
     </section>}
 
-    <section className={styles.box}>
-      <h2>People</h2>
+    <h2 className={styles.lead}>What do you want to do?</h2>
+    <details className={styles.fold}>
+      <summary>Change names, ages or number<small>Also to give a seat to someone else</small></summary>
       {form.guests.map((guest, index) => {
         const { cancelled, arrival } = props.people[index];
         const setGuest = (change: object) => setForm({ ...form, guests: form.guests.map((old, i) => (i === index ? { ...old, ...change } : old)) });
@@ -79,10 +80,10 @@ export default function BookingDetail(props: Props) {
       <TextField label="Private note" rows={2} max={1000} value={form.note} onChange={(note) => setForm({ ...form, note })} />
       <div className={styles.row}><Button disabled={busy} onClick={() => run(() => saveBooking(id, rev, { ...form, guests: form.guests.map(({ name, age }) => ({ name, age: age ?? -1 })) }))}>Save details</Button></div>
       <p className={styles.hint}>Giving a seat to someone else? Just change the name and age.</p>
-    </section>
+    </details>
 
-    {isConfirmed && <section className={styles.box}>
-      <h2>Cancel</h2>
+    {isConfirmed && <details className={styles.fold}>
+      <summary>Someone isn’t coming<small>Cancel one seat or the whole booking</small></summary>
       <fieldset className={styles.rows}>
         <legend>Who isn’t coming?</legend>
         {props.people.map((person, index) => !person.cancelled && (
@@ -92,14 +93,14 @@ export default function BookingDetail(props: Props) {
         ))}
       </fieldset>
       <div className={styles.row}>
-        <Button variant="ghost" disabled={busy || who.length === 0} onClick={() => run(() => cancelPeople(id, rev, who), `Cancel ${who.length === active ? "the whole booking" : `${who.length} of ${active} seats`}? ${who.length === 1 ? "The seat opens" : "The seats open"} again right away. No money is sent: do that under Refund.`)}>
+        <Button variant="ghost" disabled={busy || who.length === 0} onClick={() => run(() => cancelPeople(id, rev, who), `Cancel ${who.length === active ? "the whole booking" : `${who.length} of ${active} seats`}? ${who.length === 1 ? "The seat opens" : "The seats open"} again right away. No money is sent yet: do that next, under “Give money back”.`)}>
           Cancel {who.length === 0 ? "seats" : who.length === active ? "the whole booking" : who.length === 1 ? "1 seat" : `${who.length} seats`}
         </Button>
       </div>
-    </section>}
+    </details>}
 
-    {(props.canRefund || props.refunds.length > 0) && <section className={styles.box}>
-      <h2>Refund</h2>
+    {(props.canRefund || props.refunds.length > 0) && <details className={styles.fold} open={!isConfirmed || gone > 0 || props.suggested[0] > 0 || props.refunds.length > 0}>
+      <summary>Give money back<small>Refund all or part of it</small></summary>
       {props.refunds.length > 0 && <ul className={styles.lines}>
         {props.refunds.map((refund) => <li key={refund.id}>
           <strong>{money(refund.amountINR)}: {refund.error && refund.status === "SENDING" ? "not accepted by Cashfree yet, we keep trying" : byHand ? "given back by you" : REFUND_STATUS[refund.status] ?? refund.status}</strong>
@@ -121,10 +122,10 @@ export default function BookingDetail(props: Props) {
         </div>
         <p className={styles.hint}>{byHand ? "They didn’t pay on the website, so give the money back yourself first." : "Goes through Cashfree to the account they paid from, usually in 7 to 10 working days."}{isConfirmed && gone === 0 ? " Their seats stay booked until you cancel them." : ""}</p>
       </>}
-    </section>}
+    </details>}
 
-    {isConfirmed && props.choices.length > 0 && <section className={styles.box}>
-      <h2>Move</h2>
+    {isConfirmed && props.choices.length > 0 && <details className={styles.fold}>
+      <summary>Move to another date or event<small>The seat here opens again</small></summary>
       <label className={styles.field}>To another event, date, city or package
         <select value={target} onChange={({ target: { value } }) => setTarget(value)}>
           <option value="">Choose…</option>
@@ -132,12 +133,12 @@ export default function BookingDetail(props: Props) {
         </select>
       </label>
       <div className={styles.row}><Button variant="ghost" disabled={busy || !target} onClick={() => run(() => move(id, rev, target), "Move this booking? If the price is different, settle that with them yourself.")}>Move booking</Button></div>
-    </section>}
+    </details>}
 
-    {props.canErase && !isErased && <section className={styles.box}>
-      <h2>Delete personal details</h2>
+    {props.canErase && !isErased && <details className={styles.fold}>
+      <summary>Delete their personal details<small>When they ask you to</small></summary>
       <p className={styles.hint}>If they ask for it. Names, ages, number and note go for good; the amounts stay for your accounts.</p>
       <div className={styles.row}><Button variant="ghost" disabled={busy} onClick={() => run(() => erase(id, rev), "Delete the names, ages, number and note of this booking for good?")}>Delete personal details</Button></div>
-    </section>}
+    </details>}
   </>;
 }

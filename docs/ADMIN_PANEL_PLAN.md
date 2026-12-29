@@ -30,9 +30,9 @@
 
 **Kaam karne ka tareeka**
 - **Copy event:** purane event se naya draft. Date, bookings aur recap copy nahi honge.
-- **Draft aur live alag:** live event ko edit karne par website tab tak nahi badlegi jab tak Publish na dabao.
-- **Preview:** publish se pehle asli page jaisa dikhega. Private link kisi ko bhej bhi sakte ho.
-- **Publish check:** kya missing hai uski list, seedha us field ka link. Adhoora event publish nahi hoga.
+- **Draft aur live alag:** live event ko edit karne par website tab tak nahi badlegi jab tak “Update website” na dabao.
+- **See how it looks:** website par daalne se pehle asli page jaisa dikhega. Private link kisi ko bhej bhi sakte ho.
+- **Kya baaki hai:** form hisson mein khulta hai aur har hissa batata hai kitna baaki hai. Adhoora event website par nahi jayega.
 - **Autosave**, aur purane versions par wapas jaana.
 - Event khatam hote hi khud "Completed" ho jayega. Recap daalna yaad dilaya jayega.
 - "Evening" shabd kai buttons aur headings mein likha hai. Din ke event ke liye ye event ke type se badlega.

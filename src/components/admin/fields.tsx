@@ -75,9 +75,9 @@ export function Rows<T>({ title, hint, name, within = "", items, blank, locked, 
             <li key={index}>
               <div className={styles.rowFields}>{children(item, (next) => onChange(items.map((old, i) => (i === index ? next : old))), label)}</div>
               <div className={styles.rowButtons}>
-                <button type="button" aria-label={`Move ${label} up`} disabled={index === 0} onClick={() => onChange(move(items, index, index - 1))}>↑</button>
-                <button type="button" aria-label={`Move ${label} down`} disabled={index === items.length - 1} onClick={() => onChange(move(items, index, index + 1))}>↓</button>
-                <button type="button" aria-label={`Remove ${label}`} disabled={locked?.(item)} onClick={() => onChange(items.filter((_, i) => i !== index))}>×</button>
+                <button type="button" aria-label={`Move ${label} up`} title="Move up" disabled={index === 0} onClick={() => onChange(move(items, index, index - 1))}>↑</button>
+                <button type="button" aria-label={`Move ${label} down`} title="Move down" disabled={index === items.length - 1} onClick={() => onChange(move(items, index, index + 1))}>↓</button>
+                <button type="button" aria-label={`Remove ${label}`} title="Remove" disabled={locked?.(item)} onClick={() => onChange(items.filter((_, i) => i !== index))}>×</button>
               </div>
             </li>
           );

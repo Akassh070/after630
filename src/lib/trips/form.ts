@@ -169,7 +169,7 @@ export function tripIssues(trip: Trip, now = Date.now()): Issue[] {
   for (const [at, name, items] of lists) need(at, unique(items), `The same ${name} is there twice.`);
   return issues;
 }
-export type TripSection = "basics" | "photos" | "booking" | "plan" | "included" | "travel" | "faq" | "google";
+export type TripSection = "basics" | "photos" | "booking" | "plan" | "included" | "travel" | "faq";
 
 export const emptyTrip = (id: string, title: string): Trip => cleanTrip(id, { title, slug: slugFrom(title), tone: "Group trip" });
 

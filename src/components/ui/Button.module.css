@@ -30,9 +30,10 @@
 }
 
 .ghost {
-  background: transparent;
+  /* The admin panel fills these in instead of outlining them. */
+  background: var(--ghost-fill, transparent);
   color: var(--color-text);
-  border: 1px solid rgba(37, 124, 157, 0.35);
+  border: 1px solid var(--ghost-line, rgba(37, 124, 157, 0.35));
 }
 
 .outline {

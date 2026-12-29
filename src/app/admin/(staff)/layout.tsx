@@ -7,7 +7,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   const { session } = await requireStaff();
   return (
     <div className={styles.panel}>
-      <AdminNav role={session.role} />
+      <AdminNav role={session.role} user={session.user} />
       <main className={styles.main}>{children}</main>
     </div>
   );

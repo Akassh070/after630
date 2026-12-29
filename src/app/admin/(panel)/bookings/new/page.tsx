@@ -14,7 +14,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
   const initial = choices.find(({ value }) => value.startsWith(`${item}|`)) ?? (choices.length === 1 ? choices[0] : undefined);
   return <>
     <h1>Add a WhatsApp booking</h1>
-    <p className={styles.hint}>For someone who paid you directly. Their seats come off the same count as on the website.</p>
-    {choices.length > 0 ? <BookingForm choices={choices} methods={PAY_METHODS} initial={initial?.value ?? ""} /> : <p>There’s no upcoming event or trip on the website. Publish one first.</p>}
+    <p className={styles.hint}>For someone who paid you directly, by UPI or cash. The website then shows fewer seats left, so nobody gets the same seat.</p>
+    {choices.length > 0 ? <BookingForm choices={choices} methods={PAY_METHODS} initial={initial?.value ?? ""} /> : <p>There’s no upcoming event or trip on the website. Put one on the website first.</p>}
   </>;
 }

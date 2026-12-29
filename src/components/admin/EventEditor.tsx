@@ -4,23 +4,32 @@ import { useState } from "react";
 import Button from "@/components/ui/Button";
 import type { CommunityEvent } from "@/content/events";
 import { slugFrom } from "@/lib/content/form";
-import type { EventStatus, Section } from "@/lib/events/form";
+import { finishEvent, publishIssues, type EventStatus } from "@/lib/events/form";
 import { isOver } from "@/lib/events/status";
 import { videoSource } from "@/lib/video-source";
-import { Chips, EditorTop, Issues, MoreActions, publishQuestion, SaveBar } from "./DraftParts";
+import { EditorTop, Issues, MoreActions, publishQuestion, SaveBar } from "./DraftParts";
 import { Lines, NumberField, Pairs, PhotoField, PhotoList, PickMedia, Rows, TextField } from "./fields";
 import { MediaThumb } from "./MediaGrid";
+import { Extra, Step, Steps, type StepInfo } from "./Steps";
 import { useDraft, type DraftProps } from "./useDraft";
 import styles from "./admin.module.css";
 
 type Props = DraftProps<CommunityEvent> & { liveStatus: EventStatus | null };
 
-const SECTIONS: [Section, string][] = [
-  ["basics", "Basics"], ["when", "Date & place"], ["booking", "Price & booking"], ["plan", "The plan"], ["game", "Story game"], ["faq", "Questions"], ["recap", "Recap"],
+const STEPS: StepInfo[] = [
+  { id: "basics", name: "Basics", help: "The name, the photo and what it’s about. People see this first." },
+  { id: "when", name: "Date & place", help: "When people should come, and where." },
+  { id: "booking", name: "Price & seats", help: "What it costs and how many people can come." },
+  { id: "plan", name: "The plan", help: "What happens in the evening, hour by hour, and what the price includes." },
+  { id: "game", name: "Story game", help: "The chits people draw. The homepage shows a few of them.", optional: true },
+  { id: "faq", name: "Questions", help: "Questions people often ask about this event, with your answers.", optional: true },
+  { id: "recap", name: "Photos after", help: "How it went, with photos and a video. For when the event is over." },
 ];
+const check = (event: CommunityEvent) => publishIssues(finishEvent(event));
+
 export default function EventEditor(props: Props) {
   const { liveSlug, liveStatus, wasPublished, bookings } = props;
-  const draft = useDraft("event", props, "/admin/events");
+  const draft = useDraft("event", props, "/admin/events", check);
   const { value: event, set } = draft;
   const common = { word: "event", path: "/events", props };
 
@@ -35,38 +44,37 @@ export default function EventEditor(props: Props) {
   return (
     <div className={styles.editor}>
       <EditorTop {...common} draft={draft} status={liveStatus === "Coming soon" ? "On the website" : liveStatus ?? ""} />
-      <Chips sections={SECTIONS} />
       <Issues issues={draft.issues} />
+      <Steps steps={STEPS.filter(({ id }) => id !== "recap" || over || event.recap)} todo={draft.todo} isNew={liveSlug === null}>
 
-      <section id="basics" className={styles.box}>
-        <h2>Basics</h2>
+      <Step id="basics">
         <TextField label="Title" value={event.title} max={120} onChange={(title) => set({
           title,
           // The link follows the title until the event has been published.
           ...(!wasPublished && !slugLocked && event.slug === slugFrom(event.title) ? { slug: slugFrom(title) } : {}),
         })} />
-        <TextField label="Link" value={event.slug} max={80} disabled={slugLocked} onChange={(slug) => set({ slug: slug.toLowerCase().replace(/[^a-z0-9-]+/g, "-") })}
-          hint={slugLocked ? "People have booked, so this can’t change any more." : `after630.club/events/${event.slug || "…"}${wasPublished ? ". If you change it, the old link leads to the new one." : ""}`} />
         <div className={styles.two}>
           <TextField label="City" value={event.city} max={80} onChange={(city) => set({ city })} hint="City, State" />
           <TextField label="Type of event" value={event.category} max={80} onChange={(category) => set({ category })} placeholder="Evening storytelling meetup" />
         </div>
-        <TextField label="Short description" rows={2} max={400} goodLength={155} value={event.description} onChange={(description) => set({ description })} hint="For Google and shared links." />
-        <TextField label="Longer introduction" rows={4} value={event.intro} onChange={(intro) => set({ intro })} />
+        <TextField label="Short description" rows={2} max={400} goodLength={155} value={event.description} onChange={(description) => set({ description })} hint="One or two sentences. Google and WhatsApp show this under the link." />
+        <TextField label="Longer introduction" hint="The first lines on the event’s page." rows={4} value={event.intro} onChange={(intro) => set({ intro })} />
         <PhotoField label="Cover photo" photo={event.cover} onChange={(cover) => set({ cover })} />
+        <Extra open={draft.todo.some(({ text }) => /link|community/.test(text))}>
+        <TextField label="Web address" value={event.slug} max={80} disabled={slugLocked} onChange={(slug) => set({ slug: slug.toLowerCase().replace(/[^a-z0-9-]+/g, "-") })}
+          hint={slugLocked ? "People have booked, so this can’t change any more." : `after630.club/events/${event.slug || "…"}${wasPublished ? ". If you change it, the old link leads to the new one." : ""}`} />
         <Pairs title="Communities hosting it" name="community" first="Name" second="One line about them" items={event.partners} onChange={(partners) => set({ partners })} />
         <label className={styles.check}><input type="checkbox" checked={event.featured ?? false} onChange={({ target }) => set({ featured: target.checked })} />Show this one on the homepage when there are several</label>
-      </section>
+        </Extra>
+      </Step>
 
-      <section id="when" className={styles.box}>
-        <h2>Date &amp; place</h2>
+      <Step id="when">
         <WhenFields event={event} set={set} />
         <TextField label="Place" value={event.venue ?? ""} max={200} onChange={(venue) => set({ venue })} placeholder="Name of the place, area" />
         <TextField label="Google Maps link (optional)" type="url" inputMode="url" value={event.mapUrl ?? ""} max={1000} onChange={(mapUrl) => set({ mapUrl })} hint="Starts with https://. Without it, the map button searches for the place." />
-      </section>
+      </Step>
 
-      <section id="booking" className={styles.box}>
-        <h2>Price &amp; booking</h2>
+      <Step id="booking">
         <div className={styles.two}>
           <NumberField label="Price per person" prefix="₹" value={event.priceINR} onChange={(priceINR) => set({ priceINR })} hint="0 means free entry." />
           <NumberField label="People in total" value={event.capacity} onChange={(capacity) => set({ capacity })} hint="Shown as “About 40 people”." />
@@ -94,10 +102,9 @@ export default function EventEditor(props: Props) {
           <p className={styles.hint}>Everyone counts: people who pay online, and people you add under Bookings. When the seats are gone, online payment stops.{bookings.seats > 0 && ` ${bookings.seats} are already taken.`}</p>
         </>}
         <p className={styles.hint}>“Enquire on WhatsApp” is always shown.</p>
-      </section>
+      </Step>
 
-      <section id="plan" className={styles.box}>
-        <h2>The plan</h2>
+      <Step id="plan">
         <TextField label="What it is, in one sentence" rows={2} value={details.summary} onChange={(summary) => setDetails({ summary })} />
         <Rows title="Timeline" name="step" items={details.plan} blank={() => ({ time: "", title: "", text: "" })} onChange={(plan) => setDetails({ plan })}>
           {(item, setItem, label) => <>
@@ -114,22 +121,18 @@ export default function EventEditor(props: Props) {
         <Lines title="How to book, step by step" name="step" items={details.booking} onChange={(booking) => setDetails({ booking })} />
         <Pairs title="Activities (optional)" name="activity" first="Title" second="What people do" items={event.activities} onChange={(activities) => set({ activities })} hint="Shown on the page once the event is over." />
         <p className={styles.hint}>Refund rule, the same for every event: {details.refund}</p>
-      </section>
+      </Step>
 
-      <section id="game" className={styles.box}>
-        <h2>Story game (optional)</h2>
-        <p className={styles.hint}>The chits people draw. The homepage shows a few of them.</p>
+      <Step id="game">
         <Lines title="Situations" name="situation" items={game.situations} onChange={(situations) => set({ game: { ...game, situations } })} />
         <Lines title="Moods" name="mood" items={game.moods} onChange={(moods) => set({ game: { ...game, moods } })} />
-      </section>
+      </Step>
 
-      <section id="faq" className={styles.box}>
-        <h2>Questions people ask</h2>
+      <Step id="faq">
         <Pairs title="Questions" name="question" first="Question" second="Answer" items={event.faq} onChange={(faq) => set({ faq })} />
-      </section>
+      </Step>
 
-      <section id="recap" className={styles.box}>
-        <h2>Recap</h2>
+      <Step id="recap">
         {!over ? <p className={styles.hint}>Add photos and a video here once the event is over.</p> : <>
           <TextField label="How it went" rows={3} value={recap.text} onChange={(text) => setRecap({ text })} hint="Only what really happened." />
           <TextField label="One sentence for the homepage" rows={2} max={400} value={recap.short ?? ""} onChange={(short) => setRecap({ short })} />
@@ -152,8 +155,9 @@ export default function EventEditor(props: Props) {
           <PhotoList title="Gallery" hint="Upright photos look best. 16 to 20 is a good number." photos={recap.gallery} onChange={(gallery) => setRecap({ gallery })} />
           <PhotoList title="Homepage photos" hint="Exactly 4." photos={recap.highlights} onChange={(highlights) => setRecap({ highlights })} />
         </>}
-      </section>
+      </Step>
 
+      </Steps>
       <MoreActions {...common} kind="event" draft={draft} canCancel={liveStatus !== "Cancelled" && !over} />
       <SaveBar draft={draft} isLive={liveSlug !== null} question={publishQuestion("event", props)} />
     </div>

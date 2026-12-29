@@ -21,18 +21,18 @@ export default async function EventsAdminPage() {
   const docs = await listEvents(db);
   const counts = new Map(await Promise.all(docs.map(async (doc) => [doc._id, await eventStore.counts(db, doc)] as const)));
   const groups: [string, EventDoc[]][] = [
-    ["Coming up", docs.filter(({ live }) => live && !isOver(live)).reverse()],
-    ["Not on the website", docs.filter(({ live, archived }) => !live && !archived)],
+    ["Coming up, on the website", docs.filter(({ live }) => live && !isOver(live)).reverse()],
+    ["Not on the website yet", docs.filter(({ live, archived }) => !live && !archived)],
     ["Past", docs.filter(({ live }) => live && isOver(live))],
-    ["Archived", docs.filter(({ archived }) => archived)],
+    ["Put away", docs.filter(({ archived }) => archived)],
   ];
   return <>
     <h1>Events</h1>
-    <NewContentForm kind="event" />
-    {groups.filter(([name, items]) => items.length > 0 || name === "Coming up").map(([name, items]) => (
+    <p className={styles.hint}>Tap an event to change it, see its page or put it on the website.</p>
+    {groups.filter(([name, items]) => items.length > 0 || name.startsWith("Coming up")).map(([name, items]) => (
       <section key={name} className={styles.group}>
         <h2>{name}</h2>
-        {items.length === 0 && <p className={styles.hint}>Nothing here. Make a new event above, or open a past one and copy it.</p>}
+        {items.length === 0 && <p className={styles.hint}>No event is on the website. Make a new one below.</p>}
         <ul className={styles.cards}>
           {items.map((doc) => {
             const { seats, paid } = counts.get(doc._id)!;
@@ -43,8 +43,8 @@ export default async function EventsAdminPage() {
                   <strong>{doc.draft.title || "Untitled event"}</strong>
                   <span>{when(doc)}</span>
                   <span className={styles.tags}>
-                    <b className={doc.live ? styles.good : styles.plain}>{doc.live ? eventStatus(doc.live) === "Coming soon" ? "On the website" : eventStatus(doc.live) : "Draft"}</b>
-                    {doc.live && doc.changed && <b className={styles.warn}>Unpublished changes</b>}
+                    <b className={doc.live ? styles.good : styles.plain}>{doc.live ? eventStatus(doc.live) === "Coming soon" ? "On the website" : eventStatus(doc.live) : "Not finished"}</b>
+                    {doc.live && doc.changed && <b className={styles.warn}>Changes not on the website yet</b>}
                     {(doc.live?.onlineBooking || paid > 0) && <b className={styles.plain}>{seats}{total ? ` of ${total}` : ""} seats taken</b>}
                   </span>
                 </Link>
@@ -54,5 +54,6 @@ export default async function EventsAdminPage() {
         </ul>
       </section>
     ))}
+    <NewContentForm kind="event" earlier={docs.filter(({ publishedAt }) => publishedAt).slice(0, 3).map(({ _id, draft }) => ({ id: _id, title: draft.title }))} />
   </>;
 }
