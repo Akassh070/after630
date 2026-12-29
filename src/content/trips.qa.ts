@@ -5,11 +5,54 @@
  * when AFTER630_TRIP_SOURCE=qa. Their details and prices are fictional.
  */
 import type { Trip } from "@/lib/trips/types";
-import { img } from "@/lib/images";
+import { img, video } from "@/lib/images";
 
 const fallbackImage = "/brand/after630-og-square.png";
 
 export const qaTrips: Trip[] = [
+  {
+    // Dates and price announced, booking by enquiry: two departures, no packages.
+    id: "qa-announced",
+    slug: "qa-announced-trip",
+    title: "[QA] Announced Test Trip",
+    subtitle: "Three test days",
+    region: "north",
+    destinations: ["Test Lake"],
+    place: "Test Lake, Test State",
+    category: "mountain",
+    tone: "QA Fixture",
+    announcement: { title: "QA first trip.", text: "QA announcement text." },
+    status: "dates-announced",
+    priceINR: 8888,
+    duration: { days: 3, nights: 2 },
+    blurb: "QA fixture with announced dates, used only in automated tests.",
+    images: ["himachal-village-trail", "himachal-traditional-house", "himachal-hillside-village", "himachal-stay-exterior"]
+      .map((key) => ({ ...img(key as Parameters<typeof img>[0]), licensedForUse: false })),
+    videos: [
+      { ...video("himachal-sunset-dog"), caption: "QA clip one" },
+      { ...video("himachal-meadow-dogs"), caption: "QA clip two" },
+    ],
+    fallbackImage,
+    itinerary: [
+      { day: 0, label: "Departure evening", title: "Overnight drive", description: "QA fixture departure." },
+      { day: 1, title: "Meadow walk", description: "QA fixture day one." },
+      { day: 2, title: "Village and lake", description: "QA fixture day two." },
+      { day: 3, title: "The road home", description: "QA fixture day three." },
+      { day: 4, label: "Return morning", title: "Morning arrival", description: "QA fixture return." },
+    ],
+    inclusions: ["QA inclusion A"],
+    exclusions: ["QA exclusion A"],
+    pending: ["QA pending item"],
+    travelStay: [{ label: "Test City", value: "QA departure at 6 pm." }],
+    packing: [{ label: "Footwear", value: "QA shoes." }],
+    faq: [{ question: "Is this real?", answer: "No, this is a QA fixture." }],
+    departures: [
+      { id: "qa-2027-05-13", localDate: "2027-05-13", endDate: "2027-05-17", note: "QA note one", status: "available", origins: [] },
+      { id: "qa-2027-06-10", localDate: "2027-06-10", endDate: "2027-06-14", note: "QA note two", status: "available", origins: [] },
+    ],
+    published: true,
+    featured: true,
+  },
   {
     id: "qa-published",
     slug: "qa-published-trip",

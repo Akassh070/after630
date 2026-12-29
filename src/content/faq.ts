@@ -3,9 +3,9 @@
  * (18 Nov 2026), plus site-specific answers on age, home cities and
  * WhatsApp booking. Keep answers consistent with src/content/legal/*.
  */
-export type FaqCategory = "About" | "Booking & Payments" | "During the Trip" | "Cancellations";
+export type FaqCategory = "About" | "Community Evenings" | "Booking & Payments" | "During the Trip" | "Cancellations";
 
-export const faqCategories: FaqCategory[] = ["About", "Booking & Payments", "During the Trip", "Cancellations"];
+export const faqCategories: FaqCategory[] = ["About", "Community Evenings", "Booking & Payments", "During the Trip", "Cancellations"];
 
 export const faqItems: { category: FaqCategory; question: string; answer: string }[] = [
   // About
@@ -13,7 +13,7 @@ export const faqItems: { category: FaqCategory; question: string; answer: string
     category: "About",
     question: "What is After630?",
     answer:
-      "After630 brings people together through storytelling, community gatherings and group trips.",
+      "After630 is a community in Ahmedabad. We bring people together through storytelling evenings and local gatherings, with short group trips to follow.",
   },
   {
     category: "About",
@@ -40,12 +40,50 @@ export const faqItems: { category: FaqCategory; question: string; answer: string
       "Yes. Travellers can join from anywhere, including Ahmedabad, Delhi, Jaipur, Mumbai, Pune and Bengaluru. Each trip starts from a set meeting point, and you plan your own travel there. If you're coming from far away, arriving the day before is the easiest option.",
   },
 
+  // Community Evenings (the homepage shows this category)
+  {
+    category: "Community Evenings",
+    question: "Can I come alone?",
+    answer:
+      "Yes. You don't need to know anyone. The evening starts with an icebreaker, and you're put into a small group for the storytelling game. You can also bring a friend.",
+  },
+  {
+    category: "Community Evenings",
+    question: "What happens in an evening?",
+    answer:
+      "At Strangers & Stories 2.0, guests broke the ice with made-up identities, wrote a story in small groups, performed it together and then shared real stories. Each evening may be a little different.",
+  },
+  {
+    category: "Community Evenings",
+    question: "When is the next evening?",
+    answer:
+      "We plan to meet every month in Ahmedabad. Message us on WhatsApp and we'll tell you as soon as the next date is fixed. Any confirmed date is also shown on the Community page.",
+  },
+  {
+    category: "Community Evenings",
+    question: "How much does it cost?",
+    answer:
+      "Strangers & Stories 2.0 was ₹299 per person, with tea and snacks included. The price of each evening is shared along with its date.",
+  },
+  {
+    category: "Community Evenings",
+    question: "Do I need to be a reader or a traveller?",
+    answer: "No. Curiosity is enough. People from different backgrounds come together.",
+  },
+  // Update this answer when a trip is published.
+  {
+    category: "Community Evenings",
+    question: "Do you run trips too?",
+    answer:
+      "Not yet. We're building the community in Ahmedabad first. Short trips nearby come next, and longer journeys after that. No trip is open right now.",
+  },
+
   // Booking & Payments
   {
     category: "Booking & Payments",
     question: "How can I book a trip?",
     answer:
-      "Open the trip you like and tap Enquire on WhatsApp. WhatsApp opens with your trip details filled in. Send it, and our team will share the payment details and confirm your seat.",
+      "When a trip is open, go to its page and tap Enquire on WhatsApp. WhatsApp opens with your trip details filled in. Send it, and our team will share the payment details and confirm your seat.",
   },
   {
     category: "Booking & Payments",
@@ -143,35 +181,5 @@ export const faqItems: { category: FaqCategory; question: string; answer: string
   },
 ];
 
-/** Shorter list shown on the homepage "Good to know" section. */
-export const homeFaqItems = [
-  {
-    question: "Can I join a gathering without booking a trip?",
-    answer: "Yes. Our local events are independent experiences. Explore Community & Events to see what’s coming up.",
-  },
-  {
-    question: "Can I join an After630 trip solo?",
-    answer:
-      "Yes. Our group trips are designed for people travelling on their own and are planned for travellers aged 20 to 40. You're also welcome to come with a friend, a partner or a group.",
-  },
-  {
-    question: "How do I book a trip?",
-    answer:
-      "Pick a trip and tap Enquire on WhatsApp. WhatsApp opens with your trip details filled in. Send it, and we'll share the payment details. Your seat is confirmed as soon as payment is received.",
-  },
-  {
-    question: "Can I join from another city?",
-    answer:
-      "Yes. You can join from Ahmedabad, Delhi, Jaipur, Mumbai, Pune, Bengaluru or anywhere else. Each trip has a set meeting point, and you plan your own travel to reach it.",
-  },
-  {
-    question: "What's included in the trip price?",
-    answer:
-      "Each trip page lists exactly what's included and what's not, covering transport, stay, meals and activities. Travel insurance isn't included unless a trip says so.",
-  },
-  {
-    question: "What about cancellation or refunds?",
-    answer:
-      "Cancel in writing on WhatsApp. You'll get 90% back at 30+ days before departure, 50% at 15–29 days, 25% at 7–14 days, and no refund within 7 days. The full Cancellation & Refunds policy has the details.",
-  },
-];
+/** The homepage FAQ: only what a first-time visitor asks about an evening. */
+export const homeFaqItems = faqItems.filter((item) => item.category === "Community Evenings");

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { events, type CommunityEvent } from "@/content/events";
-import { eventStatus, getEvent, lastGathering, upcomingEvents } from "@/lib/events/repository";
+import { eventStatus, getEvent, lastGathering, missingDetails, upcomingEvents } from "@/lib/events/repository";
 import sitemap from "@/app/sitemap";
+import { upcomingEvent } from "./upcoming-event.fixture";
 
 describe("community events", () => {
   // An upcoming version of the real event (the real one is now completed).
@@ -15,6 +16,13 @@ describe("community events", () => {
       { ...gathering, status: "Cancelled" },
       gathering,
     ])).toEqual([gathering]);
+  });
+
+  it("lists what an upcoming event still needs, and nothing for a finished one", () => {
+    expect(missingDetails(gathering)).toEqual(expect.arrayContaining(["end time", "venue", "what's included", "refund rule"]));
+    expect(missingDetails(gathering)).not.toContain("price");
+    expect(missingDetails(events[0])).toEqual([]);
+    expect(missingDetails(upcomingEvent, Date.parse("2027-01-01"))).toEqual([]);
   });
 
   it("orders known dates before undated gatherings", () => {

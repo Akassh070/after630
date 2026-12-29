@@ -12,8 +12,8 @@ export default function NotFound() {
           <Button href="/" variant="primary">
             Back to home ↗
           </Button>
-          <Button href="/trips" variant="outline">
-            Explore trips
+          <Button href="/events" variant="outline">
+            See our community
           </Button>
         </div>
       </div>

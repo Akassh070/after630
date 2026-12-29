@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 const ROUTES = [
   "/",
   "/trips",
-  "/trips/15-strangers-and-stories",
+  "/trips/qa-announced-trip",
   "/trips/qa-published-trip",
   "/about",
   "/events",

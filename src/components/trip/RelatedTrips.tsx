@@ -15,7 +15,7 @@ export default function RelatedTrips({ trips }: { trips: Trip[] }) {
             <h2>More journeys to dream about.</h2>
           </div>
           <Link href="/trips" className="btnGhost">
-            Back to Explore Trips ↗
+            Back to trips ↗
           </Link>
         </div>
         <div className={styles.relatedGrid}>

@@ -10,14 +10,14 @@ import styles from "@/components/secondary/secondary.module.css";
 export const metadata: Metadata = {
   title: "Contact Us on WhatsApp",
   description:
-    "Ask the After630 team about community events, dates, prices, solo travel or anything else before you book. Message us on WhatsApp or find us on Instagram.",
+    "Ask the After630 team about the next community evening in Ahmedabad, collaborations or future trips. Message us on WhatsApp or find us on Instagram.",
   alternates: { canonical: "/contact" },
 };
 
 const STEPS = [
-  { kicker: "01 / Explore", title: "Tell us your plan.", text: "Share a destination, preferred date or simply the kind of trip you're looking for." },
-  { kicker: "02 / Confirm details", title: "Get the specifics.", text: "Our team can explain confirmed availability, the itinerary and relevant package inclusions." },
-  { kicker: "03 / Book your seat", title: "Pay and you're in.", text: "We share the payment details, and your seat is confirmed in writing as soon as payment is received." },
+  { kicker: "01 / Ask", title: "Send us a message.", text: "Ask about the next evening, a collaboration or anything else." },
+  { kicker: "02 / Details", title: "Get the date and price.", text: "We reply on WhatsApp and share the details as soon as they are fixed." },
+  { kicker: "03 / Your seat", title: "Pay and you're in.", text: "We share the payment details, and your seat is confirmed in writing as soon as payment is received." },
 ];
 
 export default function ContactPage() {
@@ -29,10 +29,10 @@ export default function ContactPage() {
           <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
           <div className={styles.contactHeroGrid}>
             <div>
-              <p className="eyebrow">Let&apos;s talk about your next adventure</p>
-              <h1>Questions? Plans? Let&apos;s go.</h1>
+              <p className="eyebrow">Let&apos;s talk</p>
+              <h1>Questions? Just ask.</h1>
               <p>
-                Ask us about a gathering in your city, a group trip or a community collaboration.
+                Ask us about the next evening in Ahmedabad, a collaboration or a future trip.
               </p>
 
               <div className={styles.contactMethods}>
@@ -48,7 +48,7 @@ export default function ContactPage() {
                     </span>
                     <div>
                       <h3>WhatsApp · {formatWhatsappDisplay(siteConfig.whatsappNumber)}</h3>
-                      <p>The fastest way to book or ask a question. Opens WhatsApp in a new tab.</p>
+                      <p>The fastest way to ask a question. Opens WhatsApp in a new tab.</p>
                     </div>
                   </a>
                 ) : null}
@@ -64,7 +64,7 @@ export default function ContactPage() {
                     </span>
                     <div>
                       <h3>Instagram · {instagramHandle(siteConfig.instagramUrl)}</h3>
-                      <p>Trip moments, community stories and new journey announcements. Opens in a new tab.</p>
+                      <p>Community moments and announcements for the next evening. Opens in a new tab.</p>
                     </div>
                   </a>
                 ) : null}

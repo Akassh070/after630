@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Button from "@/components/ui/Button";
-import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import type { CommunityEvent } from "@/content/events";
-import { siteConfig } from "@/lib/config";
 import { eventStatus, publicEvents, upcomingEvents } from "@/lib/events/repository";
-import { getGreetingWaLink } from "@/lib/whatsapp";
+import { EventFactsBox } from "./EventFactsBox";
+import NextEveningButton from "./NextEveningButton";
 import styles from "./events.module.css";
 
 /** "27 December 2026", in IST, for a date-only or timestamped `startsAt`. */
@@ -38,6 +37,7 @@ export function EventFacts({ event }: { event: CommunityEvent }) {
 }
 
 export function EventCard({ event }: { event: CommunityEvent }) {
+  const isUpcoming = !["Completed", "Cancelled"].includes(eventStatus(event));
   const hasRecap = Boolean(event.recap) && eventStatus(event) === "Completed";
   return <article className={styles.split}>
     <Image
@@ -51,27 +51,21 @@ export function EventCard({ event }: { event: CommunityEvent }) {
     <div>
       <p className="eyebrow">{event.partners.map(([name]) => name).join(" × ")}</p>
       <h3 className={styles.cardTitle}>{event.title}</h3>
-      <p className="sectionText">{hasRecap ? event.recap!.text : event.description}</p>
-      <EventFacts event={event} />
+      <p className="sectionText">{hasRecap ? event.recap!.text : event.details?.summary ?? event.description}</p>
+      {isUpcoming ? <EventFactsBox event={event} /> : <EventFacts event={event} />}
       <Button href={`/events/${event.slug}${hasRecap ? "#recap" : ""}`}>
-        {hasRecap ? "See the photos & video ↗" : "View gathering ↗"}
+        {hasRecap ? "See the photos & video ↗" : "See details"}
       </Button>
     </div>
   </article>;
 }
 
-/** Shown when nothing is scheduled: points people to WhatsApp to hear about the next one. */
+/** Shown when no date is fixed: says so, and points people to WhatsApp to hear first. */
 function NextGatheringSoon() {
-  const waLink = getGreetingWaLink(siteConfig.whatsappNumber);
   return <div className={styles.comingSoon}>
-    <h3 className={styles.cardTitle}>Next gathering coming soon</h3>
-    <p className="sectionText">The next evening is being planned. Message us on WhatsApp to hear about it first.</p>
-    {waLink
-      ? <Button href={waLink} external aria-label="Get notified on WhatsApp (opens in a new tab)">
-        <WhatsAppIcon className={styles.whatsappIcon} />
-        Get notified on WhatsApp
-      </Button>
-      : <Button href="/contact">Contact After630</Button>}
+    <h3 className={styles.cardTitle}>The next date isn’t fixed yet</h3>
+    <p className="sectionText">We plan to meet every month in Ahmedabad. Message us and we’ll tell you first.</p>
+    <NextEveningButton />
   </div>;
 }
 
@@ -80,7 +74,7 @@ export function UpcomingEvents({ home = false }) {
   const featured = events.find(event => event.featured) ?? events[0];
   return <section className={styles.band} id="upcoming-events">
     <div className="container">
-      <h2 className="sectionTitle">Upcoming community events</h2>
+      <h2 className="sectionTitle">{home ? "The next evening" : "Upcoming community events"}</h2>
       {featured ? (home ? [featured] : events).map(event => <EventCard key={event.id} event={event} />)
         : <NextGatheringSoon />}
       <div className={styles.actions}>

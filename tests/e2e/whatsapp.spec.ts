@@ -43,18 +43,18 @@ test.describe("WhatsApp support across the site", () => {
 
   test("floating button steps aside on phone trip pages (sticky booking bar is there)", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/trips/15-strangers-and-stories");
+    await page.goto("/trips/qa-announced-trip");
     await expect(page.getByRole("link", { name: /Chat with After630 on WhatsApp/ })).toBeHidden();
   });
 
   test("the trip enquiry opens WhatsApp before visitors choose a departure", async ({ page }) => {
-    await page.goto("/trips/15-strangers-and-stories");
+    await page.goto("/trips/qa-announced-trip");
     const book = page
       .getByRole("complementary", { name: "Book this trip" })
       .getByRole("link", { name: "Enquire on WhatsApp", exact: true });
     const href = await book.getAttribute("href");
     expect(href).toMatch(WA);
-    expect(new URL(href!).searchParams.get("text")).toContain("15 Strangers & Stories");
+    expect(new URL(href!).searchParams.get("text")).toContain("[QA] Announced Test Trip");
   });
 
   test("Instagram profile is linked from the footer and the Contact page", async ({ page }) => {
@@ -72,6 +72,9 @@ test.describe("WhatsApp support across the site", () => {
     await expect(page.locator("body")).not.toContainText(/\bemail\b/i);
     await expect(page.locator('meta[name="description"]')).not.toHaveAttribute("content", /\bemail\b/i);
 
+    // Travel questions only appear for a trip.
+    await expect(page.getByLabel("Trip / destination")).toHaveCount(0);
+    await page.getByLabel("What can we help you with?").selectOption("A group trip");
     await page.getByLabel("Trip / destination").fill("Himachal");
     const send = page.getByRole("link", { name: "Send on WhatsApp ↗" });
     await expect(send).toHaveAttribute("href", /^https:\/\/wa\.me\/919800000000\?text=.*Himachal/);

@@ -27,8 +27,17 @@ a booking". A missing price shows "Price on enquiry". A missing date shows
 "To be announced". A missing or invalid WhatsApp number gives `null`, never a
 fake link. The unit tests enforce most of this, so keep it when you change code.
 
-**Current state:** one real trip is live: **"15 Strangers & Stories: The
-Himachal Experience"**, 12–16 Dec 2026, from Chandigarh, ₹15,999. The legal
+**Community first, then trips.** After630 is building a community in Ahmedabad
+through evening events. The plan is short trips nearby with that audience, then
+longer ones. The long-term goal is still the travel company.
+
+**Current state (29 Dec 2026):** no trip and no event is scheduled. The January
+2027 Sainj Valley trip was called off, so it is `published: false` in
+`content/trips.ts` and its old URL redirects to `/trips` (`public/_redirects`).
+**No After630 trip has run yet.** Never imply past trips, trip reviews or past
+travellers. The site says events are planned "every month"; don't promise more, and
+don't say a date is coming until there is one. WhatsApp is a one-to-one chat, not
+a group, so don't write "join our group". The legal
 pages are drafts that still need legal approval. Meta Pixel is built in but
 turned off.
 
@@ -86,12 +95,12 @@ src/
     layout/    SiteHeader (client, mobile nav), SiteFooter, SkipLink, WhatsAppFloat (client)
     ui/        Button, Dialog (native <dialog>), Accordion, SmartImage, ImageSlideshow, Breadcrumb,
                Notice, Pill, StatusBadge, SectionHeading, WhatsAppIcon, InstagramIcon
-    home/      Hero, UpcomingTrips, Manifesto, ExperienceGrid, HowItWorks, Story, HomeFaq,
-               ClosingCta, CategoryCard  (styles: home.module.css)
+    home/      Hero, NextTrip, Announcement, HowItWorks, HomeFaq  (styles: home.module.css)
+    events/    LastGathering, UpcomingEvents (also used on the homepage), and the event pages' parts
     trips/     TripsHero, TripExplorer (client), TripCard, FeatureTripCard (trips.module.css)
     trip/      TripHeader, Gallery (client, lightbox), Overview, Itinerary, Inclusions, Logistics,
-               TripFaq, EnquirySection (client, main logic), EnquiryPreviewDialog, RelatedTrips,
-               EndCta (trip.module.css)
+               TripFaq, EnquirySection (client, main logic), DepartureFromUrl (client),
+               TripCommunity, Refunds, RealMoments, RelatedTrips, EndCta (trip.module.css)
     contact/   EnquiryComposer (client): general enquiry form → WhatsApp message
     faq/       FaqExplorer (client): search + category filter + accordion
     legal/     LegalPage: renders LegalPageContent, shows a draft notice until approved
@@ -133,9 +142,9 @@ README.md, IMPLEMENTATION_REPORT.md            human docs (partly stale, see §1
 
 | Route | File | What it shows |
 |---|---|---|
-| `/` | `app/page.tsx` | Hero (gets the trip if exactly one exists), UpcomingTrips (`getFeaturedTrips()`), Manifesto, ExperienceGrid, HowItWorks, Story, HomeFaq, ClosingCta. Category tiles link to `/trips?category=…`. |
+| `/` | `app/page.tsx` | In order: Hero (latest gathering's photo, WhatsApp button), LastGathering, UpcomingEvents (event card, or "The next date isn't fixed yet"), HowItWorks, NextTrip (only when a trip is published; dates link to `/trips/<slug>?departure=<id>`), Announcement (`Trip.announcement`, or `siteCopy.plan` with no trip), HomeFaq (the "Community Evenings" FAQs). |
 | `/trips` | `app/trips/page.tsx` | TripsHero + TripExplorer: search, category chips, duration/region/month filters, sort, active-filter chips, empty state, mobile filter sheet. **All filter state is in the URL query.** |
-| `/trips/[slug]` | `app/trips/[slug]/page.tsx` | TripHeader, Gallery, section subnav (lists only sections that have data), Overview, Itinerary, Inclusions, Logistics ("Travel & Stay"), TripFaq, **EnquirySection** (sidebar card + mobile sticky bar), RelatedTrips, EndCta. An unknown slug calls `notFound()`. The page is static via `generateStaticParams`. |
+| `/trips/[slug]` | `app/trips/[slug]/page.tsx` | TripHeader, Gallery, **EnquirySection** (straight after the photos on phones, right column on desktop, plus a mobile sticky bar), section subnav (lists only sections that have data), Overview, Itinerary, Inclusions, RealMoments, Logistics, TripCommunity and Refunds (only while the trip is open), TripFaq, RelatedTrips, EndCta (only when it isn't open). `?departure=<id>` preselects a date. An unknown slug calls `notFound()`. The page is static via `generateStaticParams`. |
 | `/about` | `app/about/page.tsx` | Company story ("Our Story"), beliefs |
 | `/experiences` | `app/experiences/page.tsx` | "Past Experiences": earlier storytelling/social events before the travel business. Placeholder imagery for now. |
 | `/contact` | `app/contact/page.tsx` | WhatsApp + Instagram cards, EnquiryComposer, "what happens next" steps |
@@ -144,8 +153,10 @@ README.md, IMPLEMENTATION_REPORT.md            human docs (partly stale, see §1
 | 404 | `app/not-found.tsx` | Links home and to /trips |
 | `/sitemap.xml` `/robots.txt` `/manifest.webmanifest` | `sitemap.ts` `robots.ts` `manifest.ts` | Generated from `siteConfig` and the public trips |
 
-The nav (`content/nav.ts`) is Home · Explore Trips · Past Experiences · Our
-Story · FAQs, plus a WhatsApp Enquiry link in the header. Footer columns come
+The nav (`content/nav.ts`) is Community (`/events`) · Trips · Our Story · FAQs,
+plus a WhatsApp link in the header. **Trips is hidden in the header and footer
+while no trip is published**, and `/trips` then says none is open. The logo goes
+home. Footer columns come
 from `siteCopy.footerColumns`.
 
 ---
@@ -166,13 +177,15 @@ Trip
  ├ duration?: { days?, nights? }
  ├ images: TripImage[]  { src, alt, licensedForUse, fit?: "contain" }
  ├ fallbackImage (local path, shown if a remote image fails)
- ├ itinerary?: { day, title, description }[]
+ ├ announcement?: { title, text }                 honest notice, e.g. "This is our first trip"
+ ├ itinerary?: { day, title, description, label? }[]   label replaces "Day N" on travel legs
  ├ inclusions?, exclusions?: string[]
+ ├ pending?: string[]                        → "Still being confirmed" box. Remove items once settled
  ├ travelStay?: { label, value }[]           → "Travel & Stay" section
  ├ faq?: { question, answer }[]
  ├ policyUrls?: { terms?, cancellation? }   (defaults: /terms, /cancellation-refunds)
  └ departures: TripDeparture[]
-      { id, localDate "YYYY-MM-DD", endDate?, status: available|sold-out|postponed|cancelled,
+      { id, localDate "YYYY-MM-DD", endDate?, note? (e.g. which evening it leaves), status: available|sold-out|postponed|cancelled,
         origins: { city, packages: { id, name, priceINR?, inclusions? }[] }[] }
 ```
 
@@ -219,8 +232,14 @@ Details in `EnquirySection.tsx`:
 - If there's a WhatsApp number, the button is a real `wa.me` link
   (new tab). If not, it opens `EnquiryPreviewDialog`, where the visitor can
   read and copy the message.
-- A mobile sticky bar appears when the card scrolls out of view
-  (IntersectionObserver).
+- Departures are radio buttons ("Choose your date"), not a dropdown.
+- A mobile sticky bar shows until the card is properly in view
+  (IntersectionObserver). With no date chosen its button is "Choose date" and
+  scrolls to the card. After that it shows the date and opens WhatsApp.
+- Departures don't expire by themselves. After a date passes, change its
+  `status` in `content/trips.ts`.
+- The refund steps on the trip page come from `refundTiers` in
+  `content/legal/cancellation.ts`, the same source as the policy page.
 
 Helpers: `getAvailableDepartures`, `formatDepartureDate` (en-IN, formats a
 date range when `endDate` is set), `getTripDepartureLabel`,
@@ -317,8 +336,8 @@ There's no CSP yet; adding one is a known follow-up that needs nonces.
 - `meta-pixel.test.ts`: no events are sent without an ID, the event queue
   keeps order, ID validation.
 - `seo.test.ts`: uses the real domain (never localhost), crawling allowed,
-  legal pages left out of the sitemap, **and the sitemap lists only the live
-  Himachal trip**. Update this test when you add or remove a live trip.
+  legal pages left out of the sitemap, **and the sitemap lists no trip
+  while none is published**. Update this test when you add or remove a live trip.
 
 **E2E (`tests/e2e`):** `navigation`, `explore-trips`, `trip-details`,
 `accessibility` (axe wcag2a/aa on every route, 0 serious/critical),
@@ -326,7 +345,7 @@ There's no CSP yet; adding one is a known follow-up that needs nonces.
 no clipped content; screenshots go to `./screenshots/`), `hover`,
 `whatsapp`, `meta-pixel`. Playwright starts the server with
 `AFTER630_TRIP_SOURCE=qa` and test number `919800000000`. The QA fixture
-slugs are `qa-published-trip`, `qa-sold-out-trip`, `qa-postponed-trip` and
+slugs are `qa-announced-trip`, `qa-published-trip`, `qa-sold-out-trip`, `qa-postponed-trip` and
 `qa-future-trip`.
 
 ---
@@ -358,6 +377,8 @@ slugs are `qa-published-trip`, `qa-sold-out-trip`, `qa-postponed-trip` and
   (that combination caused clipping before).
 - Each page has one `<h1>`, its own `title`/`description` metadata, and an
   `alternates.canonical`. The root title template is `"%s — After630"`.
+- Buttons that open WhatsApp use the green `whatsapp` variant of `Button`. Keep
+  green for that only.
 - Copy tone: warm and inviting, and honest about what's real. Text says
   "enquire", never "book now".
 
@@ -377,9 +398,6 @@ slugs are `qa-published-trip`, `qa-sold-out-trip`, `qa-postponed-trip` and
 - `.env.local` defines `NEXT_PUBLIC_WHATSAPP_NUMBER` and `MONGODB_URI`, but
   **no code reads either one**. The code reads
   `NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER`, and there is no database.
-- The Himachal itinerary has hard-coded dates (12–16 December) in the day titles.
-  If the departure changes, update both `departures[].localDate/endDate`
-  and the `itinerary[].title` strings.
 - `/experiences` and `/about` still use stock photos until the owner sends
   real event photos.
 - The legal text in `src/content/legal/*.ts` is a draft. To publish approved
@@ -392,12 +410,24 @@ slugs are `qa-published-trip`, `qa-sold-out-trip`, `qa-postponed-trip` and
 
 ## 13. Common tasks
 
+**Publish a trip.** Besides the steps below: remove its line from
+`public/_redirects` if it reuses the Sainj Valley slug, and update the "Do you run
+trips too?" answer in `content/faq.ts`, `siteCopy.plan` and the "No trip is open
+yet" line on `/about`. The nav link, homepage section and `/trips` list appear by
+themselves.
+
+**Add an event.** Add it to `content/events.ts`. An upcoming event must have its
+times, venue, price, capacity and `details` (what's included and not, plan with
+times, booking steps, refund rule). The build fails and lists what's missing.
+Upcoming events use `UpcomingEventDetails`; finished ones keep the recap page.
+`tests/unit/upcoming-event.fixture.ts` is a complete example to copy the shape from. The homepage and `/events` show it
+until it ends, and the homepage photo and video switch once it has a `recap`.
+
 **Add or change a trip.** Edit `realTrips` in `src/content/trips.ts` to match
 the `Trip` type. Set `published: true` and a non-draft `status`. Leave unknown
 prices and dates out. Use `featured: true` to put it first on the homepage.
 Then update `tests/unit/seo.test.ts`, which asserts the live slug list.
-Single-trip layouts change automatically: Hero gets the trip only when there's
-exactly one, and `TripsHero` has a `singleTrip` prop.
+`TripsHero` changes its text for zero, one or several trips (`tripCount`).
 
 **Mark a trip sold out or postponed.** Change `status` on the trip (this sets
 the whole trip's mode) or on one departure (that departure disappears from the

@@ -4,10 +4,11 @@ import { EventCard, UpcomingEvents } from "@/components/events/UpcomingEvents";
 import styles from "@/components/events/events.module.css";
 import { img, shareImage } from "@/lib/images";
 import { siteConfig } from "@/lib/config";
-import { publicEvents, eventStatus } from "@/lib/events/repository";
+import { publicEvents, eventStatus, lastGathering } from "@/lib/events/repository";
 
 const gathering = img("pages-archive-01-gathering");
-const cover = shareImage(gathering);
+const latest = lastGathering(publicEvents)?.cover ?? gathering;
+const cover = shareImage(latest);
 export const metadata = {
   title: "Community & Events",
   description: "Meet people in your city through storytelling evenings, games and conversations with After630.",
@@ -29,12 +30,12 @@ export default function EventsPage() {
     <section className={`${styles.band} ${styles.soft}`}>
       <div className={`container ${styles.split}`}>
         <div>
-          <p className="eyebrow">Community &amp; Events</p>
+          <p className="eyebrow">Community</p>
           <h1 className={`sectionTitle ${styles.pageTitle}`}>Good people.<br />Great conversations.</h1>
-          <p className="sectionText">Find your people over a story, a game or a cup of chai in your city.</p>
-          <Button href="#upcoming-events">See upcoming events ↓</Button>
+          <p className="sectionText">Find your people over a story, a game or a cup of chai in Ahmedabad.</p>
+          <Button href="#upcoming-events">See what’s next ↓</Button>
         </div>
-        <Image src={gathering.src} alt={gathering.alt} className={styles.photo} width={800} height={600} priority />
+        <Image src={latest.src} alt={latest.alt} className={styles.photo} width={800} height={600} priority />
       </div>
     </section>
     <UpcomingEvents />
@@ -42,7 +43,7 @@ export default function EventsPage() {
       <div className={`container ${styles.split}`}>
         <div>
           <h2 className="sectionTitle">What brings us together</h2>
-          <p className="sectionText">Gatherings we’re planning, from a quiet conversation to a room full of stories.</p>
+          <p className="sectionText">The kinds of evenings we host and want to host, from a quiet conversation to a room full of stories.</p>
         </div>
         <ol className={styles.steps}>{formats.map(([title, copy]) =>
           <li key={title}><h3 className={styles.stepTitle}>{title}</h3><p className="sectionText">{copy}</p></li>

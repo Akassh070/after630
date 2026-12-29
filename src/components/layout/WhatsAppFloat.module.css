@@ -61,6 +61,13 @@
   }
 }
 
+/* Pages with their own WhatsApp bar on phones (an upcoming event). */
+@media (max-width: 850px) {
+  :global(body:has([data-phone-bar])) .float {
+    display: none;
+  }
+}
+
 @media print {
   .float {
     display: none;

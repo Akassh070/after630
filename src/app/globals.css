@@ -162,9 +162,9 @@ ul {
 }
 
 .eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 1.9px;
+  letter-spacing: 1.6px;
   text-transform: uppercase;
   color: var(--color-blue-dark);
 }
@@ -173,7 +173,7 @@ ul {
   margin: 12px 0 0;
   font-size: clamp(32px, 4.8vw, 58px);
   line-height: 1.08;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.045em;
   font-weight: 800;
 }
 
@@ -181,8 +181,8 @@ ul {
   margin: 14px 0 0;
   max-width: 560px;
   color: var(--color-body);
-  font-size: 14px;
-  line-height: 1.85;
+  font-size: 16px;
+  line-height: 1.7;
 }
 
 .btnPrimary {

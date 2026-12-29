@@ -10,18 +10,25 @@ import Logistics from "@/components/trip/Logistics";
 import TripFaq from "@/components/trip/TripFaq";
 import EnquirySection from "@/components/trip/EnquirySection";
 import RelatedTrips from "@/components/trip/RelatedTrips";
+import Refunds from "@/components/trip/Refunds";
+import TripCommunity from "@/components/trip/TripCommunity";
 import EndCta from "@/components/trip/EndCta";
 import TrackViewContent from "@/components/analytics/TrackViewContent";
 import JsonLd from "@/components/seo/JsonLd";
 import { shareImage } from "@/lib/images";
 import { breadcrumbSchema, faqSchema, tripSchema } from "@/lib/structured-data";
 import { getAllSlugs, getRelatedTrips, getTripBySlug } from "@/lib/trips/repository";
+import { getEnquiryMode } from "@/lib/trips/availability";
 import { siteConfig } from "@/lib/config";
 import type { Trip } from "@/lib/trips/types";
 import styles from "@/components/trip/trip.module.css";
 
 export function generateStaticParams() {
-  return getAllSlugs().map((slug) => ({ slug }));
+  const slugs = getAllSlugs();
+  // A static export needs at least one route here. With no trip published, build
+  // the called-off trip's slug as a not-found page: public/_redirects sends that
+  // URL to /trips before the page is ever served.
+  return (slugs.length > 0 ? slugs : ["15-strangers-and-stories"]).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -54,17 +61,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 // Each section component returns null when its data is missing, so the subnav
 // only links to sections that will actually render — no dead anchors.
-function getSubnav(trip: Trip) {
+function getSubnav(trip: Trip, isOpen: boolean) {
   return [
-    { href: "#overview", label: "Overview", show: true },
-    { href: "#real-moments", label: "Real moments", show: (trip.videos?.length ?? 0) > 0 },
-    { href: "#itinerary", label: "Itinerary", show: (trip.itinerary?.length ?? 0) > 0 },
+    { href: "#overview", label: "About", show: true },
+    { href: "#itinerary", label: "Plan", show: (trip.itinerary?.length ?? 0) > 0 },
     {
       href: "#inclusions",
-      label: "Inclusions",
+      label: "Included",
       show: (trip.inclusions?.length ?? 0) > 0 || (trip.exclusions?.length ?? 0) > 0,
     },
-    { href: "#logistics", label: "Travel & Stay", show: (trip.travelStay?.length ?? 0) > 0 },
+    { href: "#logistics", label: "Pickup", show: (trip.travelStay?.length ?? 0) > 0 },
+    { href: "#refunds", label: "Refunds", show: isOpen },
     { href: "#trip-faq", label: "FAQs", show: (trip.faq?.length ?? 0) > 0 },
   ].filter((item) => item.show);
 }
@@ -75,7 +82,9 @@ export default async function TripDetailPage({ params }: { params: Promise<{ slu
   if (!trip) notFound();
 
   const related = getRelatedTrips(trip, 3);
-  const subnav = getSubnav(trip);
+  const mode = getEnquiryMode(trip);
+  const isOpen = mode === "enquire" || mode === "scheduled";
+  const subnav = getSubnav(trip, isOpen);
 
   return (
     <>
@@ -83,26 +92,29 @@ export default async function TripDetailPage({ params }: { params: Promise<{ slu
         <TripHeader trip={trip} />
         <Gallery images={trip.images} fallbackSrc={trip.fallbackImage} />
 
-        {subnav.length > 1 && (
-          <nav className={styles.subnav} aria-label="Trip sections">
-            {subnav.map((item) => (
-              <a key={item.href} href={item.href}>
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        )}
-
         <div className={styles.bodyLayout} style={{ paddingBottom: 64 }}>
-          <div>
+          {/* Booking first in the HTML: on phones it sits right under the photos,
+              on wider screens the grid places it in the right-hand column. */}
+          <EnquirySection trip={trip} whatsappNumber={siteConfig.whatsappNumber} />
+          <div className={styles.tripContent}>
+            {subnav.length > 1 && (
+              <nav className={styles.subnav} aria-label="Trip sections">
+                {subnav.map((item) => (
+                  <a key={item.href} href={item.href}>
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+            )}
             <Overview trip={trip} />
-            <RealMoments videos={trip.videos ?? []} />
             <Itinerary days={trip.itinerary ?? []} brochure={trip.brochure} />
             <Inclusions trip={trip} />
+            <RealMoments videos={trip.videos ?? []} />
             <Logistics trip={trip} />
+            {isOpen && <TripCommunity />}
+            {isOpen && <Refunds policyUrl={trip.policyUrls?.cancellation} />}
             <TripFaq faq={trip.faq ?? []} />
           </div>
-          <EnquirySection trip={trip} whatsappNumber={siteConfig.whatsappNumber} />
         </div>
       </div>
 
@@ -111,7 +123,7 @@ export default async function TripDetailPage({ params }: { params: Promise<{ slu
           tripSchema(trip),
           breadcrumbSchema([
             { name: "Home", path: "/" },
-            { name: "Explore Trips", path: "/trips" },
+            { name: "Trips", path: "/trips" },
             { name: trip.title, path: `/trips/${trip.slug}` },
           ]),
           ...(trip.faq && trip.faq.length > 0 ? [faqSchema(trip.faq)] : []),
@@ -119,7 +131,8 @@ export default async function TripDetailPage({ params }: { params: Promise<{ slu
       />
       <TrackViewContent id={trip.slug} name={trip.title} category={trip.category} />
       <RelatedTrips trips={related} />
-      <EndCta />
+      {/* An open trip ends on its own enquiry, not a second, generic call to action. */}
+      {!isOpen && <EndCta />}
     </>
   );
 }

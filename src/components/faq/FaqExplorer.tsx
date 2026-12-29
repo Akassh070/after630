@@ -49,8 +49,7 @@ export default function FaqExplorer() {
             <p className="eyebrow">Need a hand?</p>
             <h3>Still unsure?</h3>
             <p>
-              Some questions are best answered for your specific departure. Send us the details and we&apos;ll
-              help you understand your options.
+              Send us your question on WhatsApp or through the contact page, and we&apos;ll reply there.
             </p>
             <Button href="/contact" variant="primary" style={{ marginTop: 10 }}>
               Ask the team ↗

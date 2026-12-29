@@ -1,4 +1,5 @@
 import { siteConfig } from "@/lib/config";
+import { siteCopy } from "@/content/site";
 import { faqItems } from "@/content/faq";
 import { getPublicTrips } from "@/lib/trips/repository";
 import { formatPriceINR, getStartingPriceINR, getTripDepartureLabels } from "@/lib/trips/availability";
@@ -20,7 +21,7 @@ export function GET() {
   const lines = [
     "# After630",
     "",
-    "> After630 is an Indian community that brings people together through group trips, storytelling evenings and local gatherings. Many travellers join solo. Enquiries and bookings happen on WhatsApp; the website itself does not take payments.",
+    "> After630 is a community in Ahmedabad, India, that brings people together through storytelling evenings and local gatherings. Short group trips are planned for later. Enquiries and bookings happen on WhatsApp; the website itself does not take payments.",
     "",
     "## Group trips",
     ...(trips.length > 0
@@ -31,7 +32,7 @@ export function GET() {
             .join(" · ");
           return `- [${trip.title}](${base}/trips/${trip.slug}): ${facts}. ${trip.blurb}`;
         })
-      : ["- New trips are being planned. See " + `${base}/trips`]),
+      : ["- No trip is open right now. " + siteCopy.plan.text]),
     "",
     "## Upcoming community events",
     ...(events.length > 0
@@ -41,11 +42,11 @@ export function GET() {
             .join(" · ");
           return `- [${event.title}](${base}/events/${event.slug}): ${facts}. ${event.description}`;
         })
-      : ["- The next gathering is being planned. See " + `${base}/events`]),
+      : ["- The next date isn't fixed yet. Past gatherings: " + `${base}/events`]),
     "",
     "## Key pages",
-    `- [Explore trips](${base}/trips)`,
     `- [Community & events](${base}/events)`,
+    `- [Trips](${base}/trips)`,
     `- [Our story](${base}/about)`,
     `- [FAQs](${base}/faq)`,
     `- [Contact](${base}/contact)`,

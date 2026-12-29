@@ -1,0 +1,25 @@
+import Image from "next/image";
+import Button from "@/components/ui/Button";
+import { formatEventDay } from "@/components/events/UpcomingEvents";
+import { lastGathering, publicEvents } from "@/lib/events/repository";
+import styles from "./trip.module.css";
+
+/** Real community photo on the trip page, clearly labelled as an event and not a trip. */
+export default function TripCommunity() {
+  const event = lastGathering(publicEvents);
+  if (!event) return null;
+  return (
+    <section id="community" className={styles.section}>
+      <h2>Come on your own</h2>
+      <p>You don&apos;t need to know anyone. This is the community behind the trip, at our last evening together.</p>
+      <figure className={styles.communityPhoto}>
+        <Image src={event.cover.src} alt={event.cover.alt} width={960} height={640} sizes="(max-width: 840px) 100vw, 55vw" />
+        <figcaption>
+          {event.title}, {event.city.split(",")[0]}
+          {event.startsAt && `, ${formatEventDay(event.startsAt)}`}. Not a trip photo.
+        </figcaption>
+      </figure>
+      <Button href={`/events/${event.slug}`} variant="ghost">See the evening</Button>
+    </section>
+  );
+}

@@ -2,7 +2,8 @@
   display: none;
   background: transparent;
   border: 0;
-  font-size: 22px;
+  font-size: 15px;
+  font-weight: 700;
   line-height: 1;
   color: var(--color-text);
   padding: 8px;
@@ -31,7 +32,7 @@
 }
 
 .panel a {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--color-text);
   padding: 12px 4px;

@@ -41,6 +41,8 @@ export type TripDeparture = {
   /** End date in YYYY-MM-DD format when the full date range is published. */
   endDate?: string;
   status: DepartureStatus;
+  /** Plain-language travel days shown under the date, e.g. "Leave Thursday evening, back Monday morning". */
+  note?: string;
   origins: TripOrigin[];
 };
 
@@ -63,6 +65,8 @@ export type TripVideo = {
 
 export type TripItineraryDay = {
   day: number;
+  /** Replaces "Day N" for travel legs that aren't a full day, e.g. "Departure evening". */
+  label?: string;
   title: string;
   description: string;
 };
@@ -94,6 +98,8 @@ export type Trip = {
   place: string;
   category: TripCategory;
   tone: string;
+  /** One honest headline about this trip, e.g. that it's our first. Shown on the homepage and trip page. */
+  announcement?: { title: string; text: string };
   status: TripStatus;
   /** Per-person price in whole rupees when departures have no priced packages. */
   priceINR?: number;
@@ -108,6 +114,8 @@ export type Trip = {
   itinerary?: TripItineraryDay[];
   inclusions?: string[];
   exclusions?: string[];
+  /** Details the team hasn't confirmed yet, gathered in one "Still being confirmed" box. */
+  pending?: string[];
   travelStay?: { label: string; value: string }[];
   /** "What to pack" groups, shown under the travel & stay details. */
   packing?: { label: string; value: string }[];

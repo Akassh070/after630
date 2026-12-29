@@ -12,13 +12,14 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 import styles from "./SiteHeader.module.css";
 import mobileStyles from "./MobileNav.module.css";
 
-export default function SiteHeader() {
+export default function SiteHeader({ showTrips }: { showTrips: boolean }) {
+  const navItems = primaryNav.filter((item) => showTrips || item.href !== "/trips");
   const pathname = usePathname();
   const { theme } = useTheme();
   const [open, setOpen] = useState(false);
   const [renderedPathname, setRenderedPathname] = useState(pathname);
   const waLink = getGreetingWaLink(siteConfig.whatsappNumber);
-  const bookLink = pathname.startsWith("/events") ? waLink : getBookingWaLink(siteConfig.whatsappNumber);
+  const bookLink = showTrips && !pathname.startsWith("/events") ? getBookingWaLink(siteConfig.whatsappNumber) : waLink;
   const logoSrc =
     theme === "dark" ? "/brand/after630-logo-white.svg" : "/brand/after630-logo-ink.svg";
 
@@ -59,7 +60,7 @@ export default function SiteHeader() {
           />
         </Link>
         <nav className={styles.links} aria-label="Primary">
-          {primaryNav.map((item) => (
+          {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -94,7 +95,7 @@ export default function SiteHeader() {
             aria-controls="mobile-nav-panel"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? "✕" : "☰"}
+            {open ? "Close" : "Menu"}
           </button>
         </div>
       </div>
@@ -103,7 +104,7 @@ export default function SiteHeader() {
         aria-label="Mobile navigation"
         className={`${mobileStyles.panel} ${open ? mobileStyles.open : ""}`}
       >
-        {primaryNav.map((item) => (
+        {navItems.map((item) => (
           <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}>
             {item.label}
           </Link>

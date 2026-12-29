@@ -1,32 +1,50 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("core navigation", () => {
-  test("homepage primary CTA goes to a real /trips route", async ({ page }) => {
+  test("homepage main action opens WhatsApp about the next evening", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Explore trips ↗" }).click();
+    const cta = page.locator("#hero").getByRole("link", { name: /Tell me about the next evening/ });
+    await expect(cta).toBeInViewport();
+    const href = await cta.getAttribute("href");
+    expect(new URL(href!).searchParams.get("text")).toContain("next community evening");
+  });
+
+  test("the called-off trip's old link lands on /trips", async ({ page, request }) => {
+    const response = await request.get("/trips/15-strangers-and-stories?utm_source=ad", { maxRedirects: 0 });
+    expect(response.status()).toBe(302);
+    await page.goto("/trips/15-strangers-and-stories");
     await expect(page).toHaveURL(/\/trips$/);
   });
 
-  test("homepage category tile pre-filters /trips by category", async ({ page }) => {
+  test("a homepage date opens the trip with that date selected and in the enquiry", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: /Mountain Escapes/ }).click();
-    await expect(page).toHaveURL(/\/trips\?category=mountain/);
-    await expect(page.getByRole("button", { name: "Mountains", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await page.locator("#upcoming").getByRole("link", { name: /10–14 June 2027/ }).click();
+    await expect(page).toHaveURL(/\/trips\/qa-announced-trip\?departure=qa-2027-06-10$/);
+    const booking = page.getByRole("complementary", { name: "Book this trip" });
+    await expect(booking.getByRole("radio", { name: /10–14 June 2027/ })).toBeChecked();
+    const href = await booking.getByRole("link", { name: "Enquire on WhatsApp", exact: true }).getAttribute("href");
+    expect(new URL(href!).searchParams.get("text")).toContain("10–14 June 2027");
+  });
+
+  test("an unknown ?departure= is ignored", async ({ page }) => {
+    await page.goto("/trips/qa-announced-trip?departure=nope");
+    await expect(page.getByRole("radio")).toHaveCount(2);
+    await expect(page.locator("input[name=departure]:checked")).toHaveCount(0);
   });
 
   test("trip card navigates to a real detail route, not a modal", async ({ page }) => {
     await page.goto("/trips");
-    await page.getByRole("link", { name: "View trip: 15 Strangers & Stories" }).click();
-    await expect(page).toHaveURL(/\/trips\/15-strangers-and-stories$/);
+    await page.getByRole("link", { name: "View trip: [QA] Announced Test Trip" }).click();
+    await expect(page).toHaveURL(/\/trips\/qa-announced-trip$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "15 Strangers & Stories: Three days in Sainj Valley from Delhi",
+      "[QA] Announced Test Trip: Three test days",
     );
   });
 
   test("back navigation from a trip detail restores the listing", async ({ page }) => {
     await page.goto("/trips?category=mountain");
-    await page.getByRole("link", { name: "View trip: 15 Strangers & Stories" }).click();
-    await expect(page).toHaveURL(/\/trips\/15-strangers-and-stories$/);
+    await page.getByRole("link", { name: "View trip: [QA] Announced Test Trip" }).click();
+    await expect(page).toHaveURL(/\/trips\/qa-announced-trip$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/trips\?category=mountain/);
     await expect(page.getByRole("button", { name: "Mountains", exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -36,8 +54,8 @@ test.describe("core navigation", () => {
     for (const path of ["/", "/trips", "/about", "/experiences", "/contact", "/faq"]) {
       await page.goto(path);
       const nav = page.getByRole("navigation", { name: "Primary" });
-      await expect(nav.getByRole("link", { name: "Home" })).toBeVisible();
-      await expect(nav.getByRole("link", { name: "Explore Trips" })).toBeVisible();
+      await expect(nav.getByRole("link", { name: "Community" })).toBeVisible();
+      await expect(nav.getByRole("link", { name: "Trips" })).toBeVisible();
     }
   });
 

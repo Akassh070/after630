@@ -14,8 +14,7 @@ export default function TripFaq({ faq }: { faq: TripFaqItem[] }) {
 
   return (
     <section id="trip-faq" className={styles.section}>
-      <p className="eyebrow">Good to know</p>
-      <h2>Before you pack your bags.</h2>
+      <h2>Trip questions</h2>
       <Accordion items={items} />
     </section>
   );

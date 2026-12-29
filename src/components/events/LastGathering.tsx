@@ -12,18 +12,18 @@ export default function LastGathering() {
   const { recap } = event;
 
   return (
-    <section className={`${styles.band} ${styles.soft}`} id="last-gathering" aria-labelledby="last-gathering-title">
+    <section className={styles.night} id="last-gathering" aria-labelledby="last-gathering-title">
       <div className={`container ${styles.lastGathering}`}>
         <div>
-          <p className="eyebrow">Last gathering</p>
-          <h2 className="sectionTitle" id="last-gathering-title">{event.title}</h2>
+          <h2 className="sectionTitle" id="last-gathering-title">Who will you meet?</h2>
           <p className="sectionText">
-            {event.city.split(",")[0]}
-            {event.startsAt && <> · <time dateTime={event.startsAt}>{formatEventDay(event.startsAt)}</time></>}
+            People like these. They came to {event.title}, our {event.soldOut && "sold-out "}community evening in{" "}
+            {event.city.split(",")[0]}.
           </p>
-          {event.soldOut && <p className={styles.statusRow}><strong className={styles.status}>Sold out</strong></p>}
-          <p className="sectionText">{recap.text}</p>
-          <Button href={`/events/${event.slug}#recap`}>See the photos &amp; video ↗</Button>
+          <p className="sectionText">
+            {event.startsAt && <><time dateTime={event.startsAt}>{formatEventDay(event.startsAt)}</time>.</>}
+          </p>
+          <Button href={`/events/${event.slug}#recap`} variant="ghost" inverted>See the photos &amp; video</Button>
         </div>
         <EventVideo clip={recap.video} />
         <ul className={styles.lastGatheringPhotos}>

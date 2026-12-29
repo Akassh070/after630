@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
@@ -22,6 +22,7 @@ import {
 } from "@/lib/whatsapp";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import type { Trip } from "@/lib/trips/types";
+import DepartureFromUrl from "./DepartureFromUrl";
 import BrochureDownload from "./BrochureDownload";
 import styles from "./trip.module.css";
 
@@ -110,44 +111,65 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
           ? "Get notified ↗"
           : "Other dates ↗";
 
-  const departureSelect = (
-    <div className={styles.fieldGroup}>
-      <label className={styles.fieldTitle} htmlFor="departure-select">Choose departure</label>
-      <select
-        id="departure-select"
-        className={styles.selectField}
-        value={departureId}
-        onChange={(e) => {
-          setDepartureId(e.target.value);
-          setOriginCity("");
-          setPackageId("");
-        }}
-      >
-        <option value="">{scheduleOnly ? "Select a date (optional)" : "Select a date"}</option>
-        {departures.map((departure) => (
-          <option key={departure.id} value={departure.id}>
-            {formatDepartureDate(departure.localDate, departure.endDate)}
-          </option>
-        ))}
-      </select>
-    </div>
+  function chooseDeparture(id: string) {
+    setDepartureId(id);
+    setOriginCity("");
+    setPackageId("");
+  }
+
+  const departurePicker = (
+    <fieldset className={styles.datePicker}>
+      <legend>Choose your date</legend>
+      {departures.map((departure) => (
+        <label key={departure.id} className={styles.dateOption}>
+          <input
+            type="radio"
+            name="departure"
+            value={departure.id}
+            checked={departureId === departure.id}
+            onChange={() => chooseDeparture(departure.id)}
+          />
+          <span>
+            <strong>{formatDepartureDate(departure.localDate, departure.endDate)}</strong>
+            {departure.note && <span className={styles.dateNote}>{departure.note}</span>}
+          </span>
+        </label>
+      ))}
+    </fieldset>
   );
+
+  // The sticky bar says which date you're asking about, and sends you to the
+  // choices first if you haven't picked one.
+  const needsDate = canEnquire && !departureId;
 
   const bookingRef = useRef<HTMLDivElement>(null);
   const [cardVisible, setCardVisible] = useState(true);
   useEffect(() => {
     const node = bookingRef.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => setCardVisible(entry.isIntersecting), { threshold: 0.15 });
+    // Ignore the bottom of the screen: a card only peeking in there doesn't show
+    // its dates yet, so the bar stays until the card is properly in view.
+    const observer = new IntersectionObserver(([entry]) => setCardVisible(entry.isIntersecting), {
+      rootMargin: "0px 0px -45% 0px",
+    });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
   return (
     <>
+      {canEnquire && !hasFixedPackage && (
+        <Suspense fallback={null}>
+          <DepartureFromUrl
+            onDeparture={(id) => {
+              if (departures.some((departure) => departure.id === id)) chooseDeparture(id);
+            }}
+          />
+        </Suspense>
+      )}
       <aside id="book" className={styles.booking} ref={bookingRef} aria-label="Book this trip">
         <div className={styles.bookingTop}>
-          <span className={styles.bookingTag}>◌ {copy.tag}</span>
+          <span className={styles.bookingTag}>{copy.tag}</span>
           {mode === "enquire" || (scheduleOnly && pricePerPerson !== undefined) ? (
             <>
               <div className={styles.bookingLabel}>{hasFixedPackage || scheduleOnly ? "Price per person" : "Starting from"}</div>
@@ -188,7 +210,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
               </dl>
             ) : (
               <>
-              {departureSelect}
+              {departurePicker}
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldTitle} htmlFor="origin-select">
@@ -312,10 +334,10 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
 
         {(mode === "future-dates" || scheduleOnly) && (
           <div className={styles.bookingFields}>
-            {scheduleOnly && departureSelect}
-            <p style={{ fontSize: 12, color: "var(--color-muted)", margin: "0 0 14px", lineHeight: 1.7 }}>
+            {scheduleOnly && departurePicker}
+            <p style={{ fontSize: 14, color: "var(--color-muted)", margin: "0 0 14px", lineHeight: 1.7 }}>
               {scheduleOnly
-                ? "Select a date to include it in your message. The team will confirm whether seats are available."
+                ? "Your date is added to the message. We’ll confirm whether seats are available. An enquiry doesn’t reserve a seat."
                 : "Message us for dates, pickup details and pricing. This enquiry does not reserve a seat."}
             </p>
             <Button
@@ -333,7 +355,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
         {(mode === "sold-out" || mode === "postponed" || mode === "cancelled") && (
           <div className={styles.bookingFields}>
             <StatusBadge status={trip.status} />
-            <p style={{ fontSize: 12, color: "var(--color-muted)", marginTop: 12 }}>
+            <p style={{ fontSize: 14, color: "var(--color-muted)", marginTop: 12 }}>
               This departure isn&apos;t open for booking right now. Explore other journeys, or ask us about
               alternate dates for this one.
             </p>
@@ -355,7 +377,7 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
         {mode === "completed" && (
           <div className={styles.bookingFields}>
             <StatusBadge status={trip.status} />
-            <p style={{ fontSize: 12, color: "var(--color-muted)", marginTop: 12 }}>
+            <p style={{ fontSize: 14, color: "var(--color-muted)", marginTop: 12 }}>
               This journey has already taken place. Take a look at past experiences, or explore upcoming trips.
             </p>
             <Button href="/experiences" variant="primary" fullWidth style={{ marginTop: 14 }}>
@@ -381,12 +403,16 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
 
       <div className={`${styles.mobileBooking} ${!cardVisible ? styles.show : ""}`}>
         <div>
-          <span>{copy.tag}</span>
+          <span>
+            {selectedDeparture
+              ? formatDepartureDate(selectedDeparture.localDate, selectedDeparture.endDate)
+              : needsDate ? "Pick a date to enquire" : copy.tag}
+          </span>
           <strong>
             {formatPriceINR(canEnquire ? pricePerPerson : undefined)}
           </strong>
         </div>
-        {waLink ? (
+        {waLink && !needsDate ? (
           <Button
             href={waLink}
             external
@@ -401,11 +427,11 @@ export default function EnquirySection({ trip, whatsappNumber }: { trip: Trip; w
             className={styles.mobileBookingBtn}
             onClick={() => {
               if (mode === "completed") router.push("/experiences");
-              else if (message) router.push("/contact");
-              else bookingRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+              else if (message && !needsDate) router.push("/contact");
+              else bookingRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
             }}
           >
-            {mobileCtaLabel}
+            {needsDate ? "Choose date" : mobileCtaLabel}
           </button>
         )}
       </div>

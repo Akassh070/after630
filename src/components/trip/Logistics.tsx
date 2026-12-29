@@ -1,5 +1,19 @@
+import Accordion from "@/components/ui/Accordion";
 import type { Trip } from "@/lib/trips/types";
 import styles from "./trip.module.css";
+
+function Entries({ entries }: { entries: { label: string; value: string }[] }) {
+  return (
+    <dl className={styles.entries}>
+      {entries.map((entry) => (
+        <div key={entry.label}>
+          <dt>{entry.label}</dt>
+          <dd>{entry.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 export default function Logistics({ trip }: { trip: Trip }) {
   const entries = trip.travelStay ?? [];
@@ -8,35 +22,23 @@ export default function Logistics({ trip }: { trip: Trip }) {
 
   return (
     <section id="logistics" className={styles.section}>
-      <p className="eyebrow">Practical details</p>
-      <h2>Travel &amp; stay details.</h2>
-      <p>
-        Transport, stay and pick-up details for this journey.
-      </p>
-      {entries.length > 0 && (
-        <div className={styles.detailsGrid}>
-          {entries.map((entry) => (
-            <div key={entry.label} className={styles.detailCell}>
-              <div className={styles.t}>{entry.label}</div>
-              <div className={styles.v}>{entry.value}</div>
-            </div>
-          ))}
-        </div>
-      )}
-
+      <h2>{packing.length > 0 ? "Pickup and packing" : "Travel details"}</h2>
+      {entries.length > 0 && <Entries entries={entries} />}
       {packing.length > 0 && (
-        <>
-          <h3 className={styles.packingTitle}>What to pack</h3>
-          <div className={styles.detailsGrid}>
-            {packing.map((entry) => (
-              <div key={entry.label} className={styles.detailCell}>
-                <div className={styles.t}>{entry.label}</div>
-                <div className={styles.v}>{entry.value}</div>
-              </div>
-            ))}
-          </div>
-          {trip.packingNote && <p className={styles.packingNote}>{trip.packingNote}</p>}
-        </>
+        <Accordion
+          items={[
+            {
+              id: "packing",
+              title: "What to pack",
+              content: (
+                <>
+                  <Entries entries={packing} />
+                  {trip.packingNote && <p className={styles.packingNote}>{trip.packingNote}</p>}
+                </>
+              ),
+            },
+          ]}
+        />
       )}
     </section>
   );

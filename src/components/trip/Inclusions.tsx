@@ -7,13 +7,12 @@ export default function Inclusions({ trip }: { trip: Trip }) {
 
   return (
     <section id="inclusions" className={styles.section}>
-      <p className="eyebrow">Know before you go</p>
-      <h2>What&apos;s included — and what&apos;s not.</h2>
+      <h2>What the price covers</h2>
 
       <div className={styles.incGrid}>
         {trip.inclusions && trip.inclusions.length > 0 && (
           <div className={styles.incBox}>
-            <h3>✓ Inclusions</h3>
+            <h3>Included</h3>
             <ul>
               {trip.inclusions.map((item) => (
                 <li key={item}>
@@ -25,7 +24,7 @@ export default function Inclusions({ trip }: { trip: Trip }) {
         )}
         {trip.exclusions && trip.exclusions.length > 0 && (
           <div className={`${styles.incBox} ${styles.exclusion}`}>
-            <h3>− Exclusions</h3>
+            <h3>You pay for</h3>
             <ul>
               {trip.exclusions.map((item) => (
                 <li key={item}>
@@ -36,6 +35,18 @@ export default function Inclusions({ trip }: { trip: Trip }) {
           </div>
         )}
       </div>
+
+      {trip.pending && trip.pending.length > 0 && (
+        <div className={styles.pending}>
+          <h3>Still being confirmed</h3>
+          <ul>
+            {trip.pending.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p>Ask us for the latest before you pay.</p>
+        </div>
+      )}
     </section>
   );
 }

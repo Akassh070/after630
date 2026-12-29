@@ -3,10 +3,12 @@ import Link from "next/link";
 import { siteCopy } from "@/content/site";
 import { instagramHandle, siteConfig } from "@/lib/config";
 import { formatWhatsappDisplay, getGreetingWaLink } from "@/lib/whatsapp";
+import { getPublicTrips } from "@/lib/trips/repository";
 import styles from "./SiteFooter.module.css";
 
 export default function SiteFooter() {
   const waLink = getGreetingWaLink(siteConfig.whatsappNumber);
+  const showTrips = getPublicTrips().length > 0;
   return (
     <footer className={styles.footer}>
       <div className="container">
@@ -39,7 +41,7 @@ export default function SiteFooter() {
           {siteCopy.footerColumns.map((column) => (
             <div key={column.heading} className={styles.column}>
               <h3>{column.heading}</h3>
-              {column.links.map((link) => (
+              {column.links.filter((link) => showTrips || link.href !== "/trips").map((link) => (
                 <Link key={link.href} href={link.href}>
                   {link.label}
                 </Link>

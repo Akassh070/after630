@@ -25,7 +25,7 @@ export function organizationSchema() {
     alternateName: ["After6.30", "after630club"],
     url: siteConfig.siteUrl,
     logo: `${siteConfig.siteUrl}/brand/after630-og-square.png`,
-    description: "A community bringing people together through local events and group trips in India.",
+    description: "A community in Ahmedabad, India, bringing people together through storytelling evenings and local events.",
     ...(siteConfig.instagramUrl ? { sameAs: [siteConfig.instagramUrl] } : {}),
     ...(siteConfig.whatsappNumber
       ? {

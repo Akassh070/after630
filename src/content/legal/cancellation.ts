@@ -1,5 +1,16 @@
 import type { LegalPageContent } from "./types";
 
+/** [time left before departure, refund]. Also shown on every trip page. */
+export const refundTiers: [string, string][] = [
+  ["30 days or more", "90%"],
+  ["15–29 days", "50%"],
+  ["7–14 days", "25%"],
+  ["Less than 7 days", "No refund"],
+];
+
+export const refundDeductionNote =
+  "Non-refundable third-party charges and payment gateway charges, if any, will be deducted where permitted and disclosed.";
+
 /** Owner-supplied Cancellation & Refund Policy (After 6:30 Website Policies, 18 Nov 2026). */
 export const cancellationRefundPolicy: LegalPageContent = {
   title: "Cancellation & Refunds",
@@ -28,16 +39,11 @@ export const cancellationRefundPolicy: LegalPageContent = {
         {
           type: "table",
           head: ["Cancellation before departure", "Refund of package amount"],
-          rows: [
-            ["30 days or more", "90%"],
-            ["15–29 days", "50%"],
-            ["7–14 days", "25%"],
-            ["Less than 7 days", "No refund"],
-          ],
+          rows: refundTiers,
         },
         {
           type: "note",
-          text: "Non-refundable third-party charges and payment gateway charges, if any, will be deducted where permitted and disclosed.",
+          text: refundDeductionNote,
         },
       ],
     },

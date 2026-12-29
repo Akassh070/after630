@@ -11,7 +11,8 @@ import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import JsonLd from "@/components/seo/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/structured-data";
 import { shareImage } from "@/lib/images";
-import { getFeaturedTrips } from "@/lib/trips/repository";
+import { lastGathering, publicEvents } from "@/lib/events/repository";
+import { getPublicTrips } from "@/lib/trips/repository";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { THEME_INIT_SCRIPT } from "@/components/theme/theme";
 import "./globals.css";
@@ -24,19 +25,19 @@ const manrope = Manrope({
 });
 
 // Every page's link preview (WhatsApp, Instagram, Facebook…) shows a real
-// trip photo: the featured trip's lead image, or the logo if no trip is live.
+// photo: the latest gathering's cover, or the logo if there isn't one.
 // Trip pages override this with their own photo.
-const featuredPhoto = getFeaturedTrips()[0]?.images[0];
+const featuredPhoto = lastGathering(publicEvents)?.cover;
 const defaultShareImage = shareImage(featuredPhoto ?? { src: "/brand/after630-og-square.png", alt: "After630" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
   title: {
-    default: "Group Trips & Community Events in India — After630",
+    default: "Storytelling Evenings & Community Events in Ahmedabad — After630",
     template: "%s — After630",
   },
   description:
-    "Explore group trips, storytelling evenings and local gatherings across India with After630.",
+    "Meet new people in Ahmedabad over stories, games and chai with After630.",
   // Shown when the site link is shared (WhatsApp, Instagram, etc.).
   openGraph: {
     siteName: "After630",
@@ -65,7 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <JsonLd data={[organizationSchema(), websiteSchema()]} />
           <SkipLink />
           <div className="site">
-            <SiteHeader />
+            <SiteHeader showTrips={getPublicTrips().length > 0} />
             <main id="main-content">{children}</main>
             <SiteFooter />
           </div>

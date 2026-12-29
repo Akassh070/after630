@@ -18,14 +18,14 @@
 
 .tagline {
   max-width: 300px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.95;
   color: #a7bdc6;
   margin-top: 14px;
 }
 
 .column h3 {
-  font-size: 12px;
+  font-size: 15px;
   margin: 6px 0 18px;
 }
 
@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   width: fit-content;
-  font-size: 11px;
+  font-size: 14px;
   color: #c0cfd5;
   margin-bottom: 4px;
   min-height: 36px;
@@ -55,7 +55,7 @@
   margin-top: 35px;
   padding-top: 20px;
   color: #89aab7;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 @media (max-width: 760px) {
@@ -71,7 +71,7 @@
   .column a {
     min-height: 44px;
     margin-bottom: 0;
-    font-size: 13px;
+    font-size: 15px;
   }
 }
 
@@ -89,7 +89,7 @@
 }
 
 .contactLabel {
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: #a7bdc6;

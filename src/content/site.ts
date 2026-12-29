@@ -50,13 +50,22 @@ export const siteCopy = {
    */
   googleAnalyticsId: "",
   tagline: "A community built around shared experiences.",
+  /**
+   * What comes next, shown on the homepage and /trips while no trip is open.
+   * Keep it free of dates and places until they're real.
+   */
+  plan: {
+    title: "First the city. Then the road.",
+    text: "We’re starting with evenings in Ahmedabad. Next come short trips nearby, with the people we meet here. Longer journeys come after that.",
+  },
   footerColumns: [
     {
       heading: "Explore",
       links: [
         { label: "Home", href: "/" },
-        { label: "Explore Trips", href: "/trips" },
-        { label: "Community & Events", href: "/events" },
+        { label: "Community", href: "/events" },
+        // Hidden by SiteFooter while no trip is published.
+        { label: "Trips", href: "/trips" },
         { label: "Our Story", href: "/about" },
       ],
     },

@@ -47,11 +47,11 @@ export default function FaqPage() {
           <p className="eyebrow">Still have a question?</p>
           <h2 className="sectionTitle">Talk to us, or keep exploring.</h2>
           <div className={styles.faqBottomActions}>
-            <Button href={waLink ?? "/contact"} external={Boolean(waLink)} variant="primary">
+            <Button href={waLink ?? "/contact"} external={Boolean(waLink)} variant="whatsapp">
               Ask on WhatsApp ↗
             </Button>
-            <Button href="/trips" variant="ghost">
-              Explore trips ↗
+            <Button href="/events" variant="ghost">
+              See our community ↗
             </Button>
           </div>
         </div>

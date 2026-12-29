@@ -18,17 +18,15 @@ export default function HomeFaq() {
     <section id="faq" className={styles.faq}>
       <div className={`container ${styles.faqGrid}`}>
         <div className={styles.faqCopy}>
-          <p className="eyebrow">Good to know</p>
-          <h2 className="sectionTitle">Questions before you go?</h2>
+          <h2 className="sectionTitle">Before you ask</h2>
           <p className="sectionText">
-            We&apos;ve got the basics covered. You can also reach out to the After630 team for trip-specific
-            details.
+            Can&apos;t find your answer? Message us, no payment needed to ask.
           </p>
           <div className={styles.faqActions}>
             <Button href="/faq" variant="ghost">
               See all FAQs ↗
             </Button>
-            <Button href={waLink ?? "/contact"} external={Boolean(waLink)} variant="primary">
+            <Button href={waLink ?? "/contact"} external={Boolean(waLink)} variant="whatsapp">
               Ask on WhatsApp ↗
             </Button>
           </div>

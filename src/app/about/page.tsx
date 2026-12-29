@@ -7,27 +7,27 @@ import Button from "@/components/ui/Button";
 import styles from "@/components/secondary/secondary.module.css";
 
 export const metadata: Metadata = {
-  title: "Our Story | Community Gatherings & Group Travel",
+  title: "Our Story | A Community in Ahmedabad",
   description:
-    "Meet the community behind After630’s local storytelling gatherings and group journeys.",
+    "After630 is a community in Ahmedabad that began with storytelling evenings. Short group trips come next.",
   alternates: { canonical: "/about" },
 };
 
 const BELIEFS = [
   {
     num: "01",
-    title: "Adventure should feel inviting.",
-    text: "Finding a group journey should feel exciting, not overwhelming — whether you're travelling solo or with your people.",
+    title: "Coming alone should feel easy.",
+    text: "You shouldn't need to know anyone to walk in. An evening or a trip should make room for you.",
   },
   {
     num: "02",
     title: "The people matter.",
-    text: "Real conversations, collective excitement and the unexpected friendships that turn a route into a story.",
+    text: "Real conversations and unexpected friendships are the reason we meet.",
   },
   {
     num: "03",
     title: "Clarity builds trust.",
-    text: "Trip details, dates and inclusions should be easy to understand before anyone commits to a booking.",
+    text: "Dates, prices and plans should be easy to understand before anyone pays. If something isn’t fixed, we say so.",
   },
 ];
 
@@ -45,19 +45,19 @@ export default function AboutPage() {
               </h1>
               <p>
                 After630 began with a simple belief: a great experience can bring strangers into the same story.
-                Today we meet around tables in the city and on trails far from home.
+                Today we meet around tables in Ahmedabad, over stories, games and chai.
               </p>
               <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-                <Button href="/trips" variant="primary">
-                  Discover the journeys ↗
+                <Button href="/events" variant="primary">
+                  See our evenings ↗
                 </Button>
               </div>
             </div>
             <div className={styles.aboutHeroVisual}>
               <div className={`${styles.imageFrame} ${styles.mainShot}`}>
                 <Image
-                  src={img("pages-about-hero-main").src}
-                  alt={img("pages-about-hero-main").alt}
+                  src={img("ss2-30-story-team").src}
+                  alt={img("ss2-30-story-team").alt}
                   fill
                   sizes="(max-width: 760px) 70vw, 35vw"
                   style={{ objectFit: "cover" }}
@@ -65,8 +65,8 @@ export default function AboutPage() {
               </div>
               <div className={`${styles.imageFrame} ${styles.secondShot}`}>
                 <Image
-                  src={img("pages-about-hero-inset").src}
-                  alt={img("pages-about-hero-inset").alt}
+                  src={img("ss2-49-applause").src}
+                  alt={img("ss2-49-applause").alt}
                   fill
                   sizes="(max-width: 760px) 50vw, 24vw"
                   style={{ objectFit: "cover" }}
@@ -93,9 +93,9 @@ export default function AboutPage() {
         <div className="container">
           <div className={styles.chapterHead}>
             <p className="eyebrow">Our journey</p>
-            <h2 className="sectionTitle">Two ways to meet.</h2>
+            <h2 className="sectionTitle">First the city. Then the road.</h2>
             <p className="sectionText" style={{ marginInline: "auto" }}>
-              Join a gathering close to home or take a few days to explore together.
+              We’re building the community first. The trips will grow out of it.
             </p>
           </div>
 
@@ -103,15 +103,15 @@ export default function AboutPage() {
             <Link href="/events" className={styles.chapterCard}>
               <div className={`${styles.chapterPhoto} ${styles.imageFrame}`}>
                 <Image
-                  src={img("pages-about-chapter-01").src}
-                  alt={img("pages-about-chapter-01").alt}
+                  src={img("ss2-22-new-friends").src}
+                  alt={img("ss2-22-new-friends").alt}
                   fill
                   sizes="(max-width: 760px) 100vw, 45vw"
                   style={{ objectFit: "cover" }}
                 />
               </div>
               <div className={styles.chapterInfo}>
-                <span className={styles.chapterKicker}>Local gatherings</span>
+                <span className={styles.chapterKicker}>Now · Evenings in Ahmedabad</span>
                 <h3>It began with people.</h3>
                 <p>
                   Our first experiences centered on storytelling, conversation and bringing people together. The
@@ -132,13 +132,13 @@ export default function AboutPage() {
                 />
               </div>
               <div className={styles.chapterInfo}>
-                <span className={styles.chapterKicker}>Group trips</span>
-                <h3>Now, the world opens up.</h3>
+                <span className={styles.chapterKicker}>Next · Group trips</span>
+                <h3>Then we travel together.</h3>
                 <p>
-                  Our trips bring together beautiful places, shared adventures and a journey
-                  built around people as much as destinations.
+                  Short trips nearby come first, with people who have already met. Longer journeys come
+                  after that. No trip is open yet.
                 </p>
-                <span className="btnGhost">Explore journeys ↗</span>
+                <span className="btnGhost">About our trips ↗</span>
               </div>
             </Link>
           </div>
@@ -174,7 +174,7 @@ export default function AboutPage() {
         <div className={`container ${styles.aboutCtaInner}`}>
           <div>
             <p className="eyebrow">Your next chapter</p>
-            <h2 className="sectionTitle">The destination changes. The feeling stays with you.</h2>
+            <h2 className="sectionTitle">Come and meet us.</h2>
           </div>
           <Button href="/contact" variant="primary" inverted>
             Start a conversation ↗

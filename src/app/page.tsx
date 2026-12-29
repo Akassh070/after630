@@ -1,22 +1,20 @@
 import type { Metadata } from "next";
 import { UpcomingEvents } from "@/components/events/UpcomingEvents";
 import LastGathering from "@/components/events/LastGathering";
+import Announcement from "@/components/home/Announcement";
 import Hero from "@/components/home/Hero";
-import UpcomingTrips from "@/components/home/UpcomingTrips";
-import Manifesto from "@/components/home/Manifesto";
-import ExperienceGrid from "@/components/home/ExperienceGrid";
-import HowItWorks from "@/components/home/HowItWorks";
-import Story from "@/components/home/Story";
 import HomeFaq from "@/components/home/HomeFaq";
-import ClosingCta from "@/components/home/ClosingCta";
+import HowItWorks from "@/components/home/HowItWorks";
+import NextTrip from "@/components/home/NextTrip";
+import { siteCopy } from "@/content/site";
 import { getFeaturedTrips } from "@/lib/trips/repository";
 
 export const metadata: Metadata = {
   // The root page shares the layout's segment, so the title template doesn't
   // apply here: this string is the full <title>.
-  title: "Group Trips & Community Events in India — After630",
+  title: "Storytelling Evenings & Community Events in Ahmedabad — After630",
   description:
-    "Explore group trips, storytelling evenings and local gatherings across India with After630.",
+    "Meet new people in Ahmedabad over stories, games and chai. Come alone or with a friend. After630 hosts community evenings, with short group trips to follow.",
   alternates: { canonical: "/" },
 };
 
@@ -26,15 +24,13 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <UpcomingTrips trips={trips} />
-      <UpcomingEvents home />
       <LastGathering />
-      <Manifesto />
-      <ExperienceGrid />
+      <UpcomingEvents home />
       <HowItWorks />
-      <Story />
+      {/* Appears by itself once a trip is published. Until then, say what's planned. */}
+      <NextTrip trips={trips} />
+      <Announcement {...(trips[0]?.announcement ?? siteCopy.plan)} />
       <HomeFaq />
-      <ClosingCta />
     </>
   );
 }

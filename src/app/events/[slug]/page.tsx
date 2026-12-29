@@ -9,11 +9,12 @@ import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import StoryGame from "@/components/events/StoryGame";
 import EventGallery from "@/components/events/EventGallery";
 import EventVideo from "@/components/events/EventVideo";
+import UpcomingEventDetails from "@/components/events/UpcomingEventDetails";
 import { EventFacts, formatEventDay } from "@/components/events/UpcomingEvents";
 import styles from "@/components/events/events.module.css";
 import { breadcrumbSchema, eventSchema, faqSchema } from "@/lib/structured-data";
 import { siteConfig } from "@/lib/config";
-import { img, shareImage } from "@/lib/images";
+import { shareImage } from "@/lib/images";
 import { eventStatus, getEvent, publicEvents } from "@/lib/events/repository";
 import { buildEventEnquiryMessage, buildWaLink, getGreetingWaLink } from "@/lib/whatsapp";
 
@@ -44,7 +45,7 @@ export default async function EventPage({ params }: Props) {
   const recap = status === "Completed" ? event.recap : undefined;
   const whatsappHref = buildWaLink(siteConfig.whatsappNumber, buildEventEnquiryMessage(event.title));
   const enquiryButton = isUpcoming && (whatsappHref ? (
-    <Button href={whatsappHref} external aria-label="Enquire on WhatsApp (opens in a new tab)">
+    <Button href={whatsappHref} external variant="whatsapp" aria-label="Enquire on WhatsApp (opens in a new tab)">
       <WhatsAppIcon className={styles.whatsappIcon} />
       Enquire on WhatsApp
     </Button>
@@ -54,7 +55,7 @@ export default async function EventPage({ params }: Props) {
   // Once it's over: no booking, just the site's usual WhatsApp chat for the next one.
   const nextWaLink = getGreetingWaLink(siteConfig.whatsappNumber);
   const joinNextButton = status === "Completed" && (nextWaLink ? (
-    <Button href={nextWaLink} external aria-label="Join the next one on WhatsApp (opens in a new tab)">
+    <Button href={nextWaLink} external variant="whatsapp" aria-label="Join the next one on WhatsApp (opens in a new tab)">
       <WhatsAppIcon className={styles.whatsappIcon} />
       Join the next one
     </Button>
@@ -66,15 +67,20 @@ export default async function EventPage({ params }: Props) {
     { name: "Community & Events", path: "/events" },
     { name: event.title, path: `/events/${event.slug}` },
   ];
-  const gathering = img("pages-archive-01-gathering");
-  return <>
-    <JsonLd
+  const flowPhoto = event.recap?.highlights[1] ?? event.cover;
+  const jsonLd = <JsonLd
       data={[
         breadcrumbSchema(crumbs),
         ...[eventSchema(event)].filter((schema) => schema !== null),
         ...(event.faq.length > 0 ? [faqSchema(event.faq.map(([question, answer]) => ({ question, answer })))] : []),
       ]}
-    />
+    />;
+  if (event.details && status !== "Completed" && status !== "Cancelled") {
+    return <>{jsonLd}<UpcomingEventDetails event={event} details={event.details} /></>;
+  }
+
+  return <>
+    {jsonLd}
     <section className={`${styles.band} ${styles.soft}`}>
       <div className="container">
         <Breadcrumb items={crumbs.map(({ name, path }) => ({ label: name, href: path }))} />
@@ -140,7 +146,7 @@ export default async function EventPage({ params }: Props) {
       <div className={`container ${styles.split}`}>
         <div>
           <h2 className="sectionTitle">How the evening unfolds</h2>
-          <Image src={gathering.src} alt={gathering.alt} className={styles.photo} width={720} height={540} />
+          <Image src={flowPhoto.src} alt={flowPhoto.alt} className={styles.photo} width={720} height={540} />
         </div>
         <ol className={styles.steps}>{event.activities.map(([title, copy]) =>
           <li key={title}><h3 className={styles.stepTitle}>{title}</h3><p className="sectionText">{copy}</p></li>

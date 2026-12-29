@@ -1,6 +1,31 @@
 import { events, type CommunityEvent } from "@/content/events";
 
 export const publicEvents = events.filter(event => event.published);
+for (const event of publicEvents) {
+  const missing = missingDetails(event);
+  if (missing.length > 0) throw new Error(`Event "${event.slug}" can't be published yet. Missing: ${missing.join(", ")}.`);
+}
+
+/** What an upcoming event still needs, so nobody lands on a page with open questions. */
+export function missingDetails(event: CommunityEvent, now = Date.now()): string[] {
+  if (["Completed", "Cancelled"].includes(eventStatus(event, now))) return [];
+  const { details } = event;
+  const checks: [string, unknown][] = [
+    ["start time", event.startsAt?.includes("T")],
+    ["end time", event.endsAt?.includes("T")],
+    ["venue", event.venue],
+    ["price", event.priceINR !== undefined],
+    ["number of people (capacity)", event.capacity],
+    ["summary", details?.summary],
+    ["what's included", details?.included.length],
+    ["what's not included", details?.notIncluded.length],
+    ["plan with times", details?.plan.length],
+    ["good to know", details?.goodToKnow.length],
+    ["how to book", details?.booking.length],
+    ["refund rule", details?.refund],
+  ];
+  return checks.filter(([, present]) => !present).map(([name]) => name);
+}
 
 export function getEvent(slug: string) {
   return publicEvents.find(event => event.slug === slug);

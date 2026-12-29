@@ -6,7 +6,7 @@ test.describe("Explore Trips — search, filter, sort", () => {
     await page.getByLabel("Where would you like to go?").fill("Coast");
     await expect(page).toHaveURL(/[?&]q=Coast/, { timeout: 2000 });
     await expect(page.getByRole("heading", { name: /Postponed Test Trip/ })).toBeVisible();
-    await expect(page.getByText("15 Strangers & Stories")).toHaveCount(0);
+    await expect(page.getByText("[QA] Announced Test Trip")).toHaveCount(0);
   });
 
   test("duration filter + sort combine, and reload restores the same state", async ({ page }) => {

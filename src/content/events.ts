@@ -1,6 +1,23 @@
 import { img, video, type VideoSource } from "@/lib/images";
 
+/** What people need to know before they decide to come. Plain words, one short line each. */
+export type EventDetails = {
+  /** What the evening is, in one sentence. */
+  summary: string;
+  included: string[];
+  notIncluded: string[];
+  /** The evening in order. `time` as shown, e.g. "7:00 pm". */
+  plan: { time: string; title: string; text: string }[];
+  goodToKnow: string[];
+  /** From first message to confirmed seat, one step per line. */
+  booking: string[];
+  /** What happens to the money if someone cancels. */
+  refund: string;
+};
+
 export type CommunityEvent = {
+  /** Required while the event is upcoming: the build fails without it (lib/events/repository.ts). */
+  details?: EventDetails;
   id: string;
   slug: string;
   title: string;
@@ -21,6 +38,7 @@ export type CommunityEvent = {
   endsAt?: string;
   venue?: string;
   priceINR?: number;
+  /** About how many people come. */
   capacity?: number;
   /** Every ticket was taken. Shown next to the status, and stays true after the event. */
   soldOut?: boolean;

@@ -5,10 +5,10 @@ import { img, video } from "@/lib/images";
 // page's gallery grid; all of them rotate in the trip-card slideshows.
 const himachalPhotos = [
   img("himachal-village-trail"),
-  img("himachal-mountain-house-sign"),
-  img("himachal-stay-exterior"),
   img("himachal-traditional-house"),
   img("himachal-hillside-village"),
+  img("himachal-stay-exterior"),
+  img("himachal-mountain-house-sign"),
   img("himachal-log-wall-sign"),
 ];
 
@@ -30,12 +30,16 @@ export const realTrips: Trip[] = [
     category: "mountain",
     region: "north",
     tone: "Mountain group trip",
-    status: "dates-announced",
+    announcement: {
+      title: "This is our first trip.",
+      text: "We’ve spent evenings together in the city. Now we’re going to the mountains for the first time, and you can be in the first group.",
+    },
+    status: "draft",
     priceINR: 9999,
     duration: { days: 3, nights: 2 },
     blurb: "Three days in Sainj Valley, two nights near Raila. Follow village trails, share stories by the bonfire and settle in for Tamasha Night. Overnight travel from Delhi both ways.",
     description:
-      "Leave Delhi in the evening and wake up in the hills of Himachal. Over three days, walk the meadows above Raila, team up for challenges in Deohri and explore the trail towards Pundrik Lake. The first evening brings live music by the fire. On the second, we’ll watch Tamasha together.\n\nThe plan includes two nights near Raila plus two nights on the road. Ask us about accommodation and transport. The stops below may change with weather, road access and the pace of the group.",
+      "Leave Delhi in the evening and wake up in the hills of Himachal. Over three days, walk the meadows above Raila, team up for challenges in Deohri and explore the trail towards Pundrik Lake. The first evening brings live music by the fire. On the second, we’ll watch Tamasha together.\n\nThe plan includes two nights near Raila plus two nights on the road. The stops below may change with weather, road access and the pace of the group.",
     images: himachalPhotos.map((photo) => ({ ...photo, licensedForUse: true })),
     videos: [
       { ...video("himachal-sunset-dog"), caption: "Sunset from the meadow" },
@@ -45,6 +49,7 @@ export const realTrips: Trip[] = [
     itinerary: [
       {
         day: 0,
+        label: "Departure evening",
         title: "Overnight from Delhi to Raila",
         description: "We plan to leave Delhi at 6 pm. Joining in Chandigarh? Expect a pickup between midnight and 2 am the following morning. We’ll confirm the meeting points and times before departure.",
       },
@@ -65,23 +70,28 @@ export const realTrips: Trip[] = [
       },
       {
         day: 4,
+        label: "Return morning",
         title: "Morning arrival in Delhi",
         description: "We expect to reach Delhi in the morning. Wait for the confirmed arrival window before arranging onward travel.",
       },
     ],
     inclusions: [
-      "Two nights near Raila, subject to final stay confirmation.",
+      "Two nights near Raila.",
       "Three breakfasts and three dinners, including dinner before the return drive.",
-      "Planned group travel from Delhi and back, with local transfers. Vehicle and route to be confirmed.",
+      "Group travel from Delhi and back, with local transfers.",
     ],
     exclusions: [
       "Lunches, snacks, drinks and personal expenses.",
       "Entry, guide and activity fees unless listed in the final package.",
     ],
+    pending: [
+      "The exact stay and room arrangement.",
+      "Vehicle and route.",
+      "Return drop in Chandigarh.",
+    ],
     travelStay: [
-      { label: "Delhi", value: "Planned departure at 6 pm on Day 0, returning on the morning of Day 4." },
-      { label: "Chandigarh", value: "Pickup planned between midnight and 2 am on Day 1. A return drop is still to be confirmed." },
-      { label: "Stay", value: "Three days and two nights in the valley, plus two overnight journeys. The property and room arrangements will be confirmed later." },
+      { label: "Delhi", value: "Planned departure at 6 pm. You’re back in the morning, after the last overnight drive." },
+      { label: "Chandigarh", value: "Pickup planned between midnight and 2 am, the night we leave Delhi." },
     ],
     packing: [
       { label: "Warm layers", value: "Thermal wear, fleece or sweater, warm jacket, cap, gloves and warm socks." },
@@ -112,6 +122,7 @@ export const realTrips: Trip[] = [
         id: "sainj-2027-01-14",
         localDate: "2027-01-14",
         endDate: "2027-01-18",
+        note: "Leave Thursday evening, back Monday morning",
         status: "available",
         origins: [],
       },
@@ -119,11 +130,14 @@ export const realTrips: Trip[] = [
         id: "sainj-2027-01-22",
         localDate: "2027-01-22",
         endDate: "2027-01-26",
+        note: "Leave Friday evening, back Tuesday morning (Republic Day)",
         status: "available",
         origins: [],
       },
     ],
-    published: true,
+    // Not running: the January 2027 departures were called off (Dec 2026) to build
+    // the Ahmedabad community first. Kept as a starting point for a later trip.
+    published: false,
     featured: true,
   },
 ];

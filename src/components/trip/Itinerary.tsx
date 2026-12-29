@@ -6,27 +6,28 @@ import styles from "./trip.module.css";
 export default function Itinerary({ days, brochure }: { days: TripItineraryDay[]; brochure?: Trip["brochure"] }) {
   if (days.length === 0) return null;
 
+  // Open the first full day; travel legs carry a label instead of a day number.
+  const firstDay = days.find((day) => !day.label) ?? days[0];
   const items = days.map((day) => ({
     id: `day-${day.day}`,
     title: (
       <span className={styles.dayTrigger}>
-        <span className={styles.dayNumber}>{String(day.day).padStart(2, "0")}</span>
+        <span className={styles.dayNumber}>{day.label ? "→" : day.day}</span>
         <span>
-          <span className={styles.dayLabel}>Day {day.day}</span>
+          <span className={styles.dayLabel}>{day.label ?? `Day ${day.day}`}</span>
           <span className={styles.dayTitle}>{day.title}</span>
         </span>
       </span>
     ),
     content: <p style={{ margin: 0 }}>{day.description}</p>,
-    defaultOpen: day === days[0],
+    defaultOpen: day === firstDay,
   }));
 
   return (
     <section id="itinerary" className={styles.section}>
       <div className={styles.itineraryHead}>
         <div>
-          <p className="eyebrow">Day by day</p>
-          <h2>Every day, a new chapter.</h2>
+          <h2>What happens each day</h2>
         </div>
         <BrochureDownload brochure={brochure} variant="link" />
       </div>

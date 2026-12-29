@@ -10,11 +10,11 @@ test("Community uses the site's heading and body typography", async ({ page }) =
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/about");
     const pageTitle = await typography(page.getByRole("heading", { level: 1 }));
-    const sectionTitle = await typography(page.getByRole("heading", { name: "Two ways to meet." }));
+    const sectionTitle = await typography(page.getByRole("heading", { name: "First the city. Then the road." }));
     const sectionText = await typography(page.locator("main .sectionText").first());
 
     await page.goto("/");
-    expect(await typography(page.getByRole("heading", { name: "Upcoming community events" }))).toEqual(sectionTitle);
+    expect(await typography(page.getByRole("heading", { name: "The next evening", exact: true }))).toEqual(sectionTitle);
 
     for (const route of ["/events", "/events/strangers-and-stories-2"]) {
       await page.goto(route);
@@ -29,13 +29,12 @@ test("a completed, sold-out gathering: recap, no booking, and the way to the nex
   await page.goto("/");
   // Nothing upcoming: the homepage invites people to hear about the next one.
   const upcoming = page.locator("#upcoming-events");
-  await expect(upcoming.getByRole("heading", { name: "Next gathering coming soon" })).toBeVisible();
-  await expect(upcoming.getByRole("link", { name: /Get notified on WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/919800000000\?text=/);
+  await expect(upcoming.getByRole("heading", { name: "The next date isn’t fixed yet" })).toBeVisible();
+  await expect(upcoming.getByRole("link", { name: /Tell me about the next evening/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/919800000000\?text=/);
   await expect(upcoming.getByText("Strangers & Stories 2.0")).toHaveCount(0);
 
   const last = page.locator("#last-gathering");
-  await expect(last.getByRole("heading", { name: "Strangers & Stories 2.0" })).toBeVisible();
-  await expect(last.getByText("Sold out", { exact: true })).toBeVisible();
+  await expect(last.getByText(/They came to Strangers & Stories 2.0, our sold-out community evening in Ahmedabad/)).toBeVisible();
   await expect(last.locator("video")).toHaveCount(1);
   await expect(last.locator("ul img")).toHaveCount(4);
   await last.getByRole("link", { name: /See the photos & video/ }).click();
@@ -127,7 +126,7 @@ test("the completed event page offers WhatsApp for the next one, not a booking",
     await expect(popup).toHaveURL(/^https:\/\/wa\.me\/919800000000\?text=/);
     // The site's usual WhatsApp chat link, the same one as the floating button.
     expect(new URL(popup.url()).searchParams.get("text")).toBe(
-      "Hi After630! I'd like to know more about your upcoming trips and community events.",
+      "Hi After630! I'd like to know about your next community evening.",
     );
     await popup.close();
   }
@@ -140,7 +139,7 @@ test("mobile menu and dark theme carry through to event details", async ({ page 
   await page.getByRole("button", { name: "Toggle navigation menu" }).click();
   const menu = page.getByRole("navigation", { name: "Mobile navigation" });
   await menu.getByRole("button", { name: /dark mode/i }).click();
-  await menu.getByRole("link", { name: "Community & Events" }).click();
+  await menu.getByRole("link", { name: "Community" }).click();
   await expect(menu).toBeHidden();
   await page.locator("#past-experiences").getByRole("link", { name: /See the photos & video/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
