@@ -38,7 +38,7 @@ async function payOnline(customer: Page, path: string, name: string, phone: stri
 }
 
 test("nothing opens without a login", async ({ request }) => {
-  for (const path of ["/admin", "/admin/bookings", "/admin/bookings/new", "/admin/guests", "/admin/interested", "/admin/events", "/admin/events/stories-2", "/admin/trips", "/admin/trips/15-strangers-and-stories", "/admin/photos", "/admin/settings"]) {
+  for (const path of ["/admin", "/admin/bookings", "/admin/bookings/new", "/admin/guests", "/admin/interested", "/admin/events", "/admin/events/stories-2", "/admin/trips", "/admin/trips/15-strangers-and-stories", "/admin/website", "/admin/photos", "/admin/settings"]) {
     await page.goto(path);
     await expect(page).toHaveURL("/admin/login");
   }
@@ -390,10 +390,71 @@ test("cancelling one date leaves the other open, and the booked one stays in the
   await expect(page.getByText("₹4,500: on its way")).toBeVisible();
 });
 
+test("the website's text: preview first, then on every page, and back again", async ({ request }) => {
+  const html = async (path: string) => (await request.get(path)).text();
+  await page.goto("/admin/website");
+  await expect(page.getByRole("button", { name: "Published" })).toBeDisabled();
+  await page.getByLabel("Show it on the homepage").check();
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("link", { name: "The announcement needs a title and a text, or turn it off." })).toBeVisible();
+  await page.getByLabel("Announcement title").fill("A new place this month");
+  await page.getByLabel("Announcement text").fill("The address is on the event page.");
+  // The tests set a number on the server, and that one wins.
+  await expect(page.getByLabel("WhatsApp number")).toBeDisabled();
+  await page.getByLabel("Instagram", { exact: true }).fill("@panel.test");
+  await page.getByLabel("Line in the footer").fill("Our new footer line.");
+  await page.getByLabel("Main title").fill("Our new story title.");
+
+  await page.getByText(/^Community Evenings \(/).click();
+  const evenings = page.getByRole("group", { name: "Community Evenings", exact: true });
+  await evenings.getByRole("button", { name: "Add question" }).click();
+  await evenings.getByPlaceholder("Question").last().fill("Is there parking?");
+  await evenings.getByPlaceholder("Answer").last().fill("Ask us on WhatsApp.");
+  // The age rule repeats the Terms.
+  await expect(evenings.getByText("Is there an age limit?")).toBeVisible();
+  await expect(evenings.getByRole("button", { name: /^Remove .* question 8$/ })).toBeDisabled();
+  const home = page.getByRole("group", { name: "Questions on the homepage" });
+  await home.getByRole("button", { name: "Add homepage question" }).click();
+  await home.getByRole("combobox").last().selectOption("Is there parking?");
+  await saved();
+
+  const [preview] = await Promise.all([page.context().waitForEvent("page"), page.getByRole("button", { name: "Preview" }).click()]);
+  await expect(preview.getByRole("heading", { name: "A new place this month" })).toBeVisible();
+  await expect(preview.getByRole("button", { name: "Is there parking?" })).toBeVisible();
+  const tabs = preview.getByRole("navigation", { name: "Preview" });
+  for (const [name, heading] of [["Community", "Storytelling evenings in Ahmedabad"], ["Our Story", "Our new story title."], ["FAQs", "Before you come"], ["Contact", "Questions? Just ask."]]) {
+    await tabs.getByRole("link", { name }).click();
+    await expect(preview.getByRole("heading", { level: 1 })).toHaveText(heading);
+  }
+  await expect(preview.getByRole("heading", { name: "Instagram · @panel.test" })).toBeVisible();
+  await preview.close();
+  // Someone else's page never shows the draft.
+  expect(await html("/")).not.toContain("A new place this month");
+  expect(await html("/contact")).not.toContain("@panel.test");
+
+  await page.getByRole("button", { name: "Publish changes" }).click();
+  await expect(page.getByRole("button", { name: "Published" })).toBeVisible();
+  const homepage = await html("/");
+  for (const words of ["A new place this month", "Is there parking?", "Our new footer line.", "https://www.instagram.com/panel.test"]) expect(homepage).toContain(words);
+  expect(homepage).not.toContain("instagram.com/after630club");
+  expect(await html("/faq")).toContain("Is there parking?");
+  expect(await html("/about")).toContain("Our new story title.");
+  expect(await html("/llms.txt")).toContain("https://www.instagram.com/panel.test");
+
+  await page.getByText("Earlier versions").click();
+  await page.getByRole("button", { name: "Use this version" }).last().click();
+  await expect(page.getByLabel("Line in the footer")).toHaveValue("A community built around shared experiences.");
+  await page.getByRole("button", { name: "Publish changes" }).click();
+  await expect(page.getByRole("button", { name: "Published" })).toBeVisible();
+  const back = await html("/");
+  expect(back).toContain("instagram.com/after630club");
+  expect(back).not.toContain("Is there parking?");
+});
+
 for (const [name, size] of [["phone", { width: 360, height: 740 }], ["laptop", { width: 1280, height: 800 }]] as const) {
   test(`every admin page is accessible and fits on a ${name}`, async () => {
     await page.setViewportSize(size);
-    for (const path of [editorUrl, "/admin/bookings", `/admin/bookings?item=${ITEM}`, bookingUrl, "/admin/bookings/new", `/admin/guests?item=${ITEM}`, "/admin/interested", "/admin/trips", tripUrl, "/admin/events", "/admin/photos", "/admin/settings"]) {
+    for (const path of [editorUrl, "/admin/bookings", `/admin/bookings?item=${ITEM}`, bookingUrl, "/admin/bookings/new", `/admin/guests?item=${ITEM}`, "/admin/interested", "/admin/trips", tripUrl, "/admin/events", "/admin/website", "/admin/photos", "/admin/settings"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBe(0);
@@ -431,7 +492,7 @@ test("a photo in use can't be deleted, and logout ends the session", async () =>
   await page.goto("/admin/photos");
   await page.getByRole("button", { name: /Photo without a description/ }).click();
   await page.getByRole("button", { name: "Delete" }).click();
-  await expect(page.getByText("An event uses this")).toBeVisible();
+  await expect(page.getByText("The website uses this")).toBeVisible();
   await page.goto("/admin/settings");
   await expect(page.getByText(`Published "${TITLE}"`).first()).toBeVisible();
   const [session] = (await page.context().cookies()).filter(({ name }) => name === "a630_admin");

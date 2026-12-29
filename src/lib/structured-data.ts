@@ -16,7 +16,7 @@ import { eventStatus } from "@/lib/events/status";
 
 const ORG_ID = `${siteConfig.siteUrl}/#organization`;
 
-export function organizationSchema() {
+export function organizationSchema({ whatsappNumber, instagramUrl }: { whatsappNumber: string | null; instagramUrl: string | null }) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -26,13 +26,13 @@ export function organizationSchema() {
     url: siteConfig.siteUrl,
     logo: `${siteConfig.siteUrl}/brand/after630-og-square.png`,
     description: "A community in Ahmedabad, India, bringing people together through storytelling evenings and local events.",
-    ...(siteConfig.instagramUrl ? { sameAs: [siteConfig.instagramUrl] } : {}),
-    ...(siteConfig.whatsappNumber
+    ...(instagramUrl ? { sameAs: [instagramUrl] } : {}),
+    ...(whatsappNumber
       ? {
           contactPoint: {
             "@type": "ContactPoint",
             contactType: "customer service",
-            telephone: `+${siteConfig.whatsappNumber}`,
+            telephone: `+${whatsappNumber}`,
           },
         }
       : {}),

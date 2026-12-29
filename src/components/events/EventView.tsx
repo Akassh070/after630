@@ -6,7 +6,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import type { CommunityEvent } from "@/content/events";
 import { breadcrumbSchema, eventSchema, faqSchema } from "@/lib/structured-data";
-import { siteConfig } from "@/lib/config";
+import { getSite } from "@/lib/site/repository";
 import { eventStatus, eventWord } from "@/lib/events/status";
 import { buildEventEnquiryMessage, buildWaLink, getGreetingWaLink } from "@/lib/whatsapp";
 import EventGallery from "./EventGallery";
@@ -17,12 +17,13 @@ import { EventFacts, formatEventDay } from "./UpcomingEvents";
 import styles from "./events.module.css";
 
 /** One event's page: what's coming, or how it went. The admin panel's preview shows the same thing. */
-export default function EventView({ event }: { event: CommunityEvent }) {
+export default async function EventView({ event }: { event: CommunityEvent }) {
+  const { whatsappNumber } = await getSite();
   const word = eventWord(event);
   const status = eventStatus(event);
   const isUpcoming = status === "Coming soon";
   const recap = status === "Completed" ? event.recap : undefined;
-  const whatsappHref = buildWaLink(siteConfig.whatsappNumber, buildEventEnquiryMessage(event.title));
+  const whatsappHref = buildWaLink(whatsappNumber, buildEventEnquiryMessage(event.title));
   const enquiryButton = isUpcoming && (whatsappHref ? (
     <Button href={whatsappHref} external variant="whatsapp" aria-label="Enquire on WhatsApp (opens in a new tab)">
       <WhatsAppIcon className={styles.whatsappIcon} />
@@ -32,7 +33,7 @@ export default function EventView({ event }: { event: CommunityEvent }) {
     <Button href="/contact">Contact After630</Button>
   ));
   // Once it's over: no booking, just the site's usual WhatsApp chat for the next one.
-  const nextWaLink = getGreetingWaLink(siteConfig.whatsappNumber);
+  const nextWaLink = getGreetingWaLink(whatsappNumber);
   const joinNextButton = status === "Completed" && (nextWaLink ? (
     <Button href={nextWaLink} external variant="whatsapp" aria-label="Join the next one on WhatsApp (opens in a new tab)">
       <WhatsAppIcon className={styles.whatsappIcon} />

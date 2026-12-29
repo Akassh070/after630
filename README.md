@@ -125,7 +125,8 @@ tests/
 ## Admin panel (`/admin`)
 
 Create, edit, preview, publish and cancel events and trips, upload photos and
-videos, and handle bookings and refunds, without touching code. It needs
+videos, change the website's text, FAQ, WhatsApp number and Instagram, and handle
+bookings and refunds, without touching code. It needs
 `MONGODB_URI`, `MONGODB_DB` and the `CLOUDINARY_*` keys. The full list:
 [docs/ADMIN_PANEL_PLAN.md](docs/ADMIN_PANEL_PLAN.md).
 
@@ -135,9 +136,10 @@ videos, and handle bookings and refunds, without touching code. It needs
 npm run admin:password
 ```
 
-The first time the panel is opened, it copies the events and trips
-from `src/content/events.ts` and `src/content/trips.ts` into the database. From
-then on they are edited in the panel, and changes to those files do nothing.
+The first time the panel is opened, it copies the events, trips and
+text from `src/content/` into the database. From
+then on they are edited in the panel, and changes to those files do nothing (except
+the refund and age answers in `faq.ts`, which always come from the code).
 
 `npm run build` reads the events and trips, so the database must be reachable from the
 machine that builds (MongoDB Atlas → Network Access). After that, pages already

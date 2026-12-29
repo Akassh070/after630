@@ -28,7 +28,7 @@ export default function MediaLibrary({ first }: { first: Media[] }) {
     setBusy(true);
     const result = await removeMedia(media.publicId).catch(() => ({ ok: false, reason: "failed" as const }));
     setBusy(false);
-    if (!result.ok) return setMessage(result.reason === "in_use" ? "An event uses this, now or in an earlier version, so it can’t be deleted." : "That didn’t work. Try again.");
+    if (!result.ok) return setMessage(result.reason === "in_use" ? "The website uses this, now or in an earlier version, so it can’t be deleted." : "That didn’t work. Try again.");
     setItems(items.filter((item) => item.publicId !== media.publicId));
     setOpen(null);
   }

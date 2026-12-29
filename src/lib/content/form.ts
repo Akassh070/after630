@@ -56,3 +56,6 @@ export const isSlug = (slug: string) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug);
 export function slugFrom(title: string): string {
   return title.toLowerCase().replace(/&/g, " and ").normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
 }
+
+/** For a new row that needs its own ID, made in the browser. */
+export const newRowId = () => `p${Math.random().toString(36).slice(2, 12)}`;

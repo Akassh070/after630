@@ -1,13 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { siteCopy } from "@/content/site";
-import { instagramHandle, siteConfig } from "@/lib/config";
+import { instagramHandle } from "@/lib/config";
+import { getLiveSite } from "@/lib/site/repository";
 import { formatWhatsappDisplay, getGreetingWaLink } from "@/lib/whatsapp";
 import { getOpenTrips } from "@/lib/trips/repository";
 import styles from "./SiteFooter.module.css";
 
 export default async function SiteFooter() {
-  const waLink = getGreetingWaLink(siteConfig.whatsappNumber);
+  const { whatsappNumber, instagramUrl, tagline } = await getLiveSite();
+  const waLink = getGreetingWaLink(whatsappNumber);
   const showTrips = (await getOpenTrips()).length > 0;
   return (
     <footer className={styles.footer}>
@@ -22,18 +24,18 @@ export default async function SiteFooter() {
               sizes="160px"
               className={styles.brand}
             />
-            <p className={styles.tagline}>{siteCopy.tagline}</p>
+            <p className={styles.tagline}>{tagline}</p>
             <div className={styles.social}>
-              {waLink && siteConfig.whatsappNumber && (
+              {waLink && whatsappNumber && (
                 <a href={waLink} target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
                   <span className={styles.contactLabel}>WhatsApp</span>
-                  {formatWhatsappDisplay(siteConfig.whatsappNumber)}
+                  {formatWhatsappDisplay(whatsappNumber)}
                 </a>
               )}
-              {siteConfig.instagramUrl && (
-                <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
+              {instagramUrl && (
+                <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
                   <span className={styles.contactLabel}>Instagram</span>
-                  {instagramHandle(siteConfig.instagramUrl)}
+                  {instagramHandle(instagramUrl)}
                 </a>
               )}
             </div>

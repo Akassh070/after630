@@ -4,7 +4,7 @@ import Button from "@/components/ui/Button";
 import { EventCard, UpcomingEvents } from "@/components/events/UpcomingEvents";
 import styles from "@/components/events/events.module.css";
 import { img, shareImage } from "@/lib/images";
-import { siteConfig } from "@/lib/config";
+import { getSite } from "@/lib/site/repository";
 import { getPublicEvents } from "@/lib/events/repository";
 import { eventStatus, lastGathering } from "@/lib/events/status";
 
@@ -22,15 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** The plan of Strangers & Stories 2.0, in short. */
-const steps = [
-  ["Break the ice", "Make up a name, a job and one surprising detail. Then introduce that person to the room."],
-  ["Get your group", "Draw a chit. People whose chits match yours are your team."],
-  ["Write a story and perform it", "Your team gets a travel situation and a mood. You make up a short story and perform it together."],
-  ["Share real stories", "Then the talk turns to real life: a person, a book or a journey that changed something for you."],
-];
-
 export default async function EventsPage() {
+  const { events: words, instagramUrl } = await getSite();
+  const { first } = words;
   const latest = await latestPhoto();
   const past = (await getPublicEvents()).filter(event => eventStatus(event) === "Completed");
   return <>
@@ -49,12 +43,14 @@ export default async function EventsPage() {
       <div className={`container ${styles.split}`}>
         <div>
           <h2 className="sectionTitle">What happens in an evening</h2>
-          <p className="sectionText">This was the plan at Strangers &amp; Stories 2.0. Each evening may be a little different.</p>
+          <p className="sectionText">{words.planNote}</p>
           <p className="sectionText">This is not a dating event. Nobody is matched up.</p>
-          <h3 className={styles.stepTitle}>What we want to do next</h3>
-          <p className="sectionText">Social meetups, where you meet someone new over one good question. We haven’t held one yet.</p>
+          {words.next && <>
+            <h3 className={styles.stepTitle}>What we want to do next</h3>
+            <p className="sectionText">{words.next}</p>
+          </>}
         </div>
-        <ol className={styles.steps}>{steps.map(([title, copy]) =>
+        <ol className={styles.steps}>{words.steps.map(([title, copy]) =>
           <li key={title}><h3 className={styles.stepTitle}>{title}</h3><p className="sectionText">{copy}</p></li>
         )}</ol>
       </div>
@@ -66,21 +62,21 @@ export default async function EventsPage() {
         {past.map(event => <EventCard event={event} key={event.id} />)}
         <div className={styles.split}>
           <div>
-            <Image src={gathering.src} alt={gathering.alt} className={styles.photo} width={720} height={540} />
-            <small className={styles.caption}>Illustration of a community gathering</small>
+            <Image src={first.photo.src} alt={first.photo.alt} className={styles.photo} style={{ objectPosition: first.photo.position }} width={720} height={540} />
+            {first.caption && <small className={styles.caption}>{first.caption}</small>}
           </div>
           <div>
-            <h3 className={styles.cardTitle}>Strangers &amp; Stories 1.0</h3>
-            <p className="sectionText">Our first evening. Strangers sat together to share stories and talk.</p>
+            <h3 className={styles.cardTitle}>{first.title}</h3>
+            <p className="sectionText">{first.text}</p>
           </div>
         </div>
       </div>
     </section>
-    {siteConfig.instagramUrl && <section className={`${styles.night} ${styles.center}`}>
+    {instagramUrl && <section className={`${styles.night} ${styles.center}`}>
       <div className="container">
         <h2 className="sectionTitle">Hear about the next evening</h2>
         <p className="sectionText">We share new dates and photos on Instagram.</p>
-        <Button href={siteConfig.instagramUrl} external inverted>Follow After630 ↗</Button>
+        <Button href={instagramUrl} external inverted>Follow After630 ↗</Button>
       </div>
     </section>}
   </>;

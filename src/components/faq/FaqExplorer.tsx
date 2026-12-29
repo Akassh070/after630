@@ -3,21 +3,23 @@
 import { useMemo, useState } from "react";
 import Accordion from "@/components/ui/Accordion";
 import Button from "@/components/ui/Button";
-import { faqCategories, faqItems, type FaqCategory } from "@/content/faq";
+import type { FaqCategory } from "@/content/faq";
+import type { Question } from "@/lib/site/types";
 import styles from "@/components/secondary/secondary.module.css";
 
-export default function FaqExplorer() {
+export default function FaqExplorer({ faq }: { faq: Question[] }) {
+  const categories = [...new Set(faq.map((item) => item.category))];
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<FaqCategory | "all">("all");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return faqItems.filter((item) => {
+    return faq.filter((item) => {
       if (category !== "all" && item.category !== category) return false;
       if (!q) return true;
       return `${item.question} ${item.answer}`.toLowerCase().includes(q);
     });
-  }, [query, category]);
+  }, [faq, query, category]);
 
   const accordionItems = filtered.map((item, index) => ({
     id: `faq-${item.category}-${index}`,
@@ -32,7 +34,7 @@ export default function FaqExplorer() {
           <button type="button" className={`${styles.faqChip} ${category === "all" ? styles.selected : ""}`} onClick={() => setCategory("all")}>
             All
           </button>
-          {faqCategories.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat}
               type="button"

@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { duplicate } from "@/app/admin/actions";
 import Button from "@/components/ui/Button";
-import type { ContentKind } from "@/lib/admin/stores";
+import type { ListedKind } from "@/lib/admin/stores";
 import type { Issue } from "@/lib/content/form";
 import type { Draft, DraftProps } from "./useDraft";
 import styles from "./admin.module.css";
@@ -41,7 +41,7 @@ export const Issues = ({ issues }: { issues: Issue[] }) => issues.length > 0 && 
 );
 
 /** Copy, cancel, take off the website, archive, delete, and earlier versions. */
-export function MoreActions<T extends Base>({ kind, draft, word, canCancel, props }: Common & { kind: ContentKind; draft: Draft<T>; canCancel: boolean }) {
+export function MoreActions<T extends Base>({ kind, draft, word, canCancel, props }: Common & { kind: ListedKind; draft: Draft<T>; canCancel: boolean }) {
   const [copied, setCopied] = useState(false);
   const { id, liveSlug, archived, wasPublished, previewKey, bookings } = props;
   const { busy, save, step } = draft;

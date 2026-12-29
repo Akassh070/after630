@@ -1,14 +1,6 @@
+/** Technical settings and the footer's links. The words, number and Instagram are in the admin panel (starting text: site-text.ts). */
 export const siteCopy = {
   brand: "after630",
-  /**
-   * Official After630 WhatsApp Business number (supplied by the owner), digits
-   * only: country code + number. NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER can
-   * override it (e.g. a test number), but the site never depends on that env
-   * var being set on the host to have working WhatsApp links.
-   */
-  whatsappNumber: "917016617715",
-  /** Official After630 Instagram profile (supplied by the owner). NEXT_PUBLIC_INSTAGRAM_URL can override it. */
-  instagramUrl: "https://www.instagram.com/after630club",
   /**
    * Cloudinary cloud name that hosts every site photo. Public by design (it's
    * in every image URL), so it lives here and the site builds without any env
@@ -49,15 +41,6 @@ export const siteCopy = {
    * NEXT_PUBLIC_GA_MEASUREMENT_ID can override it.
    */
   googleAnalyticsId: "",
-  tagline: "A community built around shared experiences.",
-  /**
-   * What comes next, shown on the homepage and /trips while no trip is open.
-   * Keep it free of dates and places until they're real.
-   */
-  plan: {
-    title: "First the city. Then the road.",
-    text: "We meet in Ahmedabad first. Next come short trips nearby, so you can travel with people you already know. Longer journeys come after that.",
-  },
   footerColumns: [
     {
       heading: "Explore",

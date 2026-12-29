@@ -8,7 +8,7 @@ import OpenBookings from "@/components/booking/OpenBookings";
 import Gallery from "@/components/trip/Gallery";
 import trip from "@/components/trip/trip.module.css";
 import type { CommunityEvent, EventDetails } from "@/content/events";
-import { siteConfig } from "@/lib/config";
+import { getSite } from "@/lib/site/repository";
 import { getPublicEvents } from "@/lib/events/repository";
 import { eventStatus, eventWord, lastGathering } from "@/lib/events/status";
 import { eventItem } from "@/lib/payments/items";
@@ -26,7 +26,7 @@ export default async function UpcomingEventDetails({ event, details }: { event: 
   const status = eventStatus(event);
   const word = eventWord(event);
   const isOpen = status === "Coming soon";
-  const waLink = buildWaLink(siteConfig.whatsappNumber, buildEventEnquiryMessage(event.title));
+  const waLink = buildWaLink((await getSite()).whatsappNumber, buildEventEnquiryMessage(event.title));
   const payable = isOpen ? eventItem(event) : null;
   const last = lastGathering(await getPublicEvents());
   const recap = last?.recap;

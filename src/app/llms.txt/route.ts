@@ -1,6 +1,5 @@
 import { siteConfig } from "@/lib/config";
-import { siteCopy } from "@/content/site";
-import { faqItems } from "@/content/faq";
+import { getSite } from "@/lib/site/repository";
 import { getOpenTrips } from "@/lib/trips/repository";
 import { formatPriceINR, getStartingPriceINR, getTripDepartureLabels } from "@/lib/trips/availability";
 import { getPublicEvents } from "@/lib/events/repository";
@@ -16,6 +15,7 @@ export const revalidate = 600;
 
 export async function GET() {
   const base = siteConfig.siteUrl;
+  const { plan, faq, whatsappNumber, instagramUrl } = await getSite();
   const trips = await getOpenTrips();
   const events = upcomingEvents(await getPublicEvents());
 
@@ -33,7 +33,7 @@ export async function GET() {
             .join(" · ");
           return `- [${trip.title}](${base}/trips/${trip.slug}): ${facts}. ${trip.blurb}`;
         })
-      : ["- No trip is open right now. " + siteCopy.plan.text]),
+      : ["- No trip is open right now. " + plan.text]),
     "",
     "## Upcoming community events",
     ...(events.length > 0
@@ -54,10 +54,10 @@ export async function GET() {
     `- [Cancellation & refunds](${base}/cancellation-refunds)`,
     "",
     "## Frequently asked questions",
-    ...faqItems.flatMap(({ question, answer }) => [`### ${question}`, answer, ""]),
+    ...faq.flatMap(({ question, answer }) => [`### ${question}`, answer, ""]),
     "## Contact",
-    ...(siteConfig.whatsappNumber ? [`- WhatsApp: https://wa.me/${siteConfig.whatsappNumber}`] : []),
-    ...(siteConfig.instagramUrl ? [`- Instagram: ${siteConfig.instagramUrl}`] : []),
+    ...(whatsappNumber ? [`- WhatsApp: https://wa.me/${whatsappNumber}`] : []),
+    ...(instagramUrl ? [`- Instagram: ${instagramUrl}`] : []),
     "",
   ];
 

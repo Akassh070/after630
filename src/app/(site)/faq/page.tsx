@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import Button from "@/components/ui/Button";
-import { siteConfig } from "@/lib/config";
+import { getSite } from "@/lib/site/repository";
 import { getGreetingWaLink } from "@/lib/whatsapp";
 import FaqExplorer from "@/components/faq/FaqExplorer";
 import JsonLd from "@/components/seo/JsonLd";
-import { faqItems } from "@/content/faq";
 import { breadcrumbSchema, faqSchema } from "@/lib/structured-data";
 import styles from "@/components/secondary/secondary.module.css";
 
@@ -16,13 +15,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/faq" },
 };
 
-export default function FaqPage() {
-  const waLink = getGreetingWaLink(siteConfig.whatsappNumber);
+export default async function FaqPage() {
+  const { whatsappNumber, faq } = await getSite();
+  const waLink = getGreetingWaLink(whatsappNumber);
   return (
     <>
       <JsonLd
         data={[
-          faqSchema(faqItems),
+          faqSchema(faq),
           breadcrumbSchema([
             { name: "Home", path: "/" },
             { name: "FAQs", path: "/faq" },
@@ -38,7 +38,7 @@ export default function FaqPage() {
           </p>
         </div>
       </section>
-      <FaqExplorer />
+      <FaqExplorer faq={faq} />
       <section className={styles.faqBottomCta}>
         <div className="container">
           <h2 className="sectionTitle">Didn’t find your answer?</h2>

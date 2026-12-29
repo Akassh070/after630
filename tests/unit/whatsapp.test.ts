@@ -127,8 +127,10 @@ describe("site WhatsApp number helpers", () => {
 
 describe("Instagram profile", () => {
   it("uses the official profile and shows its handle", async () => {
-    const { siteConfig, instagramHandle } = await import("@/lib/config");
-    expect(siteConfig.instagramUrl).toBe("https://www.instagram.com/after630club");
-    expect(instagramHandle(siteConfig.instagramUrl!)).toBe("@after630club");
+    const { instagramFrom, instagramHandle } = await import("@/lib/config");
+    const { siteText } = await import("@/content/site-text");
+    expect(siteText.instagramUrl).toBe("https://www.instagram.com/after630club");
+    expect(instagramHandle(instagramFrom(siteText.instagramUrl)!)).toBe("@after630club");
+    expect(instagramFrom("https://evil.example/after630club")).toBeNull();
   });
 });

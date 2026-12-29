@@ -7,7 +7,7 @@ import ThemeToggle from "@/components/theme/ThemeToggle";
 import type { Role } from "@/lib/admin/users";
 import styles from "./admin.module.css";
 
-const LINKS = [["/admin/bookings", "Bookings"], ["/admin/guests", "Guest list"], ["/admin/events", "Events"], ["/admin/trips", "Trips"], ["/admin/photos", "Photos"], ["/admin/settings", "Settings"]];
+const LINKS = [["/admin/bookings", "Bookings"], ["/admin/guests", "Guest list"], ["/admin/events", "Events"], ["/admin/trips", "Trips"], ["/admin/website", "Website"], ["/admin/photos", "Photos"], ["/admin/settings", "Settings"]];
 
 export default function AdminNav({ role }: { role: Role }) {
   const pathname = usePathname();
@@ -18,7 +18,7 @@ export default function AdminNav({ role }: { role: Role }) {
       </nav>
       <div>
         <ThemeToggle />
-        <a href="/" target="_blank" rel="noopener">Website ↗</a>
+        <a href="/" target="_blank" rel="noopener">Open website ↗</a>
         <form action={logout}><button type="submit">Log out</button></form>
       </div>
     </header>

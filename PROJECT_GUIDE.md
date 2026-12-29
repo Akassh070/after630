@@ -116,15 +116,16 @@ src/
     legal/     LegalPage: renders LegalPageContent, shows a draft notice until approved
     analytics/ MetaPixel (client), TrackViewContent (client)
     secondary/ secondary.module.css: shared styles for about/contact/faq/legal/404
-  content/                     ALL copy and data (edit these to change what the site says)
-    site.ts                    siteCopy: WhatsApp number, Instagram, Cloudinary cloud, site URL,
-                               allowIndexing, metaPixelId, tagline, footer columns
+  content/                     Starting content and settings (day to day, the words are edited in /admin)
+    site.ts                    siteCopy: technical settings (Cloudinary cloud, site URL, allowIndexing,
+                               metaPixelId) and the footer's links
+    site-text.ts               starting website text, number and Instagram for an empty database, then unused
     nav.ts                     primaryNav (one nav set used site-wide)
     trips.ts                   realTrips: starting trips for an empty database, then unused
     trips.qa.ts                qaTrips: fictional fixtures, only when AFTER630_TRIP_SOURCE=qa
     events.qa.ts               fictional paid events, only when AFTER630_TRIP_SOURCE=qa
     images.ts                  imageManifest: every Cloudinary photo (key → publicId, alt, sourceUrl)
-    faq.ts                     site FAQ, in the order shown (Community Evenings, Booking & Payments, Cancellations, Trips, During the Trip)
+    faq.ts                     starting FAQ. Answers with a `rule` always come from here, not from the panel
     legal/                     privacy.ts, terms.ts, cancellation.ts (+ types.ts: LegalPageContent)
   lib/
     config.ts                  siteConfig: validated config (env override → site.ts default)
@@ -153,7 +154,7 @@ README.md, docs/DIGITALOCEAN_GUIDE.md          human docs
 
 | Route | File | What it shows |
 |---|---|---|
-| `/` | `app/page.tsx` | In order: Hero (story chits from the event's `game`, no photo; next event or WhatsApp button, next trip), LastGathering, NotDating, UpcomingEvents (event card, or "The next date isn't fixed yet"), NextTrip (when a trip is published; dates link to `/trips/<slug>?departure=<id>`) or TravelPlan (`siteCopy.plan` and a WhatsApp button, with no trip), HowItWorks (its steps follow the next event: pay online, WhatsApp, or no date yet), Announcement (only with `Trip.announcement`), HomeFaq (`homeFaqItems`, picked from the FAQs). |
+| `/` | `app/page.tsx` | In order: Hero, then the announcement if it's on. Hero (story chits from the event's `game`, no photo; next event or WhatsApp button, next trip), LastGathering, NotDating, UpcomingEvents (event card, or "The next date isn't fixed yet"), NextTrip (when a trip is published; dates link to `/trips/<slug>?departure=<id>`) or TravelPlan (`plan` from the website text and a WhatsApp button, with no trip), HowItWorks (its steps follow the next event: pay online, WhatsApp, or no date yet), Announcement (only with `Trip.announcement`), HomeFaq (`homeFaq`, chosen in the panel). |
 | `/trips` | `app/trips/page.tsx` | TripsHero, then TripsPlan when no trip is open, or TripExplorer: search, category chips, duration/region/month filters, sort, active-filter chips, empty state, mobile filter sheet. **All filter state is in the URL query.** |
 | `/trips/[slug]` | `app/trips/[slug]/page.tsx` | TripHeader, Gallery, **EnquirySection** (straight after the photos on phones, right column on desktop, plus a mobile sticky bar), section subnav (lists only sections that have data), Overview, Itinerary, Inclusions, RealMoments, Logistics, TripCommunity and Refunds (only while the trip is open), TripFaq, RelatedTrips, EndCta (only when it isn't open). `?departure=<id>` preselects a date. An unknown slug calls `notFound()`. The page is static via `generateStaticParams`. |
 | `/about` | `app/about/page.tsx` | "Our Story": who the evenings are for, city first then trips, what to expect |
@@ -278,7 +279,7 @@ date range when `endDate` is set), `getTripDepartureLabel`,
 - `formatWhatsappDisplay("917016617715")` → `"+91 70166 17715"`
 - `WhatsAppFloat` appears on every page. On phone-sized trip detail pages it
   hides itself so it doesn't cover the sticky enquiry bar.
-- Official number: `917016617715` in `content/site.ts`.
+- Official number: `917016617715`, edited in the panel under Website. Read it with `getSite()`.
 
 ---
 
@@ -292,8 +293,8 @@ Each value comes from an optional env var if set, otherwise from the default in
 | `siteConfig` key | Env override | Default / validation |
 |---|---|---|
 | `siteUrl` | `NEXT_PUBLIC_SITE_URL` | `https://after630.club` (trailing `/` stripped) |
-| `whatsappNumber` | `NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER` | `917016617715`. Digits only, 10–15 long, otherwise `null` |
-| `instagramUrl` | `NEXT_PUBLIC_INSTAGRAM_URL` | `https://www.instagram.com/after630club`. Must be an https instagram.com URL, otherwise `null` |
+| (`getSite().whatsappNumber`) | `NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER` | From the admin panel. Digits only, 10–15 long, otherwise `null` |
+| (`getSite().instagramUrl`) | `NEXT_PUBLIC_INSTAGRAM_URL` | From the admin panel. Must be an https instagram.com URL, otherwise `null` |
 | `tripSource` | `AFTER630_TRIP_SOURCE` | `live`. `qa` adds the test fixtures |
 | `allowIndexing` | `NEXT_PUBLIC_ALLOW_INDEXING` (`true`/`false`) | `true` |
 | `legalApproved` | `NEXT_PUBLIC_LEGAL_APPROVED` | `false` (only the exact string `"true"` turns it on) |
@@ -444,8 +445,16 @@ title, description and canonical. Reuse `secondary.module.css` and
 `content/nav.ts` or `siteCopy.footerColumns` if it should be linked, and to
 the e2e route lists (accessibility and responsive).
 
-**Change site-wide contact or SEO settings.** Edit `src/content/site.ts`
-(number, Instagram, domain, indexing, pixel ID).
+**Change the website's words, number, Instagram or FAQ.** In the admin panel,
+under Website. Components read them with `getSite()` (`lib/site/repository.ts`);
+the header, footer and other client components get them as props. A new text field
+needs: `lib/site/types.ts`, `form.ts`, `content/site-text.ts` and `SiteEditor.tsx`.
+
+**Change a refund or age rule.** In `content/legal/` and the FAQ answers with a
+`rule` in `content/faq.ts`, together.
+
+**Change technical SEO settings.** Edit `src/content/site.ts`
+(domain, indexing, pixel ID).
 
 **Add a filter option.** Update the union type in `types.ts`, the arrays and
 `*_LABELS` in `filters.ts`, and `CATEGORY_ORDER`/`DURATION_ORDER` in
@@ -506,12 +515,13 @@ Rules to keep:
 
 ## 15. Admin panel (`/admin`)
 
-The plan and what's still to come: `docs/ADMIN_PANEL_PLAN.md`. Built so far: login, helpers, events, trips, photos and videos, bookings.
+The plan and what's still to come: `docs/ADMIN_PANEL_PLAN.md`. Built so far: login, helpers, events, trips, website text, photos and videos, bookings, home, backup.
 
 | Where | What |
 |---|---|
 | `lib/content/store.ts` | Shared by everything the panel edits: `draft` (the form) and `live` (the website), versions, publish, cancel, archive |
 | `lib/events/`, `lib/trips/` | `store.ts` (what's special about each), `form.ts` (clean the form, what stops publishing), `repository.ts` (the only public read path) |
+| `lib/site/` | The website's own words: one document that can only be edited. `showDraft()` makes a preview use the draft for that request only |
 | `lib/admin/stores.ts` | `STORES`: the kinds of content `actions.ts` can work with |
 | `components/admin/useDraft.ts` | Autosave, conflicts and publishing for every editor |
 | `lib/admin/` | Login and sessions, Cloudinary uploads, `refreshSite()` |

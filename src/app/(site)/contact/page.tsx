@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import EnquiryComposer from "@/components/contact/EnquiryComposer";
-import { instagramHandle, siteConfig } from "@/lib/config";
+import { instagramHandle } from "@/lib/config";
+import { getSite } from "@/lib/site/repository";
 import { formatWhatsappDisplay, getGreetingWaLink } from "@/lib/whatsapp";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import InstagramIcon from "@/components/ui/InstagramIcon";
@@ -20,8 +21,9 @@ const STEPS = [
   { kicker: "03", title: "You book if you want to.", text: "Pay on the event or trip page where that’s offered, or ask us for the payment details. Your seat is confirmed once your payment is received." },
 ];
 
-export default function ContactPage() {
-  const waLink = getGreetingWaLink(siteConfig.whatsappNumber);
+export default async function ContactPage() {
+  const { whatsappNumber, instagramUrl } = await getSite();
+  const waLink = getGreetingWaLink(whatsappNumber);
   return (
     <>
       <section className={styles.contactHero}>
@@ -35,7 +37,7 @@ export default function ContactPage() {
               </p>
 
               <div className={styles.contactMethods}>
-                {waLink && siteConfig.whatsappNumber ? (
+                {waLink && whatsappNumber ? (
                   <a
                     href={waLink}
                     target="_blank"
@@ -46,14 +48,14 @@ export default function ContactPage() {
                       <WhatsAppIcon />
                     </span>
                     <div>
-                      <h3>WhatsApp · {formatWhatsappDisplay(siteConfig.whatsappNumber)}</h3>
+                      <h3>WhatsApp · {formatWhatsappDisplay(whatsappNumber)}</h3>
                       <p>The fastest way to ask a question. Opens WhatsApp in a new tab.</p>
                     </div>
                   </a>
                 ) : null}
-                {siteConfig.instagramUrl ? (
+                {instagramUrl ? (
                   <a
-                    href={siteConfig.instagramUrl}
+                    href={instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`${styles.contactMethod} ${styles.contactMethodLink}`}
@@ -62,7 +64,7 @@ export default function ContactPage() {
                       <InstagramIcon />
                     </span>
                     <div>
-                      <h3>Instagram · {instagramHandle(siteConfig.instagramUrl)}</h3>
+                      <h3>Instagram · {instagramHandle(instagramUrl)}</h3>
                       <p>Photos from our evenings and news about the next one. Opens in a new tab.</p>
                     </div>
                   </a>
@@ -70,7 +72,7 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <EnquiryComposer whatsappNumber={siteConfig.whatsappNumber} />
+            <EnquiryComposer whatsappNumber={whatsappNumber} />
           </div>
         </div>
       </section>

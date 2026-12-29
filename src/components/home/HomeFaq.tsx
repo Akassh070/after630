@@ -1,13 +1,13 @@
 import Accordion from "@/components/ui/Accordion";
 import Button from "@/components/ui/Button";
-import { siteConfig } from "@/lib/config";
+import { getSite } from "@/lib/site/repository";
 import { getGreetingWaLink } from "@/lib/whatsapp";
-import { homeFaqItems } from "@/content/faq";
 import styles from "./home.module.css";
 
-export default function HomeFaq() {
-  const waLink = getGreetingWaLink(siteConfig.whatsappNumber);
-  const items = homeFaqItems.map((item, index) => ({
+export default async function HomeFaq() {
+  const { whatsappNumber, faq, homeFaq } = await getSite();
+  const waLink = getGreetingWaLink(whatsappNumber);
+  const items = homeFaq.flatMap((id) => faq.find((item) => item.id === id) ?? []).map((item, index) => ({
     id: `home-faq-${index}`,
     title: item.question,
     content: <p style={{ margin: 0 }}>{item.answer}</p>,

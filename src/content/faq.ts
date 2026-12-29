@@ -2,6 +2,11 @@
  * FAQ copy, based on the owner-supplied After 6:30 Website Policies
  * (18 Nov 2026), plus site-specific answers on age, home cities and
  * WhatsApp booking. Keep answers consistent with src/content/legal/*.
+ *
+ * Only the starting content for an empty database: the FAQ is edited in the
+ * admin panel. Answers with a `rule` are the exception. They repeat the Terms,
+ * so the panel can't change them and the website always takes them from here.
+ * Never change a `rule`'s name.
  */
 import { eveningRefundRule } from "./legal/cancellation";
 
@@ -10,7 +15,7 @@ export type FaqCategory = "Community Evenings" | "Booking & Payments" | "Cancell
 export const faqCategories: FaqCategory[] = ["Community Evenings", "Booking & Payments", "Cancellations", "Trips", "During the Trip"];
 
 /** In the order people see them on /faq: what a first-time guest asks comes first. */
-export const faqItems: { category: FaqCategory; question: string; answer: string }[] = [
+export const faqItems: { rule?: string; category: FaqCategory; question: string; answer: string }[] = [
   // Community Evenings
   {
     category: "Community Evenings",
@@ -55,6 +60,7 @@ export const faqItems: { category: FaqCategory; question: string; answer: string
       "Open the event page and pay online if you see that option, or message us on WhatsApp.",
   },
   {
+    rule: "rule-age",
     category: "Community Evenings",
     question: "Is there an age limit?",
     answer:
@@ -87,6 +93,7 @@ export const faqItems: { category: FaqCategory; question: string; answer: string
       "As soon as your payment is received. An enquiry alone doesn't reserve a seat. If you pay online, you see a booking ID: save it or send it to us on WhatsApp. If you pay through WhatsApp, we confirm in writing, so keep your payment receipt until then.",
   },
   {
+    rule: "rule-last-seat",
     category: "Booking & Payments",
     question: "What if someone takes the last seat while I'm paying?",
     answer:
@@ -119,30 +126,35 @@ export const faqItems: { category: FaqCategory; question: string; answer: string
 
   // Cancellations
   {
+    rule: "rule-cancel-evening",
     category: "Cancellations",
     question: "Can I cancel my booking for an evening?",
     answer:
       `Yes. ${eveningRefundRule} Send us a message on WhatsApp, with your booking ID if you have one.`,
   },
   {
+    rule: "rule-cancel-trip",
     category: "Cancellations",
     question: "Can I cancel my booking for a trip?",
     answer:
       "Yes, message us on WhatsApp. You get back 90% of the package amount if you cancel 30 days or more before departure, 50% at 15–29 days and 25% at 7–14 days. There is no refund within 7 days. See Cancellation & Refunds for the full policy.",
   },
   {
+    rule: "rule-refund-time",
     category: "Cancellations",
     question: "How long do refunds take?",
     answer:
       "We usually start an approved refund within 7–10 business days, to your original payment method. Your bank may take more time to show it. If you paid online but the last seat had just gone, the refund starts automatically and you don't need to ask.",
   },
   {
+    rule: "rule-we-cancel",
     category: "Cancellations",
     question: "What if After630 cancels an evening or a trip?",
     answer:
       "We'll tell you and offer a refund of the amount received. We may also offer another event, trip or date, if you agree to it.",
   },
   {
+    rule: "rule-transfer",
     category: "Cancellations",
     question: "Can I give my booking to someone else?",
     answer:
@@ -225,18 +237,3 @@ export const faqItems: { category: FaqCategory; question: string; answer: string
       "Before departure, we send you the trip coordinator's number and emergency contact details.",
   },
 ];
-
-/** The homepage FAQ, in order: only what a first-time visitor asks about an evening. The rest stay on /faq. */
-export const homeFaqItems = [
-  "Is this a dating event?",
-  "Is it for working professionals?",
-  "Can I come alone?",
-  "What happens in an evening?",
-  "How much does it cost?",
-  "How do I book a seat for an evening?",
-  "Is there an age limit?",
-].map((question) => {
-  const item = faqItems.find((faq) => faq.question === question);
-  if (!item) throw new Error(`Homepage FAQ not found in faqItems: ${question}`);
-  return item;
-});

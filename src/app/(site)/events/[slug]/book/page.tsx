@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import BookingPage from "@/components/booking/BookingPage";
-import { siteConfig } from "@/lib/config";
+import { getSite } from "@/lib/site/repository";
 import { getEvent } from "@/lib/events/repository";
 import { resolveItem } from "@/lib/payments/items";
 import { buildEventEnquiryMessage, buildWaLink } from "@/lib/whatsapp";
@@ -22,7 +22,7 @@ export default async function EventBookingPage({ params }: { params: Promise<{ s
       crumbs={[{ label: "Home", href: "/" }, { label: "Community", href: "/events" }, { label: event.title, href: item.path }]}
       item={item}
       selection={selection}
-      whatsappHref={buildWaLink(siteConfig.whatsappNumber, buildEventEnquiryMessage(event.title))}
+      whatsappHref={buildWaLink((await getSite()).whatsappNumber, buildEventEnquiryMessage(event.title))}
     />
   );
 }

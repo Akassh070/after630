@@ -8,7 +8,7 @@ import { addMedia, deleteMedia, listMedia, updateMedia, uploadTicket, type Media
 import { MIN_PASSWORD } from "@/lib/admin/password";
 import { refreshSite } from "@/lib/admin/refresh";
 import { addHelper, changePassword, cleanName, logIn, logOut, logOutOthers, removeHelper, writeLog } from "@/lib/admin/users";
-import { mediaInUse, STORES, type ContentKind } from "@/lib/admin/stores";
+import { mediaInUse, STORES, type ContentKind, type ListedKind } from "@/lib/admin/stores";
 import { createEvent } from "@/lib/events/store";
 import { closeOpenOrders } from "@/lib/payments/bookings";
 import type { AdminItem } from "@/lib/payments/items";
@@ -85,11 +85,15 @@ function storeOf(kind: unknown) {
   if (typeof kind !== "string" || !Object.hasOwn(STORES, kind)) throw new Error("Unknown kind");
   return STORES[kind as ContentKind];
 }
-const pathOf = (kind: ContentKind) => (kind === "trip" ? "/admin/trips" : "/admin/events");
+function listedStoreOf(kind: unknown) {
+  if (kind === "site") throw new Error("There is only one");
+  return storeOf(kind);
+}
+const pathOf = (kind: ListedKind) => (kind === "trip" ? "/admin/trips" : "/admin/events");
 
-export async function newContent(kind: ContentKind, _: FormState, form: FormData): Promise<FormState> {
+export async function newContent(kind: ListedKind, _: FormState, form: FormData): Promise<FormState> {
   const { db, session } = await requireOwner();
-  const { word } = storeOf(kind);
+  const { word } = listedStoreOf(kind);
   const title = str(form.get("title"), 120).trim();
   if (!title) return { error: `Give the ${word} a name first.` };
   const id = await (kind === "trip" ? createTrip(db, title) : createEvent(db, title));
@@ -97,9 +101,9 @@ export async function newContent(kind: ContentKind, _: FormState, form: FormData
   redirect(`${pathOf(kind)}/${id}`);
 }
 
-export async function duplicate(kind: ContentKind, id: string) {
+export async function duplicate(kind: ListedKind, id: string) {
   const { db, session } = await requireOwner();
-  const store = storeOf(kind);
+  const store = listedStoreOf(kind);
   const copy = await store.copy(db, str(id));
   if (!copy) redirect(pathOf(kind));
   await writeLog(db, session.user, `Copied to "${(await store.get(db, copy))?.draft.title}"`);
@@ -121,7 +125,7 @@ export async function publish(kind: ContentKind, id: string, rev: number) {
 export type ContentStep = "unpublish" | "cancel" | "archive" | "unarchive" | "delete";
 export async function changeContent(kind: ContentKind, id: string, rev: number, step: ContentStep) {
   const { db } = await requireOwner();
-  const store = storeOf(kind);
+  const store = listedStoreOf(kind);
   const title = (await store.get(db, str(id)))?.draft.title;
   const args = [db, str(id), num(rev)] as const;
   const result = step === "unpublish" ? await store.unpublish(...args)

@@ -5,21 +5,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { primaryNav } from "@/content/nav";
-import { siteConfig } from "@/lib/config";
 import { getBookingWaLink, getGreetingWaLink } from "@/lib/whatsapp";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import styles from "./SiteHeader.module.css";
 import mobileStyles from "./MobileNav.module.css";
 
-export default function SiteHeader({ showTrips }: { showTrips: boolean }) {
+export default function SiteHeader({ showTrips, whatsappNumber }: { showTrips: boolean; whatsappNumber: string | null }) {
   const navItems = primaryNav.filter((item) => showTrips || item.href !== "/trips");
   const pathname = usePathname();
   const { theme } = useTheme();
   const [open, setOpen] = useState(false);
   const [renderedPathname, setRenderedPathname] = useState(pathname);
-  const waLink = getGreetingWaLink(siteConfig.whatsappNumber);
-  const bookLink = showTrips && !pathname.startsWith("/events") ? getBookingWaLink(siteConfig.whatsappNumber) : waLink;
+  const waLink = getGreetingWaLink(whatsappNumber);
+  const bookLink = showTrips && !pathname.startsWith("/events") ? getBookingWaLink(whatsappNumber) : waLink;
   const logoSrc =
     theme === "dark" ? "/brand/after630-logo-white.svg" : "/brand/after630-logo-ink.svg";
 

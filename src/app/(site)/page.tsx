@@ -8,6 +8,7 @@ import HomeFaq from "@/components/home/HomeFaq";
 import HowItWorks from "@/components/home/HowItWorks";
 import NextTrip from "@/components/home/NextTrip";
 import TravelPlan from "@/components/home/TravelPlan";
+import { getSite } from "@/lib/site/repository";
 import { getFeaturedTrips } from "@/lib/trips/repository";
 
 export const metadata: Metadata = {
@@ -20,10 +21,12 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const trips = await getFeaturedTrips();
+  const { announcement } = await getSite();
 
   return (
     <>
       <Hero trip={trips[0]} />
+      {announcement.on && <Announcement title={announcement.title} text={announcement.text} />}
       <LastGathering />
       <NotDating />
       <UpcomingEvents home />

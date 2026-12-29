@@ -15,14 +15,18 @@ function readTripSource(): TripSource {
   return process.env.AFTER630_TRIP_SOURCE?.trim().toLowerCase() === "qa" ? "qa" : "live";
 }
 
+/** Set on the server, these win over the admin panel (e.g. a test number). */
+export const serverWhatsapp = process.env.NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER?.trim();
+export const serverInstagram = process.env.NEXT_PUBLIC_INSTAGRAM_URL?.trim();
+
 /**
- * The WhatsApp Business number, digits only (country code + number). Defaults
- * to the official number in src/content/site.ts; the env var only overrides it.
- * Returns null if the value is invalid — the UI then treats WhatsApp as "not
- * connected" and falls back to a copyable message, never a dead/fake link.
+ * The WhatsApp Business number, digits only (country code + number), from what
+ * the admin panel holds. Returns null if the value is invalid: the UI then
+ * treats WhatsApp as "not connected" and falls back to a copyable message,
+ * never a dead/fake link.
  */
-function readWhatsappNumber(): string | null {
-  const raw = process.env.NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER?.trim() || siteCopy.whatsappNumber;
+export function whatsappFrom(value: string): string | null {
+  const raw = serverWhatsapp || value;
   if (!raw) return null;
   const digitsOnly = raw.replace(/[^0-9]/g, "");
   if (digitsOnly.length < 10 || digitsOnly.length > 15) return null;
@@ -30,12 +34,11 @@ function readWhatsappNumber(): string | null {
 }
 
 /**
- * Instagram profile URL. Defaults to the official profile in src/content/site.ts;
- * the env var only overrides it. Anything that isn't an https instagram.com URL
- * is rejected (null) so a typo can't turn into a broken or off-site link.
+ * Instagram profile URL. Anything that isn't an https instagram.com URL is
+ * rejected (null) so a typo can't turn into a broken or off-site link.
  */
-function readInstagramUrl(): string | null {
-  const raw = process.env.NEXT_PUBLIC_INSTAGRAM_URL?.trim() || siteCopy.instagramUrl;
+export function instagramFrom(value: string): string | null {
+  const raw = serverInstagram || value;
   if (!raw) return null;
   try {
     const url = new URL(raw);
@@ -86,8 +89,6 @@ function readBooleanWithDefault(name: string, fallback: boolean): boolean {
 export const siteConfig = {
   siteName: "After630",
   siteUrl: readSiteUrl(),
-  whatsappNumber: readWhatsappNumber(),
-  instagramUrl: readInstagramUrl(),
   tripSource: readTripSource(),
   allowIndexing: readBooleanWithDefault("NEXT_PUBLIC_ALLOW_INDEXING", siteCopy.allowIndexing),
   legalApproved: readBooleanWithDefault("NEXT_PUBLIC_LEGAL_APPROVED", siteCopy.legalApproved),

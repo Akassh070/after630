@@ -16,7 +16,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbSchema, faqSchema, tripSchema } from "@/lib/structured-data";
 import { getRelatedTrips } from "@/lib/trips/repository";
 import { getEnquiryMode } from "@/lib/trips/availability";
-import { siteConfig } from "@/lib/config";
+import { getSite } from "@/lib/site/repository";
 import type { Trip } from "@/lib/trips/types";
 import styles from "./trip.module.css";
 
@@ -53,7 +53,7 @@ export default async function TripView({ trip }: { trip: Trip }) {
         <div className={styles.bodyLayout} style={{ paddingBottom: 64 }}>
           {/* Booking first in the HTML: on phones it sits right under the photos,
               on wider screens the grid places it in the right-hand column. */}
-          <EnquirySection trip={trip} whatsappNumber={siteConfig.whatsappNumber} />
+          <EnquirySection trip={trip} whatsappNumber={(await getSite()).whatsappNumber} />
           <div className={styles.tripContent}>
             {subnav.length > 1 && (
               <nav className={styles.subnav} aria-label="Trip sections">

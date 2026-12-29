@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import BookingPage from "@/components/booking/BookingPage";
-import { siteConfig } from "@/lib/config";
+import { getSite } from "@/lib/site/repository";
 import { parseSelection, resolveItem } from "@/lib/payments/items";
 import { formatDepartureDate } from "@/lib/trips/availability";
 import { getTripBySlug } from "@/lib/trips/repository";
@@ -29,7 +29,7 @@ export default async function TripBookingPage({ params, searchParams }: Props) {
       item={item}
       selection={selection}
       seats={Math.floor(Number(query.seats)) || 1}
-      whatsappHref={buildWaLink(siteConfig.whatsappNumber, buildTripEnquiryMessage({
+      whatsappHref={buildWaLink((await getSite()).whatsappNumber, buildTripEnquiryMessage({
         tripTitle: trip.title,
         destination: shortDestination(trip.destinations),
         departureDate: formatDepartureDate(departure.localDate, departure.endDate),

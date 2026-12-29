@@ -1,7 +1,7 @@
 "use client";
 
 import Button from "@/components/ui/Button";
-import { slugFrom } from "@/lib/content/form";
+import { newRowId, slugFrom } from "@/lib/content/form";
 import { getEnquiryMode, tripStatus } from "@/lib/trips/availability";
 import { CATEGORIES, DEPARTURE_STATUSES, REGIONS, TRIP_STATUSES, type TripSection } from "@/lib/trips/form";
 import type { DepartureStatus, Trip, TripCategory, TripDeparture, TripItineraryDay, TripOrigin, TripPackage, TripRegion, TripStatus } from "@/lib/trips/types";
@@ -23,7 +23,6 @@ const SECTIONS: [TripSection, string][] = [
 ];
 const LIVE_STATUS: Partial<Record<TripStatus, string>> = Object.fromEntries([...TRIP_STATUSES.map(([status, name]) => [status, name.replace(/ \(.*/, "")]), ["cancelled", "Cancelled"]]);
 /** Bookings are filed under these, so a date or package keeps its own for good. */
-const newPartId = () => `p${Math.random().toString(36).slice(2, 12)}`;
 const toPairs = (items: Trip["packing"] = []) => items.map(({ label, value }): [string, string] => [label, value]);
 const fromPairs = (items: [string, string][]) => items.map(([label, value]) => ({ label, value }));
 
@@ -171,7 +170,7 @@ export default function TripEditor(props: Props) {
 function Departures({ departures, booked, onChange }: { departures: TripDeparture[]; booked: Props["booked"]; onChange: (departures: TripDeparture[]) => void }) {
   return (
     <Rows<TripDeparture> title="Dates" name="date" items={departures} onChange={onChange} locked={({ id }) => id in booked}
-      blank={() => ({ id: newPartId(), localDate: "", status: "available", origins: [] })}>
+      blank={() => ({ id: newRowId(), localDate: "", status: "available", origins: [] })}>
       {(departure, set, label) => <>
         <div className={styles.two}>
           <label className={styles.field}>First day<input type="date" value={departure.localDate} onChange={({ target }) => set({ ...departure, localDate: target.value })} /></label>
@@ -184,10 +183,10 @@ function Departures({ departures, booked, onChange }: { departures: TripDepartur
         {departure.id in booked && <p className={styles.hint}>{booked[departure.id]} {booked[departure.id] === 1 ? "seat" : "seats"} taken. Someone booked this date, so it can’t be removed. If it isn’t running, set it to “Cancelled”.</p>}
         <TextField label="Note under the date (optional)" max={200} value={departure.note ?? ""} onChange={(note) => set({ ...departure, note })} placeholder="Leave Friday evening, back Monday morning" />
         <Rows<TripOrigin> title="Cities you leave from" name="city" within={label} items={departure.origins} onChange={(origins) => set({ ...departure, origins })}
-          blank={() => ({ city: "", packages: [{ id: newPartId(), name: "Standard" }] })}>
+          blank={() => ({ city: "", packages: [{ id: newRowId(), name: "Standard" }] })}>
           {(origin, setOrigin, city) => <>
             <input aria-label={`${city}: name`} placeholder="City" value={origin.city} maxLength={80} onChange={({ target }) => setOrigin({ ...origin, city: target.value })} />
-            <Rows<TripPackage> title="Packages" name="package" within={city} items={origin.packages} onChange={(packages) => setOrigin({ ...origin, packages })} blank={() => ({ id: newPartId(), name: "" })}>
+            <Rows<TripPackage> title="Packages" name="package" within={city} items={origin.packages} onChange={(packages) => setOrigin({ ...origin, packages })} blank={() => ({ id: newRowId(), name: "" })}>
               {(pack, setPack, name) => <div className={styles.person}>
                 <input aria-label={`${name}: name`} placeholder="Name" value={pack.name} maxLength={80} onChange={({ target }) => setPack({ ...pack, name: target.value })} />
                 <input aria-label={`${name}: price in ₹`} placeholder="₹" inputMode="numeric" value={pack.priceINR ?? ""} onChange={({ target }) => {
@@ -198,7 +197,7 @@ function Departures({ departures, booked, onChange }: { departures: TripDepartur
             </Rows>
           </>}
         </Rows>
-        <Button variant="ghost" onClick={() => onChange([...departures, { ...departure, id: newPartId(), localDate: "", endDate: undefined, status: "available" }])}>Copy {label}</Button>
+        <Button variant="ghost" onClick={() => onChange([...departures, { ...departure, id: newRowId(), localDate: "", endDate: undefined, status: "available" }])}>Copy {label}</Button>
       </>}
     </Rows>
   );
