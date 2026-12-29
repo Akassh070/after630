@@ -20,9 +20,10 @@ group trips**. Many travellers come solo. The site is for
 - An event or trip date with online booking turned on also has **Pay online**
   (Cashfree). WhatsApp is always offered next to it. See §14.
 
-There is **no** login, user account, admin panel or CMS. Content pages are
-statically rendered from TypeScript content files. Only the booking pages and
-`/api/payments/*` run on the server, with MongoDB for bookings.
+Visitors have no login. The owner manages **events** in the admin panel at
+`/admin` (§15); trips and page text are still TypeScript content files. Public
+pages are prerendered and rebuilt when something is published. The booking pages,
+`/api/payments/*`, `/preview/*` and `/admin` run on the server, with MongoDB.
 
 **The main product rule:** the site never pretends that an enquiry is a booking
 and never makes up data. Every WhatsApp message says "this is an enquiry, not
@@ -423,9 +424,8 @@ slugs are `qa-announced-trip`, `qa-published-trip`, `qa-sold-out-trip`, `qa-post
 `siteCopy.plan`. The nav link, homepage section, `/trips` list and the trip line on
 `/about` change by themselves.
 
-**Add an event.** Add it to `content/events.ts`. An upcoming event must have its
-times, venue, price, capacity and `details` (what's included and not, plan with
-times, booking steps, refund rule). The build fails and lists what's missing.
+**Add an event.** In the admin panel, not in code. It can't be published until
+its times, venue, price, capacity and `details` are complete (`publishIssues`).
 Upcoming events use `UpcomingEventDetails`, which has the trip page's layout and
 styles (photos, then details with a booking card beside them); finished ones keep the recap page.
 `tests/unit/upcoming-event.fixture.ts` is a complete example to copy the shape from. The homepage and `/events` show it
@@ -444,7 +444,7 @@ selector, and if none are left the mode becomes `future-dates`).
 **Change a WhatsApp message.** Edit `src/lib/whatsapp.ts`, keep the
 "enquiry, not a booking" wording, and update `tests/unit/whatsapp.test.ts`.
 
-**Add a page.** Create `src/app/<route>/page.tsx` that exports `metadata` with a
+**Add a page.** Create `src/app/(site)/<route>/page.tsx` that exports `metadata` with a
 title, description and canonical. Reuse `secondary.module.css` and
 `Breadcrumb`. Add the route to `STATIC_ROUTES` in `app/sitemap.ts`, to
 `content/nav.ts` or `siteCopy.footerColumns` if it should be linked, and to
@@ -457,12 +457,11 @@ the e2e route lists (accessibility and responsive).
 `*_LABELS` in `filters.ts`, and `CATEGORY_ORDER`/`DURATION_ORDER` in
 `TripExplorer.tsx`. Facets only show values that real trips have.
 
-**Turn on online payment.** Event: `onlineBooking: { seats, minAge, maxAge }`.
+**Turn on online payment.** Event: in the admin panel.
 Trip: `ageLimit: { min, max }` on the trip and `onlineSeats` on the departure.
 Leave out seats sold on WhatsApp. See README §Online payment.
 
-**Deploy:** a Node server running `npm run start`, see README §Deploying. After an
-event, set its `status` to `Completed` in `content/events.ts` and deploy again.
+**Deploy:** a Node server running `npm run start`, see README §Deploying. 
 The live domain (checked 29 Dec 2026) was still static files behind nginx on
 DigitalOcean. It must run the Node server **before** the payment work reaches `main`.
 
@@ -503,3 +502,30 @@ Rules to keep:
 - Every wait has a limit (MongoDB in `service.ts`, Cashfree in `cashfree.ts`, the pages'
   own requests), so a stuck server shows help instead of loading for ever.
 - An order can be paid for 16 minutes, because Cashfree refuses 15 or less.
+
+---
+
+## 15. Admin panel (`/admin`)
+
+The plan and what's still to come: `docs/ADMIN_PANEL_PLAN.md`. Built so far: login, events, photos and videos.
+
+| Where | What |
+|---|---|
+| `lib/events/store.ts` | Events in MongoDB: `draft` (the form) and `live` (the website), versions, publish, cancel, archive |
+| `lib/events/form.ts` | `cleanEvent` (never trust the form), `finishEvent`, `publishIssues` |
+| `lib/events/repository.ts` | The only read path for public events. `status.ts` holds the rules that need no database |
+| `lib/admin/` | Login and sessions, Cloudinary uploads, `refreshSite()` |
+| `app/admin/actions.ts` | Every action. Each one starts with `requireOwner()` |
+| `components/admin/` | The screens |
+| `app/(site)/preview/[key]` | A draft as its page, open to anyone with the link |
+
+Rules to keep:
+
+- **Every admin page and action calls `requireOwner()` itself.** The layout isn't enough.
+- Every save names the `rev` it started from. A mismatch is a conflict, never an overwrite.
+- Bookings and sold seats are filed under the event's slug, so it is locked after the first booking. Before that, `oldSlugs` redirect.
+- Online seats can't go below seats sold. An event people booked can be cancelled, not hidden.
+- A payment that arrives after a cancellation is refunded automatically (`refundReason: "cancelled"`).
+- `content/events.ts` is only the starting content for an empty database.
+- Pages in `app/(site)` get the header, footer and analytics from `SiteChrome`. `/admin` has none of them.
+- `admin.spec.ts` runs after the other browser tests, because it changes the homepage.

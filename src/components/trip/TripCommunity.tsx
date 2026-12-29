@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Button from "@/components/ui/Button";
 import { formatEventDay } from "@/components/events/UpcomingEvents";
-import { lastGathering, publicEvents } from "@/lib/events/repository";
+import { getPublicEvents } from "@/lib/events/repository";
+import { eventWord, lastGathering } from "@/lib/events/status";
 import styles from "./trip.module.css";
 
 /** Real community photo on the trip page, clearly labelled as an event and not a trip. */
-export default function TripCommunity() {
-  const event = lastGathering(publicEvents);
+export default async function TripCommunity() {
+  const event = lastGathering(await getPublicEvents());
   if (!event) return null;
   return (
     <section id="community" className={styles.section}>
@@ -19,7 +20,7 @@ export default function TripCommunity() {
           {event.startsAt && `, ${formatEventDay(event.startsAt)}`}. Not a trip photo.
         </figcaption>
       </figure>
-      <Button href={`/events/${event.slug}`} variant="ghost">See the evening</Button>
+      <Button href={`/events/${event.slug}`} variant="ghost">See the {eventWord(event)}</Button>
     </section>
   );
 }

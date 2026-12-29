@@ -17,6 +17,8 @@ type View = {
   path: string;
   seats: number;
   amountINR: number;
+  /** The event was cancelled before the payment arrived. */
+  cancelled?: boolean;
   retry?: Checkout;
 };
 
@@ -28,6 +30,10 @@ const COPY: Record<State, { title: string; text: string; tone: string }> = {
   refunding: { title: "The seats just sold out", text: "Someone paid just before you, so we couldn’t give you a seat. You’ll get a full refund to the account you paid from, usually in 7 to 10 working days. You don’t need to do anything.", tone: styles.bad },
   refunded: { title: "Your payment was refunded", text: "The seats sold out before your payment reached us. Your full refund has been sent to the account you paid from.", tone: styles.wait },
   refund: { title: "We couldn’t confirm your seat", text: "Your payment reached us, but the booking couldn’t be completed. We’ll refund you. Message us with your booking ID.", tone: styles.bad },
+};
+const CANCELLED: Partial<typeof COPY> = {
+  refunding: { ...COPY.refunding, title: "This event was cancelled", text: "Your payment reached us after the event was cancelled. You’ll get a full refund to the account you paid from, usually in 7 to 10 working days. You don’t need to do anything." },
+  refunded: { ...COPY.refunded, text: "This event was cancelled. Your full refund has been sent to the account you paid from." },
 };
 const FINAL: State[] = ["confirmed", "expired", "refund", "refunded"];
 const PAID: State[] = ["confirmed", "refund", "refunding", "refunded"];
@@ -85,7 +91,7 @@ export default function BookingStatus({ id, whatsappNumber }: { id: string; what
 
   const copy = missing
     ? { title: "Booking not found", text: "Check the link, or message us on WhatsApp and we’ll look it up.", tone: styles.bad }
-    : view ? COPY[view.state]
+    : view ? (view.cancelled && CANCELLED[view.state]) || COPY[view.state]
     : trouble ? { title: "We can’t check your payment right now", text: "If you’ve paid, please don’t pay again. This page keeps trying, or you can message us on WhatsApp.", tone: styles.bad }
     : { ...COPY.checking, text: "This takes a few seconds. Please don’t close the page." };
   const message = missing ? buildGreetingMessage()

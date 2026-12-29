@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { events, type CommunityEvent } from "@/content/events";
-import { eventStatus, getEvent, lastGathering, missingDetails, upcomingEvents } from "@/lib/events/repository";
+import { getEvent } from "@/lib/events/repository";
+import { eventStatus, eventWord, lastGathering, missingDetails, upcomingEvents } from "@/lib/events/status";
 import sitemap from "@/app/sitemap";
 import { upcomingEvent } from "./upcoming-event.fixture";
 
@@ -23,6 +24,12 @@ describe("community events", () => {
     expect(missingDetails(gathering)).not.toContain("price");
     expect(missingDetails(events[0])).toEqual([]);
     expect(missingDetails(upcomingEvent, Date.parse("2027-01-01"))).toEqual([]);
+  });
+
+  it("says evening only when it is one", () => {
+    expect(eventWord({ startsAt: "2027-01-17T18:30:00+05:30" })).toBe("evening");
+    expect(eventWord({ startsAt: "2027-01-17T10:00:00+05:30" })).toBe("event");
+    expect(eventWord({ startsAt: "2026-12-27" })).toBe("evening");
   });
 
   it("orders known dates before undated gatherings", () => {
@@ -58,14 +65,14 @@ describe("community events", () => {
     expect(upcomingEvents(events)).toEqual([]);
   });
 
-  it("uses canonical event paths and public content only", () => {
-    const urls = sitemap().map(entry => new URL(entry.url).pathname);
+  it("uses canonical event paths and public content only", async () => {
+    const urls = (await sitemap()).map(entry => new URL(entry.url).pathname);
     expect(urls).toContain("/events");
     expect(urls).not.toContain("/experiences");
-    expect(getEvent("missing")).toBeUndefined();
+    expect(await getEvent("missing")).toBeUndefined();
     for (const event of events) {
       expect(urls.includes("/events/" + event.slug)).toBe(event.published);
-      expect(Boolean(getEvent(event.slug))).toBe(event.published);
+      expect(Boolean(await getEvent(event.slug))).toBe(event.published);
     }
   });
 });

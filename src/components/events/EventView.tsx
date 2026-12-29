@@ -1,45 +1,24 @@
-import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
 import Accordion from "@/components/ui/Accordion";
 import Button from "@/components/ui/Button";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import JsonLd from "@/components/seo/JsonLd";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
-import StoryGame from "@/components/events/StoryGame";
-import EventGallery from "@/components/events/EventGallery";
-import EventVideo from "@/components/events/EventVideo";
-import UpcomingEventDetails from "@/components/events/UpcomingEventDetails";
-import { EventFacts, formatEventDay } from "@/components/events/UpcomingEvents";
-import styles from "@/components/events/events.module.css";
+import type { CommunityEvent } from "@/content/events";
 import { breadcrumbSchema, eventSchema, faqSchema } from "@/lib/structured-data";
 import { siteConfig } from "@/lib/config";
-import { shareImage } from "@/lib/images";
-import { eventStatus, eventsWithPages, getEvent } from "@/lib/events/repository";
+import { eventStatus, eventWord } from "@/lib/events/status";
 import { buildEventEnquiryMessage, buildWaLink, getGreetingWaLink } from "@/lib/whatsapp";
+import EventGallery from "./EventGallery";
+import EventVideo from "./EventVideo";
+import StoryGame from "./StoryGame";
+import UpcomingEventDetails from "./UpcomingEventDetails";
+import { EventFacts, formatEventDay } from "./UpcomingEvents";
+import styles from "./events.module.css";
 
-type Props = { params: Promise<{ slug: string }> };
-export function generateStaticParams() {
-  return eventsWithPages.map(({ slug }) => ({ slug }));
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const event = getEvent((await params).slug);
-  if (!event) notFound();
-  const url = `/events/${event.slug}`;
-  const cover = shareImage(event.cover);
-  return {
-    title: `${event.title} in ${event.city.split(",")[0]}`,
-    description: event.description,
-    alternates: { canonical: url },
-    openGraph: { url, images: [cover] },
-    twitter: { card: "summary_large_image", images: [cover.url] },
-  };
-}
-
-export default async function EventPage({ params }: Props) {
-  const event = getEvent((await params).slug);
-  if (!event) notFound();
+/** One event's page: what's coming, or how it went. The admin panel's preview shows the same thing. */
+export default function EventView({ event }: { event: CommunityEvent }) {
+  const word = eventWord(event);
   const status = eventStatus(event);
   const isUpcoming = status === "Coming soon";
   const recap = status === "Completed" ? event.recap : undefined;
@@ -94,9 +73,9 @@ export default async function EventPage({ params }: Props) {
               {enquiryButton}
               {joinNextButton}
               {isUpcoming && event.activities.length > 0
-                ? <Button href="#flow" variant="ghost">Explore the evening ↓</Button>
+                ? <Button href="#flow" variant="ghost">Explore the {word} ↓</Button>
                 : recap
-                  ? <Button href="#recap" variant="ghost">Watch the highlights ↓</Button>
+                  ? <Button href="#recap" variant="ghost">{recap.video ? "Watch the highlights ↓" : "See how it went ↓"}</Button>
                   : <Button href="/events" variant={isUpcoming || joinNextButton ? "ghost" : "primary"}>Explore other events ↗</Button>}
             </div>
           </div>
@@ -107,6 +86,7 @@ export default async function EventPage({ params }: Props) {
             width={960}
             height={640}
             sizes="(max-width: 850px) 100vw, 50vw"
+            style={{ objectPosition: event.cover.position }}
             priority
           />
         </div>
@@ -120,16 +100,16 @@ export default async function EventPage({ params }: Props) {
               {event.startsAt && <><time dateTime={event.startsAt}>{formatEventDay(event.startsAt)}</time> · </>}
               {event.city.split(",")[0]}
             </p>
-            <h2 className="sectionTitle">How the evening went</h2>
+            <h2 className="sectionTitle">How the {word} went</h2>
             <p className="sectionText">{recap.text}</p>
-            <p className={styles.videoNote}>Highlight video, with music. Press play to watch.</p>
+            {recap.video && <p className={styles.videoNote}>Highlight video, with music. Press play to watch.</p>}
           </div>
-          <EventVideo clip={recap.video} />
+          {recap.video && <EventVideo clip={recap.video} />}
         </div>
       </section>
       <section id="photos" className={`${styles.band} ${styles.soft}`} aria-labelledby="photos-title">
         <div className="container">
-          <h2 className="sectionTitle" id="photos-title">Photos from the evening</h2>
+          <h2 className="sectionTitle" id="photos-title">Photos from the {word}</h2>
           <p className="sectionText">Tap a photo to see it larger.</p>
           <EventGallery photos={recap.gallery} title={event.title} />
         </div>
@@ -137,7 +117,7 @@ export default async function EventPage({ params }: Props) {
     </>}
     <section className={styles.band}>
       <div className={`container ${styles.split}`}>
-        <h2 className="sectionTitle">{event.game ? "One made-up identity, one story" : "About the evening"}</h2>
+        <h2 className="sectionTitle">{event.game ? "One made-up identity, one story" : `About the ${word}`}</h2>
         <p className="sectionText">{event.intro}</p>
       </div>
     </section>
@@ -145,7 +125,7 @@ export default async function EventPage({ params }: Props) {
     {!!event.activities.length && <section id="flow" className={styles.band}>
       <div className={`container ${styles.split}`}>
         <div>
-          <h2 className="sectionTitle">{isUpcoming ? "What happens in the evening" : "The plan for the evening"}</h2>
+          <h2 className="sectionTitle">{isUpcoming ? `What happens in the ${word}` : `The plan for the ${word}`}</h2>
           <Image src={flowPhoto.src} alt={flowPhoto.alt} className={styles.photo} width={720} height={540} />
         </div>
         <ol className={styles.steps}>{event.activities.map(([title, copy]) =>

@@ -3,19 +3,21 @@ import { siteCopy } from "@/content/site";
 import { faqItems } from "@/content/faq";
 import { getPublicTrips } from "@/lib/trips/repository";
 import { formatPriceINR, getStartingPriceINR, getTripDepartureLabels } from "@/lib/trips/availability";
-import { eventStatus, upcomingEvents, publicEvents } from "@/lib/events/repository";
+import { getPublicEvents } from "@/lib/events/repository";
+import { eventStatus, upcomingEvents } from "@/lib/events/status";
 
 /**
  * /llms.txt (https://llmstxt.org): a plain-Markdown summary of the site for
- * AI answer engines. Built from the same content files as the pages, so it
- * never says anything the site doesn't. Past events drop off at the next build.
+ * AI answer engines. Built from the same content as the pages, so it
+ * never says anything the site doesn't, and refreshed together with them.
  */
 export const dynamic = "force-static";
+export const revalidate = 600;
 
-export function GET() {
+export async function GET() {
   const base = siteConfig.siteUrl;
   const trips = getPublicTrips();
-  const events = upcomingEvents(publicEvents);
+  const events = upcomingEvents(await getPublicEvents());
 
   const lines = [
     "# After630",

@@ -59,9 +59,9 @@ export function trackMetaEvent(event: string, params?: Record<string, unknown>):
   else fbq("track", event);
 }
 
-/** Booking results (the address opens the booking) and booking forms (personal details): no analytics there. */
+/** Booking results (the address opens the booking) and booking forms (personal details), and unpublished previews: no analytics there. */
 export function isPrivatePath(pathname: string): boolean {
-  return pathname.startsWith("/booking/") || pathname.endsWith("/book");
+  return pathname.startsWith("/booking/") || pathname.startsWith("/preview/") || pathname.endsWith("/book");
 }
 
 /** Which kind of "contact" an outbound link is, if any (used for the Contact event). */

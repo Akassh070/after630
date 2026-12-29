@@ -1,7 +1,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 import type { Db } from "mongodb";
 import type { Gateway, RefundStatus } from "./cashfree";
-import { resolveItem, type Selection } from "./items";
+import { isCancelled, resolveItem, type Selection } from "./items";
 import { releaseSeats, seatsSold, takeSeats } from "./seats";
 import { validateBooking, type BookingInput, type FieldErrors } from "./validation";
 
@@ -9,9 +9,10 @@ import { validateBooking, type BookingInput, type FieldErrors } from "./validati
 export const PAY_MINUTES = 16;
 
 /**
- * needs_refund: the money arrived but there was no seat left, or the amount was
- * wrong. No seat is refunded by itself and then becomes "refunded"; a wrong
- * amount, or a refund Cashfree turned down, needs a person.
+ * needs_refund: the money arrived but there was no seat left, the event had been
+ * cancelled, or the amount was wrong. The first two are refunded by themselves
+ * and then become "refunded"; a wrong amount, or a refund Cashfree turned down,
+ * needs a person.
  */
 export type BookingStatus = "pending" | "paid" | "expired" | "needs_refund" | "refunded";
 
@@ -41,7 +42,7 @@ export type Booking = {
   updatedAt: Date;
   checkedAt?: Date;
   paidAt?: Date;
-  refundReason?: "no_seat" | "wrong_amount";
+  refundReason?: "no_seat" | "wrong_amount" | "cancelled";
   /** Cashfree's own status of an automatic refund. */
   refundStatus?: RefundStatus;
 };
@@ -70,7 +71,7 @@ export async function createBooking(
   { selection, requestId, form }: { selection: Selection; requestId: string; form: unknown },
 ): Promise<CreateResult> {
   const time = now();
-  const item = resolveItem(selection, time.getTime());
+  const item = await resolveItem(selection, time.getTime());
   if (!item) return { ok: false, reason: "closed" };
   const checked = validateBooking(form, item);
   if ("errors" in checked) return { ok: false, reason: "invalid", errors: checked.errors };
@@ -151,7 +152,8 @@ type Deps = Pick<BookingDeps, "db" | "gateway" | "now">;
 
 /** Cashfree won't move these on, so a person has to. */
 const REFUND_FAILED = ["CANCELLED", "REJECTED"];
-const isAutoRefund = (booking: Booking) => booking.refundReason === "no_seat" && !REFUND_FAILED.includes(booking.refundStatus ?? "");
+const AUTO_REFUND: Booking["refundReason"][] = ["no_seat", "cancelled"];
+const isAutoRefund = (booking: Booking) => AUTO_REFUND.includes(booking.refundReason) && !REFUND_FAILED.includes(booking.refundStatus ?? "");
 
 function settledState(booking: Booking): BookingState {
   if (booking.status === "paid") return "confirmed";
@@ -185,7 +187,7 @@ export async function checkBooking(deps: Deps, bookingId: string): Promise<Check
   }
   if (order?.status === "ACTIVE" || order?.status === "TERMINATION_REQUESTED") {
     await bookingsIn(db).updateOne({ _id: bookingId }, { $set: { checkedAt: time } });
-    const hasSeats = booking.seats <= capacityOf(booking) - (await seatsSold(db, booking.itemKey));
+    const hasSeats = booking.seats <= (await capacityOf(booking)) - (await seatsSold(db, booking.itemKey));
     if (order.status === "ACTIVE" && !hasSeats) await closeOrder(gateway, bookingId);
     return { booking, state: "not_completed", canPay: order.status === "ACTIVE" && hasSeats && booking.payBefore > time };
   }
@@ -196,9 +198,10 @@ export async function checkBooking(deps: Deps, bookingId: string): Promise<Check
   return { booking: saved, state: settledState(saved) };
 }
 
-/** Seats on sale now, or when it was booked if the item has since closed. */
-function capacityOf(booking: Booking): number {
-  return resolveItem(booking.selection, booking.createdAt.getTime())?.seats ?? booking.capacity;
+/** Seats on sale now, or when it was booked if the item has since closed. None once it's cancelled. */
+async function capacityOf(booking: Booking): Promise<number> {
+  if (await isCancelled(booking.selection)) return 0;
+  return (await resolveItem(booking.selection, booking.createdAt.getTime()))?.seats ?? booking.capacity;
 }
 
 async function settlePaid(deps: Deps, booking: Booking, order: { amount: number; currency: string }, time: Date): Promise<Checked> {
@@ -207,8 +210,8 @@ async function settlePaid(deps: Deps, booking: Booking, order: { amount: number;
     const saved = await finish(db, booking, { status: "needs_refund", refundReason: "wrong_amount" }, time);
     return saved.status === "needs_refund" ? refund(deps, saved) : { booking: saved, state: settledState(saved) };
   }
-  const gotSeats = await takeSeats(db, booking.itemKey, capacityOf(booking), { id: booking._id, seats: booking.seats });
-  const saved = await finish(db, booking, gotSeats ? { status: "paid", paidAt: time } : { status: "needs_refund", refundReason: "no_seat" }, time);
+  const gotSeats = await takeSeats(db, booking.itemKey, await capacityOf(booking), { id: booking._id, seats: booking.seats });
+  const saved = await finish(db, booking, gotSeats ? { status: "paid", paidAt: time } : { status: "needs_refund", refundReason: (await isCancelled(booking.selection)) ? "cancelled" : "no_seat" }, time);
   if (saved.status === "needs_refund") return refund(deps, saved);
   if (gotSeats) await closeOrdersThatNoLongerFit(deps, saved);
   return { booking: saved, state: settledState(saved) };
@@ -235,7 +238,7 @@ async function refund({ db, gateway, now = () => new Date() }: Deps, booking: Bo
   const refundId = booking._id.replace("a630_", "rf_");
   try {
     const refundStatus = (await gateway.getRefund(booking._id, refundId))
-      ?? (await gateway.createRefund(booking._id, { refundId, amountINR: booking.amountINR, note: `No seat left, booking ${booking.code}` }));
+      ?? (await gateway.createRefund(booking._id, { refundId, amountINR: booking.amountINR, note: `${booking.refundReason === "cancelled" ? "Event cancelled" : "No seat left"}, booking ${booking.code}` }));
     const time = now();
     const change = { refundStatus, updatedAt: time, checkedAt: time, ...(refundStatus === "SUCCESS" ? { status: "refunded" as const } : {}) };
     await bookingsIn(db).updateOne({ _id: booking._id, status: "needs_refund" }, { $set: change });
@@ -255,10 +258,17 @@ async function closeOrder(gateway: Gateway, id: string): Promise<void> {
 
 /** Stops people from paying for seats that just went. Best effort: a late payment is refunded. */
 async function closeOrdersThatNoLongerFit({ db, gateway }: Deps, sold: Booking): Promise<void> {
-  const left = capacityOf(sold) - (await seatsSold(db, sold.itemKey));
+  const left = (await capacityOf(sold)) - (await seatsSold(db, sold.itemKey));
   const open = await bookingsIn(db)
     .find({ itemKey: sold.itemKey, status: "pending", paymentSessionId: { $exists: true }, seats: { $gt: left } })
     .limit(30).project<{ _id: string }>({ _id: 1 }).toArray();
+  await Promise.all(open.map(({ _id }) => closeOrder(gateway, _id)));
+}
+
+/** Stops payments for something that was just cancelled. */
+export async function closeOpenOrders({ db, gateway }: Pick<Deps, "db" | "gateway">, itemKey: string): Promise<void> {
+  const open = await bookingsIn(db)
+    .find({ itemKey, status: "pending", paymentSessionId: { $exists: true } }).project<{ _id: string }>({ _id: 1 }).toArray();
   await Promise.all(open.map(({ _id }) => closeOrder(gateway, _id)));
 }
 
@@ -270,7 +280,7 @@ export async function checkOpenBookings(deps: Deps, limit = 50) {
     .find({
       $or: [
         { status: "pending", createdAt: { $lt: ago(2) } },
-        { status: "needs_refund", refundReason: "no_seat", refundStatus: { $nin: REFUND_FAILED } },
+        { status: "needs_refund", refundReason: { $in: AUTO_REFUND }, refundStatus: { $nin: REFUND_FAILED } },
         // A bank can confirm late, so look at expired ones a few more times.
         { status: "expired", paymentSessionId: { $exists: true }, createdAt: { $gt: ago(180) }, checkedAt: { $lt: ago(30) } },
       ],

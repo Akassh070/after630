@@ -6,10 +6,16 @@
  * one, it sends people back to the order's return URL whatever happened.
  */
 import http from "node:http";
+import { MongoClient } from "mongodb";
 import { MongoMemoryServer } from "mongodb-memory-server";
+import { hashPassword } from "../../src/lib/admin/password.ts";
 
 const PORT = Number(process.env.FAKE_CASHFREE_PORT);
 const mongo = await MongoMemoryServer.create({ instance: { port: Number(process.env.FAKE_MONGO_PORT), ip: "127.0.0.1" } });
+
+const client = await new MongoClient(mongo.getUri()).connect();
+await client.db("after630_e2e").collection("admin_users").insertOne({ _id: "tester", role: "owner", passwordHash: await hashPassword(process.env.ADMIN_TEST_PASSWORD) });
+await client.close();
 
 /** order ID → { status, amount, payment, returnUrl } */
 const orders = new Map();

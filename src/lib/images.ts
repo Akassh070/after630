@@ -1,6 +1,8 @@
 import { imageManifest, videoManifest, type ImageKey, type ImageManifestEntry, type VideoKey } from "@/content/images";
 import { siteCopy } from "@/content/site";
-import { localPreviewBase } from "@/lib/media-preview";
+import { videoSource, type VideoSource } from "@/lib/video-source";
+
+export type { VideoSource };
 
 /**
  * Looks up a photo by its manifest key and returns `{ src, alt }`, ready to
@@ -54,14 +56,6 @@ export function shareImage(image: { src: string; alt: string }) {
   };
 }
 
-export type VideoSource = {
-  /** H.264 MP4, width-limited; silent unless `video(key, { audio: true })`. */
-  src: string;
-  /** A frame as an image (the first unless `posterAt`), shown before playback (and if autoplay is blocked). */
-  poster: string;
-  alt: string;
-};
-
 /**
  * Looks up a clip in `videoManifest` and returns real Cloudinary delivery
  * URLs. Unlike photos, `<video>` can't go through next/image's loader, so the
@@ -71,16 +65,8 @@ export type VideoSource = {
  */
 export function video(
   key: VideoKey,
-  { width = 720, audio = false, posterAt = 0 }: { width?: number; audio?: boolean; posterAt?: number } = {},
+  options: { width?: number; audio?: boolean; posterAt?: number } = {},
 ): VideoSource {
   const entry = videoManifest[key];
-  const preview = localPreviewBase(entry.publicId);
-  if (preview) return { src: `${preview}.mp4`, poster: `${preview}-poster.jpg`, alt: entry.alt };
-  const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || siteCopy.cloudinaryCloudName;
-  const base = `https://res.cloudinary.com/${cloud}/video/upload`;
-  return {
-    src: `${base}/q_auto,c_limit,w_${width},vc_h264${audio ? "" : ",ac_none"}/${entry.publicId}.mp4`,
-    poster: `${base}/so_${posterAt},q_auto,c_limit,w_${width}/${entry.publicId}.jpg`,
-    alt: entry.alt,
-  };
+  return videoSource(entry.publicId, entry.alt, options);
 }

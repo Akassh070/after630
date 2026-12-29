@@ -1,21 +1,26 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Button from "@/components/ui/Button";
 import { EventCard, UpcomingEvents } from "@/components/events/UpcomingEvents";
 import styles from "@/components/events/events.module.css";
 import { img, shareImage } from "@/lib/images";
 import { siteConfig } from "@/lib/config";
-import { publicEvents, eventStatus, lastGathering } from "@/lib/events/repository";
+import { getPublicEvents } from "@/lib/events/repository";
+import { eventStatus, lastGathering } from "@/lib/events/status";
 
 const gathering = img("pages-archive-01-gathering");
-const latest = lastGathering(publicEvents)?.cover ?? gathering;
-const cover = shareImage(latest);
-export const metadata = {
-  title: "Storytelling Events in Ahmedabad",
-  description: "Meet new people at After630’s storytelling evenings in Ahmedabad. Come alone, join a small group and tell a story together. See photos and the next date.",
-  alternates: { canonical: "/events" },
-  openGraph: { url: "/events", images: [cover] },
-  twitter: { card: "summary_large_image", images: [cover.url] },
-};
+const latestPhoto = async () => lastGathering(await getPublicEvents())?.cover ?? gathering;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const cover = shareImage(await latestPhoto());
+  return {
+    title: "Storytelling Events in Ahmedabad",
+    description: "Meet new people at After630’s storytelling evenings in Ahmedabad. Come alone, join a small group and tell a story together. See photos and the next date.",
+    alternates: { canonical: "/events" },
+    openGraph: { url: "/events", images: [cover] },
+    twitter: { card: "summary_large_image", images: [cover.url] },
+  };
+}
 
 /** The plan of Strangers & Stories 2.0, in short. */
 const steps = [
@@ -25,8 +30,9 @@ const steps = [
   ["Share real stories", "Then the talk turns to real life: a person, a book or a journey that changed something for you."],
 ];
 
-export default function EventsPage() {
-  const past = publicEvents.filter(event => eventStatus(event) === "Completed");
+export default async function EventsPage() {
+  const latest = await latestPhoto();
+  const past = (await getPublicEvents()).filter(event => eventStatus(event) === "Completed");
   return <>
     <section className={`${styles.band} ${styles.soft}`}>
       <div className={`container ${styles.split}`}>

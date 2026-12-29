@@ -4,27 +4,27 @@ import sitemap from "@/app/sitemap";
 import { siteConfig } from "@/lib/config";
 
 describe("launch SEO defaults (no env vars set)", () => {
-  it("uses the real domain, never localhost", () => {
+  it("uses the real domain, never localhost", async () => {
     expect(siteConfig.siteUrl).toBe("https://after630.club");
     expect(robots().sitemap).toBe("https://after630.club/sitemap.xml");
-    for (const entry of sitemap()) expect(entry.url.startsWith("https://after630.club/")).toBe(true);
+    for (const entry of await sitemap()) expect(entry.url.startsWith("https://after630.club/")).toBe(true);
   });
 
   it("allows crawling", () => {
     expect(robots().rules).toEqual({ userAgent: "*", allow: "/" });
   });
 
-  it("lists the approved legal pages in the sitemap", () => {
+  it("lists the approved legal pages in the sitemap", async () => {
     expect(siteConfig.legalApproved).toBe(true);
-    const urls = sitemap().map((e) => e.url);
+    const urls = (await sitemap()).map((e) => e.url);
     for (const legal of ["/privacy", "/terms", "/cancellation-refunds"]) {
       expect(urls).toContain(`https://after630.club${legal}`);
     }
     expect(urls).toContain("https://after630.club/trips");
   });
 
-  it("lists no trip while none is published", () => {
-    const tripUrls = sitemap().map(({ url }) => url).filter((url) => url.startsWith("https://after630.club/trips/"));
+  it("lists no trip while none is published", async () => {
+    const tripUrls = (await sitemap()).map(({ url }) => url).filter((url) => url.startsWith("https://after630.club/trips/"));
     expect(tripUrls).toEqual([]);
   });
 });
@@ -41,12 +41,12 @@ describe("analytics and structured data", () => {
 
   it("builds FAQPage and Event schema only from real data", async () => {
     const { eventSchema, faqSchema } = await import("@/lib/structured-data");
-    const { publicEvents } = await import("@/lib/events/repository");
+    const { getPublicEvents } = await import("@/lib/events/repository");
     expect(faqSchema([{ question: "Q?", answer: "A." }]).mainEntity[0]).toMatchObject({
       name: "Q?",
       acceptedAnswer: { text: "A." },
     });
-    const event = publicEvents[0];
+    const event = (await getPublicEvents())[0];
     expect(eventSchema({ ...event, startsAt: undefined })).toBeNull();
     const schema = eventSchema({ ...event, startsAt: "2026-12-27" });
     expect(schema?.location.address.addressCountry).toBe("IN");

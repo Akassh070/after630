@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Button from "@/components/ui/Button";
-import { lastGathering, publicEvents } from "@/lib/events/repository";
+import { getPublicEvents } from "@/lib/events/repository";
+import { eventWord, lastGathering } from "@/lib/events/status";
 import EventVideo from "./EventVideo";
 import { formatEventDay } from "./UpcomingEvents";
 import styles from "./events.module.css";
 
 /** Homepage: the highlight video and a few photos from the latest gathering. */
-export default function LastGathering() {
-  const event = lastGathering(publicEvents);
+export default async function LastGathering() {
+  const event = lastGathering(await getPublicEvents());
   if (!event?.recap) return null;
   const { recap } = event;
 
@@ -17,14 +18,14 @@ export default function LastGathering() {
         <div>
           <h2 className="sectionTitle" id="last-gathering-title">Who will you meet?</h2>
           <p className="sectionText">
-            People like these. They came to {event.title}, our {event.soldOut && "sold-out "}community evening in{" "}
+            People like these. They came to {event.title}, our {event.soldOut && "sold-out "}community {eventWord(event)} in{" "}
             {event.city.split(",")[0]}
             {event.startsAt && <> on <time dateTime={event.startsAt}>{formatEventDay(event.startsAt)}</time></>}.
           </p>
           {recap.short && <p className="sectionText">{recap.short}</p>}
-          <Button href={`/events/${event.slug}#recap`} variant="ghost" inverted>See the photos &amp; video</Button>
+          <Button href={`/events/${event.slug}#recap`} variant="ghost" inverted>{recap.video ? "See the photos & video" : "See the photos"}</Button>
         </div>
-        <EventVideo clip={recap.video} />
+        {recap.video && <EventVideo clip={recap.video} />}
         <ul className={styles.lastGatheringPhotos}>
           {recap.highlights.map((photo) => (
             <li key={photo.src}>

@@ -5,6 +5,9 @@ const PORT = 3100;
 const FAKE_CASHFREE_PORT = 3101;
 const FAKE_MONGO_PORT = 3102;
 
+/** Only for the temporary database of a test run. */
+export const ADMIN_TEST_PASSWORD = "only-for-browser-tests";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -21,7 +24,7 @@ export default defineConfig({
       url: `http://localhost:${FAKE_CASHFREE_PORT}`,
       reuseExistingServer: !process.env.CI,
       gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
-      env: { FAKE_CASHFREE_PORT: String(FAKE_CASHFREE_PORT), FAKE_MONGO_PORT: String(FAKE_MONGO_PORT) },
+      env: { FAKE_CASHFREE_PORT: String(FAKE_CASHFREE_PORT), FAKE_MONGO_PORT: String(FAKE_MONGO_PORT), ADMIN_TEST_PASSWORD },
     },
     {
       // The production server, so tests see real redirects, headers and API routes.
@@ -43,10 +46,16 @@ export default defineConfig({
         MONGODB_DB: "after630_e2e",
         PAYMENTS_BASE_URL: `http://localhost:${PORT}`,
         PAYMENTS_CRON_SECRET: "e2e-cron-secret",
+        // The browser tests answer in Cloudinary's place.
+        CLOUDINARY_CLOUD_NAME: "idavlcrv",
+        CLOUDINARY_API_KEY: "e2e-key",
+        CLOUDINARY_API_SECRET: "e2e-cloudinary-secret",
       },
     },
   ],
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: "admin.spec.ts" },
+    // Publishes events, which changes the homepage: runs once the others are done.
+    { name: "admin", use: { ...devices["Desktop Chrome"] }, testMatch: "admin.spec.ts", dependencies: ["chromium"] },
   ],
 });

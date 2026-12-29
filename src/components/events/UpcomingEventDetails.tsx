@@ -9,8 +9,9 @@ import Gallery from "@/components/trip/Gallery";
 import trip from "@/components/trip/trip.module.css";
 import type { CommunityEvent, EventDetails } from "@/content/events";
 import { siteConfig } from "@/lib/config";
-import { eventStatus, lastGathering, publicEvents } from "@/lib/events/repository";
-import { resolveItem } from "@/lib/payments/items";
+import { getPublicEvents } from "@/lib/events/repository";
+import { eventStatus, eventWord, lastGathering } from "@/lib/events/status";
+import { eventItem } from "@/lib/payments/items";
 import { buildEventEnquiryMessage, buildWaLink } from "@/lib/whatsapp";
 import NextEveningButton from "./NextEveningButton";
 import { EventFactsBox, formatEventDate, formatEventPrice, formatEventTime } from "./EventFactsBox";
@@ -21,13 +22,15 @@ import styles from "./events.module.css";
  * (and the same styles): title, photos, then the details with the booking card
  * beside them. On phones the card sits right under the photos.
  */
-export default function UpcomingEventDetails({ event, details }: { event: CommunityEvent; details: EventDetails }) {
+export default async function UpcomingEventDetails({ event, details }: { event: CommunityEvent; details: EventDetails }) {
   const status = eventStatus(event);
+  const word = eventWord(event);
   const isOpen = status === "Coming soon";
   const waLink = buildWaLink(siteConfig.whatsappNumber, buildEventEnquiryMessage(event.title));
-  const payable = isOpen ? resolveItem({ kind: "event", slug: event.slug }) : null;
-  const last = lastGathering(publicEvents);
+  const payable = isOpen ? eventItem(event) : null;
+  const last = lastGathering(await getPublicEvents());
   const recap = last?.recap;
+  const lastWord = last && eventWord(last);
   // The cover first, then real photos of the last evening: highlights, then the rest.
   const photos = [event.cover, ...(recap ? [...recap.highlights, ...recap.gallery] : [])]
     .filter((photo, index, all) => all.findIndex(({ src }) => src === photo.src) === index);
@@ -57,12 +60,12 @@ export default function UpcomingEventDetails({ event, details }: { event: Commun
         </div>
       </div>
       <Gallery images={photos} fallbackSrc="/brand/after630-og-square.png" title="Event photo gallery" />
-      {last && recap && <p className={styles.photoNote}>With photos from our last evening, {last.title}.</p>}
+      {last && recap && <p className={styles.photoNote}>With photos from our last {lastWord}, {last.title}.</p>}
 
       <div className={`${trip.bodyLayout} ${styles.eventBody}`}>
-        <aside className={trip.booking} aria-label="Book this evening">
+        <aside className={trip.booking} aria-label={`Book this ${word}`}>
           <div className={trip.bookingTop}>
-            <span className={trip.bookingTag}>{isOpen ? "Next evening" : status}</span>
+            <span className={trip.bookingTag}>{isOpen ? `Next ${word}` : status}</span>
             <p className={trip.bookingLabel}>{event.priceINR === 0 ? "Entry" : "Price per person"}</p>
             <p className={trip.bookingPrice}>{formatEventPrice(event)}</p>
             {payable && <EventPayNote slug={event.slug} minAge={payable.minAge} maxAge={payable.maxAge} />}
@@ -96,7 +99,7 @@ export default function UpcomingEventDetails({ event, details }: { event: Commun
           </nav>
 
           <section id="about" className={trip.section}>
-            <h2>About the evening</h2>
+            <h2>About the {word}</h2>
             <p>{details.summary}</p>
             <p>{event.intro}</p>
           </section>
@@ -147,9 +150,9 @@ export default function UpcomingEventDetails({ event, details }: { event: Commun
           </section>
 
           {last && recap && <section id="last-evening" className={trip.section}>
-            <h2>See our last evening</h2>
+            <h2>See our last {lastWord}</h2>
             <p>{recap.text}</p>
-            <Button href={`/events/${last.slug}#recap`} variant="outline">See all photos &amp; video</Button>
+            <Button href={`/events/${last.slug}#recap`} variant="outline">{recap.video ? "See all photos & video" : "See all photos"}</Button>
           </section>}
 
           {event.faq.length > 0 && <section id="faq" className={trip.section}>

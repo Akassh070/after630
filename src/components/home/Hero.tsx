@@ -1,7 +1,8 @@
 import Button from "@/components/ui/Button";
 import NextEveningButton from "@/components/events/NextEveningButton";
 import { formatEventDate, formatEventPrice, formatEventTime } from "@/components/events/EventFactsBox";
-import { lastGathering, publicEvents, upcomingEvents } from "@/lib/events/repository";
+import { getPublicEvents } from "@/lib/events/repository";
+import { eventWord, lastGathering, upcomingEvents } from "@/lib/events/status";
 import { formatDepartureDate, formatPriceINR, getAvailableDepartures, getStartingPriceINR } from "@/lib/trips/availability";
 import type { Trip } from "@/lib/trips/types";
 import styles from "./home.module.css";
@@ -12,11 +13,12 @@ import styles from "./home.module.css";
  * Shows the next event (or hearing about it once it is fixed), then the next trip. With no trip
  * open, a quiet link to the last evening instead.
  */
-export default function Hero({ trip }: { trip?: Trip }) {
-  const next = upcomingEvents(publicEvents)[0];
-  const last = lastGathering(publicEvents);
+export default async function Hero({ trip }: { trip?: Trip }) {
+  const events = await getPublicEvents();
+  const next = upcomingEvents(events)[0];
+  const last = lastGathering(events);
   // Two pairs of the prompts guests really draw from.
-  const game = publicEvents.find((event) => event.game)?.game;
+  const game = events.find(({ game }) => game && game.situations.length > 2 && game.moods.length > 1)?.game;
   const chits = game ? [game.situations[0], game.moods[0], game.situations[2], game.moods[1]].filter(Boolean) : [];
   const departure = trip && getAvailableDepartures(trip)[0];
   const tripPrice = trip && getStartingPriceINR(trip);
@@ -35,7 +37,7 @@ export default function Hero({ trip }: { trip?: Trip }) {
           </p>
           {next && (
             <p className={styles.heroFacts}>
-              <strong>Next evening: {formatEventDate(next)}, {formatEventTime(next.startsAt!)}</strong>
+              <strong>Next {eventWord(next)}: {formatEventDate(next)}, {formatEventTime(next.startsAt!)}</strong>
               <span>{next.venue} · {formatEventPrice(next)}</span>
             </p>
           )}
@@ -52,7 +54,7 @@ export default function Hero({ trip }: { trip?: Trip }) {
             {trip ? (
               <Button href={`/trips/${trip.slug}`} variant="outline" className={styles.heroCta}>See the trip</Button>
             ) : last ? (
-              <a href="#last-gathering" className={styles.heroLink}>See our last evening</a>
+              <a href="#last-gathering" className={styles.heroLink}>See our last {eventWord(last)}</a>
             ) : (
               <Button href="/events" variant="ghost">Our community</Button>
             )}

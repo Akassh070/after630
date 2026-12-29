@@ -29,6 +29,7 @@ export async function GET(request: Request) {
       path: booking.path,
       seats: booking.seats,
       amountINR: booking.amountINR,
+      ...(booking.refundReason === "cancelled" ? { cancelled: true } : {}),
       // Lets them finish the same order.
       ...(canPay
         ? { retry: { paymentSessionId: booking.paymentSessionId, mode: service.config.mode } }

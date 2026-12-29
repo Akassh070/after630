@@ -1,8 +1,10 @@
 import Button from "@/components/ui/Button";
+import SiteChrome from "@/components/layout/SiteChrome";
 import styles from "@/components/secondary/secondary.module.css";
 
 export default function NotFound() {
   return (
+    <SiteChrome>
     <section className={styles.notfound}>
       <div>
         <h1>404</h1>
@@ -18,5 +20,6 @@ export default function NotFound() {
         </div>
       </div>
     </section>
+    </SiteChrome>
   );
 }

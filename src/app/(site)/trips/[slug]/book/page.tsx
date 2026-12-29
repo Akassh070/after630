@@ -20,7 +20,7 @@ export default async function TripBookingPage({ params, searchParams }: Props) {
   const trip = getTripBySlug(slug);
   if (!trip) notFound();
   const selection = parseSelection({ kind: "trip", slug, departureId: query.departure, originCity: query.city, packageId: query.package });
-  const item = selection && resolveItem(selection);
+  const item = selection && (await resolveItem(selection));
   if (!item || selection.kind !== "trip") redirect(`/trips/${slug}#book`);
   const departure = trip.departures.find(({ id }) => id === selection.departureId)!;
   return (

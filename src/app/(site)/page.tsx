@@ -11,9 +11,8 @@ import TravelPlan from "@/components/home/TravelPlan";
 import { getFeaturedTrips } from "@/lib/trips/repository";
 
 export const metadata: Metadata = {
-  // The root page shares the layout's segment, so the title template doesn't
-  // apply here: this string is the full <title>.
-  title: "Meet New People in Ahmedabad Over Stories | After630",
+  // The full <title>: the layout's "… — After630" would repeat the name.
+  title: { absolute: "Meet New People in Ahmedabad Over Stories | After630" },
   description:
     "Storytelling evenings in Ahmedabad for working professionals. Come alone, join a small group, write a story together. Not a dating event.",
   alternates: { canonical: "/" },

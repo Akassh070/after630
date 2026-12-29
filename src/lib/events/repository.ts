@@ -1,57 +1,48 @@
-import { events, type CommunityEvent } from "@/content/events";
+import { cache } from "react";
+import { events as codeEvents, type CommunityEvent } from "@/content/events";
 import { qaEvents } from "@/content/events.qa";
 import { siteConfig } from "@/lib/config";
+import { getDb } from "@/lib/db";
+import { eventDocs } from "./store";
 
-export const publicEvents = events.filter(event => event.published);
-for (const event of publicEvents) {
-  const missing = missingDetails(event);
-  if (missing.length > 0) throw new Error(`Event "${event.slug}" can't be published yet. Missing: ${missing.join(", ")}.`);
+/**
+ * The events on the website. They come from the database, where the admin panel
+ * publishes them. Until the panel has been used (or with no database set up),
+ * the events in content/events.ts are shown.
+ *
+ * Pages are prerendered with these and rebuilt on publish (lib/admin/refresh.ts),
+ * or after ten minutes (app/layout.tsx). If the database can't be reached then,
+ * Next keeps serving the last good page.
+ */
+const readEvents = cache(async (): Promise<{ live: CommunityEvent[]; moved: Record<string, string> }> => {
+  const db = await getDb();
+  const docs = db ? await eventDocs(db).find({}, { projection: { live: 1, oldSlugs: 1 } }).toArray() : [];
+  if (docs.length === 0) return { live: codeEvents.filter(({ published }) => published), moved: {} };
+  const live = docs.filter((doc) => doc.live);
+  return {
+    live: live.map((doc) => doc.live!).sort((a, b) => time(b) - time(a)),
+    moved: Object.fromEntries(live.flatMap((doc) => doc.oldSlugs.map((slug) => [slug, doc.live!.slug]))),
+  };
+});
+
+const time = ({ startsAt }: CommunityEvent) => (startsAt ? Date.parse(startsAt) : Infinity);
+
+/** Newest first. */
+export async function getPublicEvents(): Promise<CommunityEvent[]> {
+  return (await readEvents()).live;
 }
 
 /** Events that have a page. Test events open at their own URL only and are never listed. */
-export const eventsWithPages = siteConfig.tripSource === "qa" ? [...publicEvents, ...qaEvents] : publicEvents;
-
-/** What an upcoming event still needs, so nobody lands on a page with open questions. */
-export function missingDetails(event: CommunityEvent, now = Date.now()): string[] {
-  if (["Completed", "Cancelled"].includes(eventStatus(event, now))) return [];
-  const { details, onlineBooking } = event;
-  const checks: [string, unknown][] = [
-    ["start time", event.startsAt?.includes("T")],
-    ["end time", event.endsAt?.includes("T")],
-    ["venue", event.venue],
-    ["price", event.priceINR !== undefined],
-    ["number of people (capacity)", event.capacity],
-    ["summary", details?.summary],
-    ["what's included", details?.included.length],
-    ["what's not included", details?.notIncluded.length],
-    ["plan with times", details?.plan.length],
-    ["good to know", details?.goodToKnow.length],
-    ["how to book", details?.booking.length],
-    ["refund rule", details?.refund],
-    ["a valid seat count and age range for online booking", !onlineBooking
-      || (Number.isInteger(onlineBooking.seats) && onlineBooking.seats > 0 && onlineBooking.minAge <= onlineBooking.maxAge)],
-  ];
-  return checks.filter(([, present]) => !present).map(([name]) => name);
+export async function getEventsWithPages(): Promise<CommunityEvent[]> {
+  const live = await getPublicEvents();
+  return siteConfig.tripSource === "qa" ? [...live, ...qaEvents] : live;
 }
 
-export function getEvent(slug: string) {
-  return eventsWithPages.find(event => event.slug === slug);
+export async function getEvent(slug: string): Promise<CommunityEvent | undefined> {
+  return (await getEventsWithPages()).find((event) => event.slug === slug);
 }
 
-export function eventStatus(event: CommunityEvent, now = Date.now()) {
-  if (event.status === "Cancelled") return event.status;
-  if (event.endsAt && Date.parse(event.endsAt) <= now) return "Completed";
-  return event.status;
-}
-
-export function upcomingEvents(items: CommunityEvent[]) {
-  return items.filter(event => event.published && !["Completed", "Cancelled"].includes(eventStatus(event)))
-    .sort((a, b) => (a.startsAt ? Date.parse(a.startsAt) : Infinity) - (b.startsAt ? Date.parse(b.startsAt) : Infinity));
-}
-
-/** The most recent completed event that has a photo/video recap, if any. */
-export function lastGathering(items: CommunityEvent[], now = Date.now()) {
-  return items
-    .filter(event => event.published && event.recap && eventStatus(event, now) === "Completed")
-    .sort((a, b) => (b.startsAt ? Date.parse(b.startsAt) : -Infinity) - (a.startsAt ? Date.parse(a.startsAt) : -Infinity))[0];
+/** Where an event went when its link was changed. */
+export async function getNewSlug(oldSlug: string): Promise<string | undefined> {
+  return (await readEvents()).moved[oldSlug];
 }

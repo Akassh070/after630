@@ -3,7 +3,8 @@
 A Next.js (App Router, TypeScript) implementation of After630's Phase 1 discovery
 website: browse curated group trips and enquire on WhatsApp. The team confirms
 booking by hand, or people pay online with Cashfree where that is turned on (see
-"Online payment" below). There is no login or admin panel.
+"Online payment" below). The owner manages
+events in the admin panel at `/admin`.
 
 ## Quick start
 
@@ -123,20 +124,37 @@ tests/
   e2e/            Playwright (navigation, explore-trips, trip-details, payments, accessibility, responsive)
 ```
 
+## Admin panel (`/admin`)
+
+Create, edit, preview, publish and cancel events, and upload photos and videos,
+without touching code. It needs `MONGODB_URI`, `MONGODB_DB` and the
+`CLOUDINARY_*` keys. Trips, bookings and page text aren't in it yet: see
+[docs/ADMIN_PANEL_PLAN.md](docs/ADMIN_PANEL_PLAN.md).
+
+**Create the login, or set a new password when it's forgotten:**
+
+```bash
+npm run admin:password
+```
+
+The first time the panel is opened, it copies the events from
+`src/content/events.ts` into the database. From then on events are edited in the
+panel, and changes to that file do nothing.
+
+`npm run build` reads the events, so the database must be reachable from the
+machine that builds (MongoDB Atlas → Network Access). After that, pages already
+built keep working even when the database is down.
+
 ## Online payment (Cashfree)
 
 People can pay on the site for an event or trip date that has online booking
 turned on. WhatsApp is always offered next to it. Everything runs inside this
-Next.js app, with bookings saved in MongoDB. There is no admin panel: see
+Next.js app, with bookings saved in MongoDB. For now, see
 bookings in MongoDB, and payments and refunds in the Cashfree dashboard.
 
 **Set up:** fill in the "Online payment" block of `.env.example` in `.env.local`.
 
-**Turn it on for an event** (`src/content/events.ts`):
-
-```ts
-onlineBooking: { seats: 20, minAge: 18, maxAge: 35 },
-```
+**Turn it on for an event:** in the admin panel, under "Price & booking".
 
 **Turn it on for a trip** (`src/content/trips.ts`): set `ageLimit: { min: 18, max: 45 }`
 on the trip and `onlineSeats: 12` on each departure that can be paid for online.
@@ -207,8 +225,8 @@ payment rate limit uses. Run one server process: the limit is kept in memory.
 
 Security headers and redirects are in `next.config.ts`.
 
-Pages freeze date-based content at build time, so mark a finished event
-`Completed` in `src/content/events.ts` and deploy again.
+Pages are rebuilt when the admin panel publishes, and every ten minutes at most, so
+an event becomes "Completed" by itself after its end time.
 
 The domain and search-engine indexing are built in. Optional overrides, set
 **before** the build:

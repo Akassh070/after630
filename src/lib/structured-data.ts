@@ -3,7 +3,7 @@ import { absoluteImageSrc } from "@/lib/images";
 import { getAvailableDepartures, getStartingPriceINR } from "@/lib/trips/availability";
 import type { Trip } from "@/lib/trips/types";
 import type { CommunityEvent } from "@/content/events";
-import { eventStatus } from "@/lib/events/repository";
+import { eventStatus } from "@/lib/events/status";
 
 /**
  * schema.org builders. Only facts already on the page go in here — never

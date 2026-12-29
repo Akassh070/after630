@@ -68,6 +68,11 @@ test.describe("core navigation", () => {
     }
   });
 
+  test("the homepage title names After630 once", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle("Meet New People in Ahmedabad Over Stories | After630");
+  });
+
   test("404 page offers a real way back", async ({ page }) => {
     const response = await page.goto("/this-route-does-not-exist");
     expect(response?.status()).toBe(404);

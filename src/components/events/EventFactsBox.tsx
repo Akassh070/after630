@@ -23,7 +23,7 @@ export function formatEventPrice({ priceINR }: CommunityEvent) {
  */
 export function EventFactsBox({ event, inCard = false }: { event: CommunityEvent; inCard?: boolean }) {
   const { startsAt, endsAt, venue } = event;
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venue}, ${event.city}`)}`;
+  const mapUrl = event.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venue}, ${event.city}`)}`;
   return (
     <dl className={styles.facts}>
       <div>

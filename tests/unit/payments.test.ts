@@ -5,11 +5,13 @@ import { cashfreeGateway, signWebhook, isValidWebhook, GatewayError, type Gatewa
 import type { Booking } from "@/lib/payments/bookings";
 
 vi.stubEnv("AFTER630_TRIP_SOURCE", "qa");
-const { bookingsIn, checkBooking, checkOpenBookings, createBooking, ensureIndexes } = await import("@/lib/payments/bookings");
+const { bookingsIn, checkBooking, checkOpenBookings, closeOpenOrders, createBooking, ensureIndexes } = await import("@/lib/payments/bookings");
 const { parseSelection, resolveItem } = await import("@/lib/payments/items");
 const { seatsSold, takeSeats } = await import("@/lib/payments/seats");
 const { normalizePhone, validateBooking } = await import("@/lib/payments/validation");
-const { publicEvents, missingDetails } = await import("@/lib/events/repository");
+const { getPublicEvents } = await import("@/lib/events/repository");
+const { missingDetails } = await import("@/lib/events/status");
+const { cancelEvent, createEvent, publishEvent, saveDraft } = await import("@/lib/events/store");
 const { qaEvents } = await import("@/content/events.qa");
 
 const event = { kind: "event", slug: "qa-pay-event" } as const;
@@ -82,19 +84,19 @@ beforeEach(async () => {
 });
 
 describe("what can be booked", () => {
-  it("takes price, seats and age limits from the content files only", () => {
-    expect(resolveItem(parseSelection({ ...event, priceINR: 1, seats: 999 })!, clock.getTime())).toMatchObject({ priceINR: 299, seats: 20, minAge: 18, maxAge: 35 });
-    expect(resolveItem(trip, clock.getTime())).toMatchObject({ priceINR: 14999, seats: 8, minAge: 18, maxAge: 45, maxPerBooking: 12 });
+  it("takes price, seats and age limits from the content files only", async () => {
+    expect(await resolveItem(parseSelection({ ...event, priceINR: 1, seats: 999 })!, clock.getTime())).toMatchObject({ priceINR: 299, seats: 20, minAge: 18, maxAge: 35 });
+    expect(await resolveItem(trip, clock.getTime())).toMatchObject({ priceINR: 14999, seats: 8, minAge: 18, maxAge: 45, maxPerBooking: 12 });
   });
 
-  it("closes once it starts, is sold out, or was never opened for online payment", () => {
-    expect(resolveItem(event, Date.parse("2030-01-20T18:30:00+05:30"))).toBeNull();
-    expect(resolveItem(trip, Date.parse("2027-03-13T23:59:00+05:30"))).not.toBeNull();
-    expect(resolveItem(trip, Date.parse("2027-03-14T00:00:00+05:30"))).toBeNull();
-    expect(resolveItem({ ...trip, departureId: "dep-2", packageId: "pkg-basic-2" }, clock.getTime())).toBeNull();
-    expect(resolveItem({ ...trip, slug: "qa-announced-trip", departureId: "qa-2027-05-13" }, clock.getTime())).toBeNull();
-    expect(resolveItem({ ...trip, packageId: "pkg-basic-b" }, clock.getTime())).toBeNull(); // another city's package
-    expect(resolveItem({ kind: "event", slug: "strangers-and-stories-2" }, clock.getTime())).toBeNull();
+  it("closes once it starts, is sold out, or was never opened for online payment", async () => {
+    expect(await resolveItem(event, Date.parse("2030-01-20T18:30:00+05:30"))).toBeNull();
+    expect(await resolveItem(trip, Date.parse("2027-03-13T23:59:00+05:30"))).not.toBeNull();
+    expect(await resolveItem(trip, Date.parse("2027-03-14T00:00:00+05:30"))).toBeNull();
+    expect(await resolveItem({ ...trip, departureId: "dep-2", packageId: "pkg-basic-2" }, clock.getTime())).toBeNull();
+    expect(await resolveItem({ ...trip, slug: "qa-announced-trip", departureId: "qa-2027-05-13" }, clock.getTime())).toBeNull();
+    expect(await resolveItem({ ...trip, packageId: "pkg-basic-b" }, clock.getTime())).toBeNull(); // another city's package
+    expect(await resolveItem({ kind: "event", slug: "strangers-and-stories-2" }, clock.getTime())).toBeNull();
   });
 
   it("rejects malformed selections", () => {
@@ -103,8 +105,8 @@ describe("what can be booked", () => {
     }
   });
 
-  it("never lists test events, and refuses a broken online booking setup", () => {
-    expect(publicEvents.some(({ slug }) => slug.startsWith("qa-"))).toBe(false);
+  it("never lists test events, and refuses a broken online booking setup", async () => {
+    expect((await getPublicEvents()).some(({ slug }) => slug.startsWith("qa-"))).toBe(false);
     expect(missingDetails(qaEvents[0])).toEqual([]);
     expect(missingDetails({ ...qaEvents[0], onlineBooking: { seats: 5, minAge: 40, maxAge: 20 } })).toHaveLength(1);
   });
@@ -129,6 +131,34 @@ describe("the form", () => {
     expect(validateBooking({ ...form, name: "लक्ष्\u200dमी" }, rules)).toHaveProperty("value");
     expect(validateBooking({ ...form, name: "<b>x</b>" }, rules)).toHaveProperty("errors.name");
     expect(validateBooking({ ...form, others: Array(6).fill({ name: "Ravi", age: 20 }) }, rules)).toHaveProperty("errors.seats");
+  });
+});
+
+describe("an event from the admin panel", () => {
+  afterEach(() => { vi.stubEnv("MONGODB_URI", ""); });
+
+  it("can be booked once it's published, and refunds a payment that arrives after it was cancelled", async () => {
+    vi.stubEnv("MONGODB_URI", server.getUri());
+    vi.stubEnv("MONGODB_DB", "payments_unit");
+    const selection = { kind: "event", slug: "panel-event" } as const;
+    const id = await createEvent(db, "Panel event");
+    await saveDraft(db, id, 1, { ...qaEvents[0], title: "Panel event", slug: "panel-event", intro: "x", cover: { ...qaEvents[0].cover } });
+    expect(await book(selection)).toMatchObject({ reason: "closed" });
+    expect(await publishEvent(db, id, 2, "test")).toMatchObject({ ok: true });
+    const [early, late] = [await bookOk(selection), await bookOk(selection)];
+    pay(early.bookingId);
+    expect(await checkBooking(deps(), early.bookingId)).toMatchObject({ state: "confirmed" });
+
+    await cancelEvent(db, id, 3);
+    await closeOpenOrders(deps(), "event:panel-event");
+    expect(fake.closed).toEqual([late.bookingId]);
+    expect(await checkBooking(deps(), late.bookingId)).toMatchObject({ canPay: false });
+    pay(late.bookingId);
+    expect(await checkBooking(deps(), late.bookingId)).toMatchObject({ state: "refunding", booking: { refundReason: "cancelled" } });
+    expect(fake.refunds.size).toBe(1);
+    expect(await seatsSold(db, "event:panel-event")).toBe(1);
+    expect(await saved(early.bookingId)).toMatchObject({ status: "paid" });
+    expect(await book(selection)).toMatchObject({ reason: "closed" });
   });
 });
 

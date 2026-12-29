@@ -1,3 +1,4 @@
+import { videoManifest } from "@/content/images";
 import { img, video, type VideoSource } from "@/lib/images";
 
 /** What people need to know before they decide to come. Plain words, one short line each. */
@@ -15,8 +16,11 @@ export type EventDetails = {
   refund: string;
 };
 
+/** Which clip on Cloudinary a recap video is, so the admin panel can change its poster frame. */
+export type EventClip = { publicId?: string; posterAt?: number };
+
 export type CommunityEvent = {
-  /** Required while the event is upcoming: the build fails without it (lib/events/repository.ts). */
+  /** Required while the event is upcoming: it can't be published without it (lib/events/status.ts). */
   details?: EventDetails;
   id: string;
   slug: string;
@@ -37,6 +41,8 @@ export type CommunityEvent = {
   startsAt?: string;
   endsAt?: string;
   venue?: string;
+  /** The exact Google Maps link. Without it, the map link searches for the venue. */
+  mapUrl?: string;
   priceINR?: number;
   /** About how many people come. */
   capacity?: number;
@@ -54,14 +60,18 @@ export type CommunityEvent = {
     text: string;
     /** What people did, in one sentence, for the homepage. */
     short?: string;
-    video: VideoSource;
-    /** Event-page gallery, in the order of the evening (16 to 20 photos). */
+    video?: VideoSource & EventClip;
+    /** Event-page gallery, in the order of the evening. */
     gallery: ReturnType<typeof img>[];
     /** The homepage "Last gathering" photos (4). */
     highlights: ReturnType<typeof img>[];
   };
 };
 
+/**
+ * The starting content only. The admin panel copies these into the database the
+ * first time it is opened, and from then on events are edited there, not here.
+ */
 export const events: CommunityEvent[] = [
   {
     id: "stories-2",
@@ -100,7 +110,7 @@ export const events: CommunityEvent[] = [
       text: "Strangers & Stories 2.0 was sold out. Under star lanterns in an open-air courtyard in Ahmedabad, guests formed story teams, wrote a story together and took the mic to perform it.",
       short: "They started with made-up identities, wrote stories in small groups and took the mic to perform them.",
       // Poster: the title card ("Strangers & Stories 2.0 · Ahmedabad · 27 December 2026").
-      video: video("ss2-highlight", { audio: true, posterAt: 2.5 }),
+      video: { ...video("ss2-highlight", { audio: true, posterAt: 2.5 }), publicId: videoManifest["ss2-highlight"].publicId, posterAt: 2.5 },
       gallery: [
         img("ss2-01-evening-under-the-stars"),
         img("ss2-03-crowd-settling-in"),

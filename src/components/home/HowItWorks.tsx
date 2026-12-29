@@ -1,14 +1,15 @@
-import { publicEvents, upcomingEvents } from "@/lib/events/repository";
+import { getPublicEvents } from "@/lib/events/repository";
+import { eventWord, upcomingEvents } from "@/lib/events/status";
 import { resolveItem } from "@/lib/payments/items";
 import styles from "./home.module.css";
 
 /** Follows the next event: how to book it, or how to hear about it while no date is fixed. */
-function getSteps() {
-  const next = upcomingEvents(publicEvents)[0];
-  const payable = next && resolveItem({ kind: "event", slug: next.slug });
+async function getSteps() {
+  const next = upcomingEvents(await getPublicEvents())[0];
+  const payable = next && await resolveItem({ kind: "event", slug: next.slug });
   return [
     ...(next ? [
-      { title: "See the plan", text: "Check the date, place, price and what happens in the evening." },
+      { title: "See the plan", text: `Check the date, place, price and what happens in the ${eventWord(next)}.` },
       {
         title: "Book your seat",
         text: payable
@@ -23,13 +24,14 @@ function getSteps() {
   ];
 }
 
-export default function HowItWorks() {
+export default async function HowItWorks() {
+  const steps = await getSteps();
   return (
     <section id="how" className={styles.how}>
       <div className="container">
         <h2 className="sectionTitle">How to join</h2>
         <ol className={styles.steps}>
-          {getSteps().map((step, index) => (
+          {steps.map((step, index) => (
             <li key={step.title}>
               <span className={styles.stepNum} aria-hidden="true">{index + 1}</span>
               <div>

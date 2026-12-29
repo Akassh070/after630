@@ -12,10 +12,10 @@ export const metadata: Metadata = { title: "Book your seat", robots: { index: fa
 
 export default async function EventBookingPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const event = getEvent(slug);
+  const event = await getEvent(slug);
   if (!event) notFound();
   const selection = { kind: "event", slug } as const;
-  const item = resolveItem(selection);
+  const item = await resolveItem(selection);
   if (!item) redirect(`/events/${slug}`);
   return (
     <BookingPage

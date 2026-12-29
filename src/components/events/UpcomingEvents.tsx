@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Button from "@/components/ui/Button";
 import type { CommunityEvent } from "@/content/events";
-import { eventStatus, publicEvents, upcomingEvents } from "@/lib/events/repository";
+import { getPublicEvents } from "@/lib/events/repository";
+import { eventStatus, eventWord, isOver, upcomingEvents } from "@/lib/events/status";
 import { EventFactsBox } from "./EventFactsBox";
 import NextEveningButton from "./NextEveningButton";
 import styles from "./events.module.css";
@@ -37,11 +38,12 @@ export function EventFacts({ event }: { event: CommunityEvent }) {
 }
 
 export function EventCard({ event }: { event: CommunityEvent }) {
-  const isUpcoming = !["Completed", "Cancelled"].includes(eventStatus(event));
+  const isUpcoming = !isOver(event);
   const hasRecap = Boolean(event.recap) && eventStatus(event) === "Completed";
   return <article className={styles.split}>
     <Image
-      {...event.cover}
+      src={event.cover.src}
+      style={{ objectPosition: event.cover.position }}
       width={720}
       height={480}
       sizes="(max-width: 850px) 100vw, 50vw"
@@ -54,7 +56,7 @@ export function EventCard({ event }: { event: CommunityEvent }) {
       <p className="sectionText">{hasRecap ? event.recap!.text : event.details?.summary ?? event.description}</p>
       {isUpcoming ? <EventFactsBox event={event} /> : <EventFacts event={event} />}
       <Button href={`/events/${event.slug}${hasRecap ? "#recap" : ""}`}>
-        {hasRecap ? "See the photos & video ↗" : "See details"}
+        {!hasRecap ? "See details" : event.recap!.video ? "See the photos & video ↗" : "See the photos ↗"}
       </Button>
     </div>
   </article>;
@@ -69,12 +71,12 @@ function NextGatheringSoon() {
   </div>;
 }
 
-export function UpcomingEvents({ home = false }) {
-  const events = upcomingEvents(publicEvents);
+export async function UpcomingEvents({ home = false }) {
+  const events = upcomingEvents(await getPublicEvents());
   const featured = events.find(event => event.featured) ?? events[0];
   return <section className={styles.band} id="upcoming-events">
     <div className="container">
-      <h2 className="sectionTitle">{home ? "The next evening" : "Upcoming community events"}</h2>
+      <h2 className="sectionTitle">{home ? `The next ${featured ? eventWord(featured) : "evening"}` : "Upcoming community events"}</h2>
       {featured ? (home ? [featured] : events).map(event => <EventCard key={event.id} event={event} />)
         : <NextGatheringSoon />}
       <div className={styles.actions}>
