@@ -1,6 +1,6 @@
 # After630 admin panel: poora plan
 
-29 December 2026. Login, events, photos, bookings, refund, helper login, trips aur website ka text ban gaye hain.
+29 December 2026. Sab steps ban gaye hain. Live server par chalana baaki hai: [guide](DIGITALOCEAN_GUIDE.md).
 
 **Maqsad:** naya event, trip, photo, price, date, seat, FAQ ya booking ka kaam bina code ke ho. Panel isi website ke andar `/admin` par chalega, phone aur laptop dono par. Purane `after630-admin` aur `after630-api` folders ko nahi chhedenge.
 

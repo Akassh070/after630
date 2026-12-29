@@ -11,6 +11,8 @@
     "test:e2e": "playwright test",
     "images:upload": "node --env-file-if-exists=.env.local scripts/upload-images-to-cloudinary.mjs",
     "admin:password": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/admin-password.mjs",
+    "backup": "node --env-file-if-exists=.env.local scripts/backup.mjs",
+    "restore": "node --env-file-if-exists=.env.local scripts/restore.mjs",
     "start": "next start"
   },
   "dependencies": {

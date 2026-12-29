@@ -7,14 +7,14 @@ import ThemeToggle from "@/components/theme/ThemeToggle";
 import type { Role } from "@/lib/admin/users";
 import styles from "./admin.module.css";
 
-const LINKS = [["/admin/bookings", "Bookings"], ["/admin/guests", "Guest list"], ["/admin/events", "Events"], ["/admin/trips", "Trips"], ["/admin/website", "Website"], ["/admin/photos", "Photos"], ["/admin/settings", "Settings"]];
+const LINKS = [["/admin", "Home"], ["/admin/bookings", "Bookings"], ["/admin/guests", "Guest list"], ["/admin/events", "Events"], ["/admin/trips", "Trips"], ["/admin/website", "Website"], ["/admin/photos", "Photos"], ["/admin/settings", "Settings"]];
 
 export default function AdminNav({ role }: { role: Role }) {
   const pathname = usePathname();
   return (
     <header className={styles.nav}>
       <nav aria-label="Admin">
-        {LINKS.filter(([href]) => role === "owner" || href === "/admin/guests").map(([href, name]) => <Link key={href} href={href} aria-current={pathname.startsWith(href) ? "page" : undefined}>{name}</Link>)}
+        {LINKS.filter(([href]) => role === "owner" || href === "/admin/guests").map(([href, name]) => <Link key={href} href={href} aria-current={(href === "/admin" ? pathname === href : pathname.startsWith(href)) ? "page" : undefined}>{name}</Link>)}
       </nav>
       <div>
         <ThemeToggle />

@@ -15,7 +15,7 @@ chalayenge. Wahan payment test hoga. Sab sahi nikla, tabhi `after630.club` badle
 
 **Dhyan rahe**
 
-- `cashfree-payments` ko `main` mein merge **mat karna** jab tak hissa C na aaye.
+- `admin-panel` branch (isme payment aur panel dono hain) ko `main` mein merge **mat karna** jab tak hissa C na aaye.
   `main` par push hote hi site update hoti hai, aur purana setup naya code nahi chala payega.
 - Keys, password aur `.env.local` kisi chat, screenshot ya GitHub par mat daalna.
   GitHub repo **public** hai.
@@ -108,12 +108,12 @@ Port pehle se kisi aur ka ho to doosra number lo, aur aage nginx mein bhi wahi l
 
 ### B1. Code GitHub par
 
-Server GitHub se code leta hai. Payment ka code abhi sirf laptop par hai, isliye pehle
-use `cashfree-payments` branch par commit aur push karna hoga. `main` ko nahi chhedna.
+Server GitHub se code leta hai. Payment aur admin panel ka code
+`admin-panel` branch mein hai, isliye pehle use push karna hoga. `main` ko nahi chhedna.
 
 ```bash
 cd /srv/after630
-sudo -u after630 git clone -b cashfree-payments https://github.com/Akassh070/after630.git test
+sudo -u after630 git clone -b admin-panel https://github.com/Akassh070/after630.git test
 ```
 
 ### B2. Test ki settings
@@ -140,6 +140,10 @@ MONGODB_URI=
 MONGODB_DB=after630_payments_test
 PAYMENTS_BASE_URL=https://test.after630.club
 PAYMENTS_CRON_SECRET=
+
+# Panel se photo aur video upload ke liye
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 ```
 
 nano mein save: `Ctrl+O`, Enter, `Ctrl+X`.
@@ -147,7 +151,7 @@ nano mein save: `Ctrl+O`, Enter, `Ctrl+X`.
 ### B3. MongoDB Atlas mein server ka IP
 
 Atlas → **Network Access** → **Add IP Address** → `SERVER_IP` daalo. Ye chhoot gaya to
-Pay dabane par error aayega.
+Pay dabane par error aayega, aur build bhi ruk jayegi (events database se aate hain).
 
 ### B4. Service banao
 
@@ -275,6 +279,8 @@ Phone aur laptop dono se kholo. Test event list mein nahi dikhta, seedha link se
 - [ ] Test trip ka payment
 - [ ] WhatsApp button
 - [ ] Cashfree dashboard (Test) mein webhook ka jawab `200`
+- [ ] `https://test.after630.club/admin` par login, phir panel se ek test booking ka refund
+- [ ] iPhone aur Android se panel mein ek photo upload (iPhone ki HEIC photo bhi)
 
 Webhook ka address site har order ke saath khud bhejti hai:
 `https://test.after630.club/api/payments/webhook`.
@@ -292,13 +298,13 @@ karne ke liye: `systemctl disable --now after630@test` aur `rm /etc/cron.d/after
 - [ ] Cashfree KYC approve, live keys mil gayi
 - [ ] Cashfree mein `https://after630.club` whitelist
 - [ ] Terms, Privacy aur Refund pages aapne padh liye
-- [ ] Asli event `src/content/events.ts` mein, sahi seats, price aur age ke saath
+- [ ] Panel ke liye naya mazboot password soch liya (kam se kam 12 letters, laptop wala nahi)
 
 ### C2. Live folder
 
 ```bash
 cd /srv/after630
-sudo -u after630 git clone -b cashfree-payments https://github.com/Akassh070/after630.git live
+sudo -u after630 git clone -b admin-panel https://github.com/Akassh070/after630.git live
 sudo -u after630 nano /srv/after630/live/.env.local
 chmod 600 /srv/after630/live/.env.local
 ```
@@ -311,6 +317,10 @@ MONGODB_URI=
 MONGODB_DB=after630_payments
 PAYMENTS_BASE_URL=https://after630.club
 PAYMENTS_CRON_SECRET=
+
+# Panel se photo aur video upload ke liye
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 ```
 
 - Live database ka naam test se **alag** hai. `PAYMENTS_CRON_SECRET` bhi naya banao.
@@ -321,6 +331,15 @@ after630-deploy live
 systemctl enable after630@live
 curl -I http://127.0.0.1:3100
 ```
+
+Ab live panel ka login banao. Naam aur naya password yahin type karna hai:
+
+```bash
+cd /srv/after630/live && sudo -u after630 env HOME=/srv/after630 npm run admin:password
+```
+
+Live database naya hai: isme code wale events aur website ka text khud aa jayega, par
+laptop ya test site ke panel mein kiye badlav **nahi** aayenge.
 
 Customers abhi bhi purani site dekh rahe hain.
 
@@ -341,10 +360,13 @@ echo '*/5 * * * * root /usr/local/bin/after630-reconcile live 2>&1 >/dev/null | 
 ### C4. Turant check karo
 
 - [ ] `https://after630.club` aur sabhi pages khul rahe hain, kahin "[QA]" nahi likha
-- [ ] Ek **asli** payment khud karo, phir Cashfree dashboard se refund karo
+- [ ] `https://after630.club/admin` par login ho raha hai
+- [ ] Panel mein asli event banao (sahi seats, price, age), Preview dekho, phir Publish
+- [ ] Ek **asli** payment khud karo, phir panel → Bookings → us booking se refund karo
 - [ ] `after630-reconcile live` sahi jawab de raha hai
 
-Refund karne se wo seat wapas nahi khulti. Use dobara bechna ho to event ki `seats` 1 badha do.
+Sirf refund karne se seat wapas nahi khulti. Seat kholni ho to booking mein pehle seat cancel karo, phir refund.
+Cashfree dashboard se refund mat karna, panel ko uska pata nahi chalega.
 
 **Kuch galat lage to purani site wapas lao:** `/root/nginx-backup-...` se nginx ki purani
 file wapas copy karo, phir `nginx -t && systemctl reload nginx`. Isliye purane program ko
@@ -353,7 +375,7 @@ kuch din chalne do.
 ### C5. Aakhir mein
 
 1. `main` se purana auto-update band karo (A3 mein jo mila tha).
-2. `cashfree-payments` ko `main` mein merge karo.
+2. `admin-panel` ko `main` mein merge karo.
 3. Live folder ko `main` par lao:
    `cd /srv/after630/live && sudo -u after630 git fetch && sudo -u after630 git switch main`
 4. `after630-deploy live`
@@ -368,12 +390,60 @@ kuch din chalne do.
 | Site chal rahi hai? | `systemctl status after630@live` |
 | Site ke errors | `journalctl -u after630@live -n 100` |
 | Har 5 minute wale kaam ke errors | `journalctl -t after630-cron -n 50` |
+| Backup ke errors | `journalctl -t after630-backup -n 20` |
 | Restart | `systemctl restart after630@live` |
 
-- Event khatam hone par `events.ts` mein `status: "Completed"` karo, phir update chalao.
+- Event, trip, FAQ, WhatsApp number, photos: sab `https://after630.club/admin` se. Iske liye update nahi chalana.
+- Event khatam hone par wo khud "Completed" hota hai. Panel ka Home photos jodne ki yaad dilayega.
+- Password bhool gaye to C2 wala `npm run admin:password` dobara chalao.
 - Update ke dauran 1–2 minute kuch pages atak sakte hain. Raat ko karna behtar hai.
 - `NEXT_PUBLIC_` wali setting badli to `after630-deploy` chalao. Baaki ke liye restart kaafi hai.
 - Ek site ka ek hi server chalao. Payment ki limit usi ki memory mein ginti hai.
+
+### D1. Roz ka backup
+
+Raat 3 baje poora database ek file mein save hota hai. Pichle 14 din ki files rehti hain.
+
+```bash
+cat > /usr/local/bin/after630-backup <<'SCRIPT'
+#!/bin/bash
+# Usage: after630-backup test|live
+set -euo pipefail
+cd "/srv/after630/$1"
+sudo -u after630 env HOME=/srv/after630 npm run --silent backup -- "/srv/after630/backups/$1"
+SCRIPT
+chmod +x /usr/local/bin/after630-backup
+
+after630-backup live       # "Saved ..." dikhna chahiye
+echo '0 3 * * * root /usr/local/bin/after630-backup live 2>&1 >/dev/null | logger -t after630-backup' > /etc/cron.d/after630-backup
+```
+
+Server ka time UTC ho to `0 3` ki jagah `30 21` likho (India mein raat 3 baje).
+`timedatectl` se pata chalega.
+
+**Hafte mein ek baar file server ke bahar rakho**, warna server gaya to backup bhi gaya.
+Ye command apne laptop par chalao:
+
+```bash
+mkdir -p ~/after630-backups && chmod 700 ~/after630-backups
+scp -p 'root@SERVER_IP:/srv/after630/backups/live/*' ~/after630-backups/
+```
+
+File mein customers ke naam aur number hain. GitHub, WhatsApp ya kisi khuli jagah par mat daalna.
+
+### D2. Backup wapas lana
+
+Restore hamesha **naye, khaali** database mein hota hai. Purana kuch nahi mitta.
+
+```bash
+cd /srv/after630/live
+ls /srv/after630/backups/live
+sudo -u after630 env HOME=/srv/after630 MONGODB_DB=after630_restored npm run restore -- /srv/after630/backups/live/FILE.jsonl.gz
+```
+
+"Done" aaye to `.env.local` mein `MONGODB_DB=after630_restored` karo aur `after630-deploy live`
+chalao. Backup ke baad jo online payments aaye the wo Cashfree dashboard mein milenge, unhe panel mein
+haath se jodna hoga. Restore ke baad ek baar `npm run admin:password` bhi chala sakte ho.
 
 ## Dikkat aaye to
 
@@ -381,7 +451,8 @@ kuch din chalne do.
 |---|---|
 | `502 Bad Gateway` | `systemctl status after630@live`; aksar build adhoori hai |
 | Build "Killed" | RAM kam hai, A4 dekho |
-| Pay online button nahi dikhta | Event ki `onlineBooking`, date aur payment ki saari settings |
+| Panel mein photo upload nahi hota | `.env.local` mein `CLOUDINARY_*` keys |
+| Pay online button nahi dikhta | Panel mein "People can pay online", date aur payment ki saari settings |
 | Pay dabane par error | Atlas ka IP (B3), phir `journalctl` |
 | Cashfree domain ka error | Domain whitelist, aur keys usi account ki hon |
 | "Too many tries" sabko | nginx ki `X-Forwarded-For` line |

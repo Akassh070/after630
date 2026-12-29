@@ -302,8 +302,8 @@ Each value comes from an optional env var if set, otherwise from the default in
 | (Cloudinary cloud) | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | `idavlcrv` (read directly by the loader and upload script) |
 
 Secrets live in `.env.local`, which is gitignored. Never give one a
-`NEXT_PUBLIC_` name. `CLOUDINARY_API_KEY`/`CLOUDINARY_API_SECRET` are used only by
-the upload script and never go on the web server. The payment ones
+`NEXT_PUBLIC_` name. `CLOUDINARY_API_KEY`/`CLOUDINARY_API_SECRET` are used by
+uploads in the admin panel and the upload script. The payment ones
 (`CASHFREE_*`, `MONGODB_*`, `PAYMENTS_*`, see `.env.example`) are needed there.
 If one is missing, online payment is simply off.
 
@@ -527,7 +527,9 @@ The plan and what's still to come: `docs/ADMIN_PANEL_PLAN.md`. Built so far: log
 | `lib/admin/` | Login and sessions, Cloudinary uploads, `refreshSite()` |
 | `app/admin/actions.ts`, `booking-actions.ts` | Every action. Each one starts with `requireOwner()` |
 | `app/admin/(staff)/guests` | The guest list, the only page helpers can open (`requireStaff()`) |
+| `lib/admin/home.ts` | What `/admin` shows first: what needs the owner, what's next, today's bookings, drafts |
 | `components/admin/` | The screens |
+| `scripts/lib/backup.mjs` | `npm run backup` and `npm run restore` (only into an empty database) |
 | `app/(site)/preview/[key]` | A draft as its page, open to anyone with the link |
 
 Rules to keep:

@@ -24,6 +24,10 @@
 # production
 /build
 
+# database backups (customers' details)
+/backups
+*.jsonl.gz
+
 # misc
 .DS_Store
 *.pem

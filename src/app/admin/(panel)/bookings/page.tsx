@@ -5,9 +5,9 @@ import { HoldForm } from "@/components/admin/SmallForms";
 import Button from "@/components/ui/Button";
 import styles from "@/components/admin/admin.module.css";
 import { requireOwner } from "@/lib/admin/auth";
-import { bookingsIn, type Booking } from "@/lib/payments/bookings";
+import type { Booking } from "@/lib/payments/bookings";
 import { getAdminItem, listAdminItems } from "@/lib/payments/items";
-import { bookingsNeedingAttention, FILTERS, findBookings, isFilter, moneyFor, needsAttention, STATUS_NAMES, wasPaid } from "@/lib/payments/list";
+import { bookingsNeedingAttention, bookingsToTell, FILTERS, findBookings, isFilter, moneyFor, needsAttention, STATUS_NAMES, wasPaid } from "@/lib/payments/list";
 import { todayInIndia } from "@/lib/payments/manage";
 import { paidAmount, refundedAmount } from "@/lib/payments/refunds";
 import { heldSeats, seatsSold } from "@/lib/payments/seats";
@@ -43,7 +43,7 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
   const status = isFilter(wanted) ? wanted : "";
   const [bookings, items, item, attention, toTell, taken, held, sums] = await Promise.all([
     findBookings(db, { itemKey, status, q }), listAdminItems(), itemKey ? getAdminItem(itemKey) : undefined, bookingsNeedingAttention(db),
-    bookingsIn(db).find({ status: "paid", notice: { $exists: true }, "notice.doneAt": { $exists: false } }).sort({ itemKey: 1 }).toArray(),
+    bookingsToTell(db),
     itemKey ? seatsSold(db, itemKey) : 0, itemKey ? heldSeats(db, itemKey) : [], itemKey ? moneyFor(db, itemKey) : null,
   ]);
   const query = new URLSearchParams({ item: itemKey, status, q });

@@ -75,9 +75,9 @@ Real trip photos (once the owner supplies them) go the same way, e.g.
 **Cloudinary env vars**: none are needed to build or run the site — the
 cloud name (public by design; it's in every image URL) is built in via
 `src/content/site.ts`, and `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` only overrides
-it. `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` are needed **only** to
-run `npm run images:upload` locally; keep them in `.env.local`, never on the
-web server, and never prefixed `NEXT_PUBLIC_` (a unit test in
+it. `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` are needed for
+uploads in the admin panel and `npm run images:upload`; keep them in
+`.env.local`, and never prefixed `NEXT_PUBLIC_` (a unit test in
 `tests/unit/images.test.ts` guards against that mistake).
 
 ## Meta Pixel
@@ -144,6 +144,17 @@ the refund and age answers in `faq.ts`, which always come from the code).
 `npm run build` reads the events and trips, so the database must be reachable from the
 machine that builds (MongoDB Atlas → Network Access). After that, pages already
 built keep working even when the database is down.
+
+**Back up the database** (events, trips, text, bookings and logins):
+
+```bash
+npm run backup                 # a file in ./backups, the newest 14 are kept
+MONGODB_DB=a_new_name npm run restore -- backups/FILE.jsonl.gz
+```
+
+Restoring only works into an empty database, so it can't destroy anything. The
+files hold customers' names and numbers: keep them private. The daily backup on
+the server is in [docs/DIGITALOCEAN_GUIDE.md](docs/DIGITALOCEAN_GUIDE.md).
 
 ## Online payment (Cashfree)
 

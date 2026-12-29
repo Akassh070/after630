@@ -57,7 +57,10 @@ test("logs in with the right password only", async () => {
   await page.getByLabel("Name").fill("tester");
   await page.getByLabel("Password").fill(ADMIN_TEST_PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page).toHaveURL("/admin/events");
+  await expect(page).toHaveURL("/admin");
+  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /15 Strangers & Stories/ })).toContainText("Draft");
+  await page.getByRole("link", { name: "Events" }).click();
   const cookie = (await page.context().cookies()).find(({ name }) => name === "a630_admin");
   expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax", path: "/admin" });
   await expect(page.getByRole("link", { name: /Strangers & Stories 2.0/ })).toContainText("Completed");
@@ -454,7 +457,7 @@ test("the website's text: preview first, then on every page, and back again", as
 for (const [name, size] of [["phone", { width: 360, height: 740 }], ["laptop", { width: 1280, height: 800 }]] as const) {
   test(`every admin page is accessible and fits on a ${name}`, async () => {
     await page.setViewportSize(size);
-    for (const path of [editorUrl, "/admin/bookings", `/admin/bookings?item=${ITEM}`, bookingUrl, "/admin/bookings/new", `/admin/guests?item=${ITEM}`, "/admin/interested", "/admin/trips", tripUrl, "/admin/events", "/admin/website", "/admin/photos", "/admin/settings"]) {
+    for (const path of [editorUrl, "/admin", "/admin/bookings", `/admin/bookings?item=${ITEM}`, bookingUrl, "/admin/bookings/new", `/admin/guests?item=${ITEM}`, "/admin/interested", "/admin/trips", tripUrl, "/admin/events", "/admin/website", "/admin/photos", "/admin/settings"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBe(0);
@@ -478,7 +481,9 @@ test("cancelling shows on the page and stops booking", async ({ request }) => {
   await page.getByRole("button", { name: "Take off the website" }).click();
   await expect(page.getByText("People have booked, so this can’t just disappear.")).toBeVisible();
 
-  await page.goto("/admin/bookings");
+  await page.goto("/admin");
+  await expect(page.getByRole("link", { name: /Meera Shah/ })).toContainText("2 seats");
+  await page.getByRole("link", { name: /Tell people about a change/ }).click();
   await page.locator("#tell").getByRole("link", { name: /Meera Shah/ }).click();
   await expect(page.getByLabel("Amount to give back")).toHaveValue("698");
   expect(decodeURIComponent((await page.getByRole("link", { name: "Open the WhatsApp message" }).getAttribute("href"))!)).toContain("You get all your money back");
