@@ -451,5 +451,8 @@ the e2e route lists (accessibility and responsive).
 
 **Deploy:** static export (`output: "export"`) on Cloudflare Workers static assets — see README §Deploying.
 No Node server, so no ISR/`revalidate`, `next.config` `headers()`, proxy or server actions; headers live in
-`public/_headers`. A nightly rebuild (`.github/workflows/daily-rebuild.yml`) keeps event status current.
+`public/_headers`. The nightly rebuild (`.github/workflows/daily-rebuild.yml`) is
+off: after an event, set its `status` to `Completed` in `content/events.ts` and push. The live domain
+(checked 29 Dec 2026) is served by nginx on a DigitalOcean server, which ignores `_redirects` and `_headers`,
+so page redirects must also work inside the page (see `/experiences`).
 Don't add `.env.local` values to Cloudflare.

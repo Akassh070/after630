@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import TripHeader from "@/components/trip/TripHeader";
 import Gallery from "@/components/trip/Gallery";
 import Overview from "@/components/trip/Overview";
@@ -23,12 +23,13 @@ import { siteConfig } from "@/lib/config";
 import type { Trip } from "@/lib/trips/types";
 import styles from "@/components/trip/trip.module.css";
 
+const RETIRED_SLUG = "15-strangers-and-stories";
+
 export function generateStaticParams() {
   const slugs = getAllSlugs();
-  // A static export needs at least one route here. With no trip published, build
-  // the called-off trip's slug as a not-found page: public/_redirects sends that
-  // URL to /trips before the page is ever served.
-  return (slugs.length > 0 ? slugs : ["15-strangers-and-stories"]).map((slug) => ({ slug }));
+  // The called-off trip keeps a page so its old ads and shared links go to
+  // /trips. (A static export also needs at least one route here.)
+  return [...new Set([...slugs, RETIRED_SLUG])].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -79,6 +80,8 @@ function getSubnav(trip: Trip, isOpen: boolean) {
 export default async function TripDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const trip = getTripBySlug(slug);
+  // Works on any host; public/_redirects does the same with a real 302 on Cloudflare.
+  if (!trip && slug === RETIRED_SLUG) redirect("/trips");
   if (!trip) notFound();
 
   const related = getRelatedTrips(trip, 3);

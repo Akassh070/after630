@@ -146,9 +146,10 @@ this repo. Build command `npm run build`, deploy command `npx wrangler deploy`.
 Then add the custom domain `after630.club` under the Worker's Settings → Domains.
 Every push to `main` then builds and deploys automatically.
 
-**Daily rebuild:** a static page freezes date-based content at build time (a
+**Daily rebuild (currently off):** a static page freezes date-based content at build time (a
 community event only shows as "Completed" after a rebuild).
-`.github/workflows/daily-rebuild.yml` triggers a rebuild every night at 00:05 IST.
+`.github/workflows/daily-rebuild.yml` can trigger a rebuild every night at 00:05 IST,
+but its schedule is commented out. Until it is back on, mark finished events `Completed` by hand and push.
 Set it up once: Worker → Settings → Builds → Deploy Hooks → create a hook for
 `main`, then save its URL as the GitHub secret `CLOUDFLARE_DEPLOY_HOOK_URL`.
 

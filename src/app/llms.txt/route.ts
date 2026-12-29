@@ -8,8 +8,7 @@ import { eventStatus, upcomingEvents, publicEvents } from "@/lib/events/reposito
 /**
  * /llms.txt (https://llmstxt.org): a plain-Markdown summary of the site for
  * AI answer engines. Built from the same content files as the pages, so it
- * never says anything the site doesn't. Past events drop off at the next build
- * (a daily scheduled rebuild, see .github/workflows/daily-rebuild.yml).
+ * never says anything the site doesn't. Past events drop off at the next build.
  */
 export const dynamic = "force-static";
 

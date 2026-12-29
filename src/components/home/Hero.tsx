@@ -13,7 +13,9 @@ export default function Hero() {
   return (
     <section id="hero" className={styles.hero}>
       {last && (
-        <Image src={last.cover.src} alt={last.cover.alt} fill priority sizes="100vw" className={styles.heroBg} />
+        <div className={styles.heroPhoto}>
+          <Image src={last.cover.src} alt={last.cover.alt} fill priority sizes="(max-width: 860px) 170vw, 100vw" />
+        </div>
       )}
       <div className={`container ${styles.heroContent}`}>
         <h1 className={styles.heroTitle}>

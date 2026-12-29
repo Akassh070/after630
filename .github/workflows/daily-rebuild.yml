@@ -7,9 +7,11 @@
 # URL as the GitHub repository secret CLOUDFLARE_DEPLOY_HOOK_URL.
 name: Daily rebuild
 
+# The nightly schedule is off (owner's choice, 29 Dec 2026): the site updates on
+# every push to main instead. To turn it back on, uncomment the two lines below.
 on:
-  schedule:
-    - cron: "35 18 * * *" # 00:05 IST
+  # schedule:
+  #   - cron: "35 18 * * *" # 00:05 IST
   workflow_dispatch:
 
 jobs:
