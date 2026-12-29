@@ -36,7 +36,7 @@ export default async function EventsAdminPage() {
         <ul className={styles.cards}>
           {items.map((doc) => {
             const { seats, paid } = counts.get(doc._id)!;
-            const online = doc.live?.onlineBooking?.seats;
+            const total = doc.live?.onlineBooking?.seats ?? doc.live?.capacity;
             return (
               <li key={doc._id}>
                 <Link href={`/admin/events/${doc._id}`} className={styles.card}>
@@ -45,7 +45,7 @@ export default async function EventsAdminPage() {
                   <span className={styles.tags}>
                     <b className={doc.live ? styles.good : styles.plain}>{doc.live ? eventStatus(doc.live) === "Coming soon" ? "On the website" : eventStatus(doc.live) : "Draft"}</b>
                     {doc.live && doc.changed && <b className={styles.warn}>Unpublished changes</b>}
-                    {(online || paid > 0) && <b className={styles.plain}>{seats}{online ? ` of ${online}` : ""} online seats sold</b>}
+                    {(doc.live?.onlineBooking || paid > 0) && <b className={styles.plain}>{seats}{total ? ` of ${total}` : ""} seats taken</b>}
                   </span>
                 </Link>
               </li>

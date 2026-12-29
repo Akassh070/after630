@@ -1,9 +1,10 @@
 import { refundDeductionNote, refundTiers } from "@/content/legal/cancellation";
 import type { CommunityEvent } from "@/content/events";
-import { getEvent } from "@/lib/events/repository";
+import { getEvent, getEventsWithPages } from "@/lib/events/repository";
 import { eventStatus } from "@/lib/events/status";
 import { departureTakesPayment, formatDepartureDate } from "@/lib/trips/availability";
-import { getTripBySlug } from "@/lib/trips/repository";
+import { getPublicTrips, getTripBySlug } from "@/lib/trips/repository";
+import type { Trip } from "@/lib/trips/types";
 
 export const MAX_EVENT_SEATS = 6;
 export const MAX_TRIP_SEATS = 12;
@@ -20,7 +21,7 @@ export type BookableItem = {
   /** Date, and for trips the city and package. */
   detail: string;
   priceINR: number;
-  /** Seats that can be sold online in total. */
+  /** Seats in total, also counting those sold on WhatsApp. */
   seats: number;
   minAge: number;
   maxAge: number;
@@ -70,25 +71,87 @@ export async function resolveItem(selection: Selection, now = Date.now()): Promi
   };
 }
 
+function eventDetail({ startsAt, venue, city }: CommunityEvent): string {
+  const when = startsAt ? new Date(startsAt).toLocaleString("en-IN", {
+    weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata",
+    ...(startsAt.includes("T") ? { hour: "numeric", minute: "2-digit" } : {}),
+  }) : "Date to be announced";
+  return `${when} · ${venue ?? city}`;
+}
+
 /** The same for an event that's already loaded. */
 export function eventItem(event: CommunityEvent, now = Date.now()): BookableItem | null {
   if (!event.onlineBooking || !event.details || event.soldOut || eventStatus(event, now) !== "Coming soon") return null;
   if (!isCount(event.priceINR) || !isCount(event.onlineBooking.seats)) return null;
   if (!event.startsAt?.includes("T") || Date.parse(event.startsAt) <= now) return null;
   const { seats, minAge, maxAge } = event.onlineBooking;
-  const when = new Date(event.startsAt).toLocaleString("en-IN", {
-    weekday: "short", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata",
-  });
   return {
-    key: eventKey(event.slug), title: event.title, detail: `${when} · ${event.venue}`, priceINR: event.priceINR,
+    key: eventKey(event.slug), title: event.title, detail: eventDetail(event), priceINR: event.priceINR,
     seats, minAge, maxAge, maxPerBooking: MAX_EVENT_SEATS, refund: [event.details.refund], path: `/events/${event.slug}`,
   };
 }
 
-/** A cancelled event: a payment that still arrives goes back. */
+/** Called off: a payment that still arrives goes back. */
 export async function isCancelled(selection: Selection): Promise<boolean> {
-  return selection.kind === "event" && (await getEvent(selection.slug))?.status === "Cancelled";
+  if (selection.kind === "event") return (await getEvent(selection.slug))?.status === "Cancelled";
+  const trip = await getTripBySlug(selection.slug);
+  const off = ["cancelled", "postponed"];
+  return Boolean(trip && (off.includes(trip.status) || off.includes(trip.departures.find(({ id }) => id === selection.departureId)?.status ?? "")));
 }
+
+/** An event or trip date as the admin panel sees it: also when it's full, closed, over or cancelled. */
+export type AdminItem = {
+  key: string;
+  kind: Selection["kind"];
+  title: string;
+  detail: string;
+  path: string;
+  /** YYYY-MM-DD in India. */
+  firstDay: string;
+  lastDay: string;
+  /** Every seat, however it's sold. Undefined while nobody has set it. */
+  capacity?: number;
+  ages?: { min: number; max: number };
+  cancelled: boolean;
+  /** What a booking can be for: one for an event, one per city and package for a trip. */
+  options: { label: string; selection: Selection; priceINR?: number }[];
+};
+
+const dayInIndia = (instant: string) => new Date(Date.parse(instant) + (instant.includes("T") ? 5.5 * 3_600_000 : 0)).toISOString().slice(0, 10);
+
+export function eventAdminItem(event: CommunityEvent): AdminItem {
+  const { onlineBooking, startsAt, endsAt } = event;
+  return {
+    key: eventKey(event.slug), kind: "event", title: event.title, detail: eventDetail(event), path: `/events/${event.slug}`,
+    firstDay: startsAt ? dayInIndia(startsAt) : "", lastDay: startsAt ? dayInIndia(endsAt ?? startsAt) : "",
+    capacity: onlineBooking?.seats ?? event.capacity,
+    ages: onlineBooking && { min: onlineBooking.minAge, max: onlineBooking.maxAge },
+    cancelled: event.status === "Cancelled",
+    options: [{ label: event.title, selection: { kind: "event", slug: event.slug }, priceINR: event.priceINR }],
+  };
+}
+
+export function tripAdminItems(trip: Trip): AdminItem[] {
+  return trip.departures.map((departure) => {
+    const selection = (originCity: string, packageId: string): Selection => ({ kind: "trip", slug: trip.slug, departureId: departure.id, originCity, packageId });
+    const packages = departure.origins.flatMap(({ city, packages }) => packages.map(({ id, name, priceINR }) => ({ label: `From ${city}, ${name}`, selection: selection(city, id), priceINR })));
+    return {
+      key: departureKey(trip.slug, departure.id), kind: "trip", title: trip.title,
+      detail: formatDepartureDate(departure.localDate, departure.endDate), path: `/trips/${trip.slug}`,
+      firstDay: departure.localDate, lastDay: departure.endDate ?? departure.localDate,
+      capacity: departure.onlineSeats, ages: trip.ageLimit,
+      cancelled: [trip.status, departure.status].includes("cancelled"),
+      options: packages.length > 0 ? packages : [{ label: trip.title, selection: selection("", ""), priceINR: trip.priceINR }],
+    };
+  });
+}
+
+/** Everything on the website, soonest first. */
+export async function listAdminItems(): Promise<AdminItem[]> {
+  const items = [...(await getEventsWithPages()).map(eventAdminItem), ...(await getPublicTrips()).flatMap(tripAdminItems)];
+  return items.sort((a, b) => a.firstDay.localeCompare(b.firstDay));
+}
+export const getAdminItem = async (key: string) => (await listAdminItems()).find((item) => item.key === key);
 
 /** Seat count for "how many are left", before a city or package is chosen. */
 export async function resolveSeats(kind: string, slug: string, departureId: string, now = Date.now()): Promise<{ key: string; seats: number } | null> {

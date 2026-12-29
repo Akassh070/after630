@@ -187,16 +187,16 @@ test("the last seat goes to whoever pays first, and the other payment is refunde
   await expect(heading(late)).toHaveText("The seats just sold out");
   await expect(late.getByText(/You’ll get a full refund/)).toBeVisible();
   await expect(late.getByRole("button", { name: "Try payment again" })).toHaveCount(0);
-  const id = late.url().split("/").pop();
-  const order = await (await request.get(`${FAKE_CASHFREE}/pg/orders/${id}/refunds/any`)).json();
+  const id = late.url().split("/").pop()!;
+  const order = await (await request.get(`${FAKE_CASHFREE}/pg/orders/${id}/refunds/${id.replace("a630_", "rf_")}`)).json();
   expect(order).toMatchObject({ refund_amount: 299, refund_status: "PENDING" });
 
   await fillForm(slow, { phone: "9822222222" });
   await slow.getByRole("button", { name: /^Pay ₹/ }).click();
-  await expect(slow.getByText("Online seats are full right now. Please message us on WhatsApp.")).toBeVisible();
+  await expect(slow.getByText("All seats are taken right now. Please message us on WhatsApp.")).toBeVisible();
 
   await page.goto(FULL);
-  await expect(page.getByText("Online seats are full. Ask us on WhatsApp.").first()).toBeVisible();
+  await expect(page.getByText("All seats are taken. Ask us on WhatsApp.").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Pay online" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Enquire on WhatsApp" }).first()).toBeVisible();
 });

@@ -133,7 +133,7 @@ export default function EventEditor(props: Props) {
   function publishNow() {
     const live = liveSlug !== null;
     const warning = live && bookings.paid > 0
-      ? `${bookings.paid} ${bookings.paid === 1 ? "booking is" : "bookings are"} already paid. If you changed the date, time or place, tell those people yourself.\n\nPublish these changes?`
+      ? `${bookings.paid} ${bookings.paid === 1 ? "booking is" : "bookings are"} already paid. If you changed the date, time or place, Bookings shows you whom to tell.\n\nPublish these changes?`
       : live ? "Publish these changes?" : "Put this event on the website?";
     if (window.confirm(warning)) run(() => publish(id, rev.current));
   }
@@ -160,7 +160,7 @@ export default function EventEditor(props: Props) {
         <p className={styles.tags}>
           <b className={liveSlug ? styles.good : styles.plain}>{archived ? "Archived" : liveSlug ? (liveStatus === "Coming soon" ? "On the website" : liveStatus) : "Not on the website"}</b>
           {liveSlug && changed && <b className={styles.warn}>Unpublished changes</b>}
-          {bookings.seats > 0 && <b className={styles.plain}>{bookings.seats} online seats sold</b>}
+          {bookings.seats > 0 && <b className={styles.plain}>{bookings.seats} {bookings.seats === 1 ? "seat" : "seats"} taken</b>}
           {liveSlug && <a href={`/events/${liveSlug}`} target="_blank" rel="noopener">Open the page ↗</a>}
         </p>
       </div>
@@ -223,11 +223,11 @@ export default function EventEditor(props: Props) {
         </label>
         {event.onlineBooking && <>
           <div className={styles.three}>
-            <NumberField label="Seats sold online" value={event.onlineBooking.seats || undefined} onChange={(seats) => set({ onlineBooking: { ...event.onlineBooking!, seats: seats ?? 0 } })} />
+            <NumberField label="Seats in total" value={event.onlineBooking.seats || undefined} onChange={(seats) => set({ onlineBooking: { ...event.onlineBooking!, seats: seats ?? 0 } })} />
             <NumberField label="Youngest age" value={event.onlineBooking.minAge || undefined} onChange={(minAge) => set({ onlineBooking: { ...event.onlineBooking!, minAge: minAge ?? 0 } })} />
             <NumberField label="Oldest age" value={event.onlineBooking.maxAge || undefined} onChange={(maxAge) => set({ onlineBooking: { ...event.onlineBooking!, maxAge: maxAge ?? 0 } })} />
           </div>
-          <p className={styles.hint}>Leave out seats you sell on WhatsApp: the website can’t see those yet.{bookings.seats > 0 && ` ${bookings.seats} online seats are already sold.`}</p>
+          <p className={styles.hint}>Everyone counts: people who pay online, and people you add under Bookings. When the seats are gone, online payment stops.{bookings.seats > 0 && ` ${bookings.seats} are already taken.`}</p>
         </>}
         <p className={styles.hint}>“Enquire on WhatsApp” is always shown.</p>
       </section>
@@ -298,7 +298,7 @@ export default function EventEditor(props: Props) {
             await navigator.clipboard.writeText(`${window.location.origin}/preview/${previewKey}`);
             setCopied(true);
           }}>{copied ? "Preview link copied" : "Copy preview link"}</Button>
-          {liveSlug && liveStatus !== "Cancelled" && !over && <Button variant="ghost" disabled={busy} onClick={() => step("cancel", `Cancel this event? The page will say so and nobody can book any more.${bookings.paid > 0 ? `\n\n${bookings.paid} paid ${bookings.paid === 1 ? "booking has" : "bookings have"} to be refunded in Cashfree, and those people told.` : ""}`)}>Cancel the event</Button>}
+          {liveSlug && liveStatus !== "Cancelled" && !over && <Button variant="ghost" disabled={busy} onClick={() => step("cancel", `Cancel this event? The page will say so and nobody can book any more.${bookings.paid > 0 ? `\n\nThen open Bookings to refund and tell the ${bookings.paid === 1 ? "person who has" : `people in ${bookings.paid} bookings who have`} a seat.` : ""}`)}>Cancel the event</Button>}
           {liveSlug && <Button variant="ghost" disabled={busy} onClick={() => step("unpublish", "Take this off the website? Its link will stop working. Your draft stays here.")}>Take off the website</Button>}
           {!liveSlug && !archived && <Button variant="ghost" disabled={busy} onClick={() => step("archive", "Archive this? You can bring it back any time.")}>Archive</Button>}
           {archived && <Button variant="ghost" disabled={busy} onClick={() => step("unarchive", "Bring this back to your drafts?")}>Bring back</Button>}

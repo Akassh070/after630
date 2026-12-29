@@ -43,14 +43,15 @@ const server = http.createServer(async (request, response) => {
     return json(200, { order_id: body.order_id, payment_session_id: body.order_id });
   }
 
-  const refund = url.pathname.match(/^\/pg\/orders\/([^/]+)\/refunds(\/.+)?$/);
+  const refund = url.pathname.match(/^\/pg\/orders\/([^/]+)\/refunds(?:\/(.+))?$/);
   if (refund) {
-    const order = orders.get(refund[1]);
+    const refunds = (orders.get(refund[1]).refunds ??= new Map());
+    const refundId = refund[2] ?? body.refund_id;
     if (request.method === "POST") {
-      if (order.refund) return json(409, { code: "refund_already_exists" });
-      order.refund = { refund_id: body.refund_id, refund_amount: body.refund_amount, refund_status: "PENDING" };
+      if (refunds.has(refundId)) return json(409, { code: "refund_already_exists" });
+      refunds.set(refundId, { refund_id: refundId, refund_amount: body.refund_amount, refund_status: "PENDING" });
     }
-    return order.refund ? json(200, order.refund) : json(404, { code: "refund_not_found" });
+    return refunds.has(refundId) ? json(200, refunds.get(refundId)) : json(404, { code: "refund_not_found" });
   }
 
   const [, id, payments] = url.pathname.match(/^\/pg\/orders\/([^/]+)(\/payments)?$/) ?? [];

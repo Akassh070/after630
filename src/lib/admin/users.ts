@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { Db } from "mongodb";
 import { hashPassword, verifyPassword } from "./password";
 
-/** "helper" is for the guest list on the day of an event; everything here needs the owner. */
+/** "helper" only sees the guest list, without phone numbers or money. Everything else needs the owner. */
 export type Role = "owner" | "helper";
 export type AdminUser = { _id: string; role: Role; passwordHash: string; updatedAt: Date };
 type SessionDoc = { _id: string; user: string; device: string; createdAt: Date; expiresAt: Date };
@@ -46,6 +46,20 @@ export async function changePassword(db: Db, session: Session, current: string, 
   await users(db).updateOne({ _id: user._id }, { $set: { passwordHash: await hashPassword(next), updatedAt: new Date() } });
   await logOutOthers(db, session);
   return true;
+}
+
+export const listHelpers = (db: Db) => users(db).find({ role: "helper" }).project<{ _id: string }>({ _id: 1 }).sort({ _id: 1 }).toArray();
+/** False when the name is taken. */
+export async function addHelper(db: Db, name: string, password: string): Promise<boolean> {
+  const passwordHash = await hashPassword(password);
+  const { upsertedCount } = await users(db).updateOne({ _id: cleanName(name) }, { $setOnInsert: { role: "helper", passwordHash, updatedAt: new Date() } }, { upsert: true });
+  return upsertedCount === 1;
+}
+/** Their phone is logged out at once. */
+export async function removeHelper(db: Db, name: string): Promise<boolean> {
+  const { deletedCount } = await users(db).deleteOne({ _id: name, role: "helper" });
+  if (deletedCount === 1) await sessions(db).deleteMany({ user: name });
+  return deletedCount === 1;
 }
 
 type LogEntry = { at: Date; by: string; text: string };

@@ -119,6 +119,29 @@ export function buildBookingHelpMessage({ code, title }: { code: string; title?:
   return `Hi After630! I need help with my online payment${title ? ` for *${title}*` : ""}. Booking ID: *${code}*`;
 }
 
+type ToCustomer = { name: string; code: string; title: string; detail: string };
+const firstName = (name: string) => name.split(" ")[0];
+
+/** Messages the admin panel writes to someone who booked. The owner reads and sends them. */
+export const customerMessages = {
+  confirmed: ({ name, code, title, detail, seats, minAge, maxAge }: ToCustomer & { seats: number; minAge?: number; maxAge?: number }) => [
+    `Hi ${firstName(name)}! Your ${seats === 1 ? "seat is" : `${seats} seats are`} confirmed for *${title}*. ✅`,
+    detail, `Booking ID: *${code}*`, "",
+    ...(minAge && maxAge ? [`Please bring an ID that shows your age. This one is for ages ${minAge} to ${maxAge}.`] : []),
+    "See you there!", "Team After630",
+  ].join("\n"),
+  changed: ({ name, code, title, detail }: ToCustomer) => [
+    `Hi ${firstName(name)}! There's a change to your booking for *${title}*. It's now:`,
+    `*${detail}*`, `Booking ID: *${code}*`, "",
+    "Does this still work for you? If not, tell us here.", "Team After630",
+  ].join("\n"),
+  cancelled: ({ name, code, title, detail, hasPaid }: ToCustomer & { hasPaid: boolean }) => [
+    `Hi ${firstName(name)}, sorry, we had to cancel *${title}* (${detail}).`,
+    ...(hasPaid ? ["You get all your money back, to the account you paid from. It usually takes 7 to 10 working days."] : []),
+    `Booking ID: *${code}*`, "", "Team After630",
+  ].join("\n"),
+};
+
 /** Used for a non-trip-specific status (sold out / postponed / cancelled / completed). */
 export function buildAlternateDatesMessage(tripTitle: string): string {
   return (

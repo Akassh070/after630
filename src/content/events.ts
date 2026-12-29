@@ -47,9 +47,8 @@ export type CommunityEvent = {
   /** About how many people come. */
   capacity?: number;
   /**
-   * Turns on "Pay online". `seats` is how many can be sold on the website:
-   * leave out seats sold on WhatsApp, the site can't see those. Only people
-   * from minAge to maxAge (both included) can book.
+   * Turns on "Pay online". `seats` is every seat, also those sold on
+   * WhatsApp and added in the admin panel. Only people from minAge to maxAge (both included) can book.
    */
   onlineBooking?: { seats: number; minAge: number; maxAge: number };
   /** Every ticket was taken. Shown next to the status, and stays true after the event. */

@@ -40,9 +40,9 @@ export type TripDeparture = {
   endDate?: string;
   status: DepartureStatus;
   /**
-   * Seats that can be sold on the website for this date. Needs `Trip.ageLimit`
-   * and a package price too; without them the date is WhatsApp-only. Leave out
-   * seats sold on WhatsApp, the site can't see those.
+   * All seats for this date. Needs `Trip.ageLimit` and a package price too;
+   * without them the date is WhatsApp-only. Bookings added in the admin panel
+   * use the same seats.
    */
   onlineSeats?: number;
   /** Plain-language travel days shown under the date, e.g. "Leave Thursday evening, back Monday morning". */

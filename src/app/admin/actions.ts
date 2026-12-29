@@ -1,12 +1,13 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { adminDb, requireOwner, SESSION_COOKIE } from "@/lib/admin/auth";
+import { adminDb, requireOwner, requireStaff, SESSION_COOKIE } from "@/lib/admin/auth";
 import { addMedia, deleteMedia, listMedia, updateMedia, uploadTicket, type MediaKind } from "@/lib/admin/media";
 import { MIN_PASSWORD } from "@/lib/admin/password";
 import { refreshSite } from "@/lib/admin/refresh";
-import { changePassword, logIn, logOut, logOutOthers, writeLog } from "@/lib/admin/users";
+import { addHelper, changePassword, cleanName, logIn, logOut, logOutOthers, removeHelper, writeLog } from "@/lib/admin/users";
 import {
   archiveEvent, cancelEvent, copyEvent, createEvent, deleteEvent, getEventDoc, mediaInUse, publishEvent, restoreVersion, saveDraft, unpublishEvent,
 } from "@/lib/events/store";
@@ -37,7 +38,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
 }
 
 export async function logout() {
-  const { db, session } = await requireOwner();
+  const { db, session } = await requireStaff();
   await logOut(db, session.id);
   (await cookies()).delete({ name: SESSION_COOKIE, path: "/admin" });
   redirect("/admin/login");
@@ -59,6 +60,24 @@ export async function logoutOthers() {
   await logOutOthers(db, session);
   await writeLog(db, session.user, "Logged out all other devices");
   redirect("/admin/settings");
+}
+
+export async function newHelper(_: FormState, form: FormData): Promise<FormState> {
+  const { db, session } = await requireOwner();
+  const name = cleanName(str(form.get("name")));
+  const password = str(form.get("password"));
+  if (!/^[a-z0-9._-]{2,60}$/.test(name)) return { error: "Use 2 or more small letters or numbers for the name, without spaces." };
+  if (password.length < MIN_PASSWORD) return { error: `Use at least ${MIN_PASSWORD} characters for the password.` };
+  if (!(await addHelper(db, name, password))) return { error: "That name is taken." };
+  await writeLog(db, session.user, `Added the helper "${name}"`);
+  refresh();
+  return { done: `Done. "${name}" can log in at /admin with this password.` };
+}
+
+export async function deleteHelper(name: string) {
+  const { db, session } = await requireOwner();
+  if (await removeHelper(db, str(name))) await writeLog(db, session.user, `Removed the helper "${str(name)}"`);
+  refresh();
 }
 
 export async function newEvent(_: FormState, form: FormData): Promise<FormState> {

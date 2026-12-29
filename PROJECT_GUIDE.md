@@ -459,7 +459,7 @@ the e2e route lists (accessibility and responsive).
 
 **Turn on online payment.** Event: in the admin panel.
 Trip: `ageLimit: { min, max }` on the trip and `onlineSeats` on the departure.
-Leave out seats sold on WhatsApp. See README §Online payment.
+Seats are the total, also counting WhatsApp bookings added in the panel. See README §Online payment.
 
 **Deploy:** a Node server running `npm run start`, see README §Deploying. 
 The live domain (checked 29 Dec 2026) was still static files behind nginx on
@@ -478,6 +478,9 @@ creates a Cashfree order) → Cashfree's page → `/booking/<id>`.
 | `validation.ts` | Form rules, shared by the form and the server |
 | `seats.ts` | Paid seats, one MongoDB document per event or date |
 | `bookings.ts` | Create a booking, `checkBooking`, and the cron sweep |
+| `manage.ts` | What the owner does in the panel: add by hand, cancel seats, move, refund, tick arrivals, delete details |
+| `refunds.ts` | Refunds sent from the panel: written down first, then sent, retried with the same ID |
+| `list.ts` | Search, money totals and the Excel file |
 | `cashfree.ts` | Cashfree API and webhook signature |
 | `config.ts`, `service.ts`, `rate-limit.ts` | Env vars, connections, request limit |
 
@@ -487,12 +490,14 @@ Rules to keep:
   or the webhook body.
 - **Seats are taken in one atomic update** (`takeSeats`). Don't split it into a
   read and a write, or two people can get the last seat.
-- **Only a payment takes a seat.** Never hold seats for unpaid bookings: anyone could
+- **On the website, only a payment takes a seat** (the owner can also add bookings and keep seats back). Never hold seats for unpaid bookings: anyone could
   block an event for free. If the seats are gone when a payment arrives, the booking
   becomes `needs_refund` and is refunded automatically, with one fixed refund ID per
   booking so it can't happen twice. The cron job retries it.
 - When seats run out, open orders that no longer fit are closed at Cashfree.
-- A wrong amount, or a refund Cashfree turns down, is refunded by hand.
+- A wrong amount, or a refund Cashfree turns down, waits for the owner in the panel.
+- Every change from the panel names the booking's `rev`, so a double click can't refund or cancel twice.
+- Read people with `guestsOf()`: the panel's edits are in `guests`, not in `customer`/`others`.
 - `/booking/<id>` opens for anyone with the link: never return names, phone
   numbers or ages from `/api/payments/status`, and keep analytics off it.
 - Don't log customer details.
@@ -507,7 +512,7 @@ Rules to keep:
 
 ## 15. Admin panel (`/admin`)
 
-The plan and what's still to come: `docs/ADMIN_PANEL_PLAN.md`. Built so far: login, events, photos and videos.
+The plan and what's still to come: `docs/ADMIN_PANEL_PLAN.md`. Built so far: login, helpers, events, photos and videos, bookings.
 
 | Where | What |
 |---|---|
@@ -515,16 +520,18 @@ The plan and what's still to come: `docs/ADMIN_PANEL_PLAN.md`. Built so far: log
 | `lib/events/form.ts` | `cleanEvent` (never trust the form), `finishEvent`, `publishIssues` |
 | `lib/events/repository.ts` | The only read path for public events. `status.ts` holds the rules that need no database |
 | `lib/admin/` | Login and sessions, Cloudinary uploads, `refreshSite()` |
-| `app/admin/actions.ts` | Every action. Each one starts with `requireOwner()` |
+| `app/admin/actions.ts`, `booking-actions.ts` | Every action. Each one starts with `requireOwner()` |
+| `app/admin/(staff)/guests` | The guest list, the only page helpers can open (`requireStaff()`) |
 | `components/admin/` | The screens |
 | `app/(site)/preview/[key]` | A draft as its page, open to anyone with the link |
 
 Rules to keep:
 
 - **Every admin page and action calls `requireOwner()` itself.** The layout isn't enough.
+- Helpers never get phone numbers, money or booking IDs, not even in the page's data: the ID opens the customer's payment page. They work with the short code.
 - Every save names the `rev` it started from. A mismatch is a conflict, never an overwrite.
 - Bookings and sold seats are filed under the event's slug, so it is locked after the first booking. Before that, `oldSlugs` redirect.
-- Online seats can't go below seats sold. An event people booked can be cancelled, not hidden.
+- Seats can't go below seats taken. An event people booked can be cancelled, not hidden.
 - A payment that arrives after a cancellation is refunded automatically (`refundReason: "cancelled"`).
 - `content/events.ts` is only the starting content for an empty database.
 - Pages in `app/(site)` get the header, footer and analytics from `SiteChrome`. `/admin` has none of them.

@@ -2,10 +2,10 @@ import { randomBytes } from "node:crypto";
 import type { Db } from "mongodb";
 import { events as codeEvents, type CommunityEvent } from "@/content/events";
 import { bookingsIn } from "@/lib/payments/bookings";
-import { eventKey } from "@/lib/payments/items";
+import { eventAdminItem, eventKey } from "@/lib/payments/items";
+import { updateBookedItem } from "@/lib/payments/manage";
 import { seatsSold } from "@/lib/payments/seats";
 import { cleanEvent, copyOf, emptyEvent, finishEvent, publishIssues, type Issue } from "./form";
-import { isOver } from "./status";
 
 /**
  * Events as the admin panel edits them. `draft` is what the form shows and
@@ -130,8 +130,8 @@ export async function checkEvent(db: Db, doc: EventDoc): Promise<Issue[]> {
   if (event.slug && (await slugOwner(db, event.slug, doc._id))) issues.push({ at: "basics", text: "Another event already uses this link." });
   const { any, seats } = await bookingCounts(db, bookedSlug(doc));
   if (any > 0 && event.slug !== bookedSlug(doc)) issues.push({ at: "basics", text: "People have booked, so the link can't change any more." });
-  if (seats > 0 && event.onlineBooking && event.onlineBooking.seats < seats) {
-    issues.push({ at: "booking", text: `${seats} ${seats === 1 ? "seat is" : "seats are"} already sold, so online seats can't be fewer.` });
+  if (seats > (event.onlineBooking?.seats ?? event.capacity ?? Infinity)) {
+    issues.push({ at: "booking", text: `${seats} ${seats === 1 ? "seat is" : "seats are"} already taken, so there can't be fewer seats.` });
   }
   return issues;
 }
@@ -148,7 +148,9 @@ export async function publishEvent(db: Db, id: string, rev: number, by: string):
   const oldSlugs = [...new Set([...doc.oldSlugs, ...moved])].filter((slug) => slug !== event.slug);
   const time = new Date();
   const saved = await change(db, id, rev, { draft: event, live: event, changed: false, archived: false, oldSlugs, publishedAt: time });
-  if (saved.ok) await versionsIn(db).insertOne({ _id: newId(), eventId: id, at: time, by, content: event });
+  if (!saved.ok) return saved;
+  await versionsIn(db).insertOne({ _id: newId(), eventId: id, at: time, by, content: event });
+  if (doc.live) await updateBookedItem(db, eventAdminItem(event), eventAdminItem(doc.live));
   return saved;
 }
 
@@ -164,7 +166,10 @@ export type Removed = Saved | { ok: false; reason: "has_bookings" | "live" };
 export async function unpublishEvent(db: Db, id: string, rev: number): Promise<Removed> {
   const doc = await getEventDoc(db, id);
   if (!doc?.live) return { ok: false, reason: "missing" };
-  if (!isOver(doc.live) && (await bookingCounts(db, doc.live.slug)).any > 0) return { ok: false, reason: "has_bookings" };
+  // Also a cancelled one stays until its day has passed: late payments and refunds look at it.
+  const { startsAt, endsAt = startsAt } = doc.live;
+  const hasPassed = endsAt !== undefined && Date.parse(endsAt) < Date.now();
+  if (!hasPassed && (await bookingCounts(db, doc.live.slug)).any > 0) return { ok: false, reason: "has_bookings" };
   // The link has to stay what people booked under.
   return change(db, id, rev, { live: null, changed: true, draft: { ...doc.draft, slug: doc.live.slug } });
 }
@@ -173,7 +178,10 @@ export async function unpublishEvent(db: Db, id: string, rev: number): Promise<R
 export async function cancelEvent(db: Db, id: string, rev: number): Promise<Removed> {
   const doc = await getEventDoc(db, id);
   if (!doc?.live) return { ok: false, reason: "missing" };
-  return change(db, id, rev, { live: { ...doc.live, status: "Cancelled" }, draft: { ...doc.draft, status: "Cancelled" } });
+  const live: CommunityEvent = { ...doc.live, status: "Cancelled" };
+  const saved = await change(db, id, rev, { live, draft: { ...doc.draft, status: "Cancelled" } });
+  if (saved.ok) await updateBookedItem(db, eventAdminItem(live), eventAdminItem(doc.live));
+  return saved;
 }
 
 export async function archiveEvent(db: Db, id: string, rev: number, archived: boolean): Promise<Removed> {

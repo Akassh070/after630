@@ -100,8 +100,8 @@ export default function BookingForm({ item, selection, initialSeats = 1, whatsap
       if (result.reason === "invalid") showErrors(result.errors);
       else if (result.reason === "sold_out") {
         setFailure(result.seatsLeft > 0
-          ? `Only ${result.seatsLeft} ${result.seatsLeft === 1 ? "seat is" : "seats are"} left online. Please choose fewer.`
-          : "Online seats are full right now. Please message us on WhatsApp.");
+          ? `Only ${result.seatsLeft} ${result.seatsLeft === 1 ? "seat is" : "seats are"} left. Please choose fewer.`
+          : "All seats are taken right now. Please message us on WhatsApp.");
       } else setFailure(FAILURES[result.reason] ?? FAILURES.gateway);
     } catch {
       // The booking exists but its payment page didn't open: that page offers another try.

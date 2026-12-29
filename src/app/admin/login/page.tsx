@@ -7,7 +7,7 @@ import { getSession } from "@/lib/admin/auth";
 export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage() {
-  if ((await getSession())?.role === "owner") redirect("/admin");
+  if (await getSession()) redirect("/admin");
   return (
     <main className={styles.login}>
       <h1>After630 admin</h1>

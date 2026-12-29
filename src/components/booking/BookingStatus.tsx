@@ -8,7 +8,7 @@ import { buildBookingConfirmedMessage, buildBookingHelpMessage, buildGreetingMes
 import { openCheckout, type Checkout } from "./checkout";
 import styles from "./booking.module.css";
 
-type State = "confirmed" | "checking" | "not_completed" | "expired" | "refund" | "refunding" | "refunded";
+type State = "confirmed" | "checking" | "not_completed" | "expired" | "refund" | "refunding" | "refunded" | "cancelled";
 type View = {
   state: State;
   code: string;
@@ -29,14 +29,15 @@ const COPY: Record<State, { title: string; text: string; tone: string }> = {
   expired: { title: "This booking has expired", text: "We didn’t receive a payment, so no seat was booked. You can book again if seats are left.", tone: styles.bad },
   refunding: { title: "The seats just sold out", text: "Someone paid just before you, so we couldn’t give you a seat. You’ll get a full refund to the account you paid from, usually in 7 to 10 working days. You don’t need to do anything.", tone: styles.bad },
   refunded: { title: "Your payment was refunded", text: "The seats sold out before your payment reached us. Your full refund has been sent to the account you paid from.", tone: styles.wait },
+  cancelled: { title: "This booking was cancelled", text: "Your seat is no longer booked. If a refund is due, it goes to the account you paid from. Questions? Message us with your booking ID.", tone: styles.wait },
   refund: { title: "We couldn’t confirm your seat", text: "Your payment reached us, but the booking couldn’t be completed. We’ll refund you. Message us with your booking ID.", tone: styles.bad },
 };
 const CANCELLED: Partial<typeof COPY> = {
-  refunding: { ...COPY.refunding, title: "This event was cancelled", text: "Your payment reached us after the event was cancelled. You’ll get a full refund to the account you paid from, usually in 7 to 10 working days. You don’t need to do anything." },
-  refunded: { ...COPY.refunded, text: "This event was cancelled. Your full refund has been sent to the account you paid from." },
+  refunding: { ...COPY.refunding, title: "This date was called off", text: "Your payment reached us after it was called off. You’ll get a full refund to the account you paid from, usually in 7 to 10 working days. You don’t need to do anything." },
+  refunded: { ...COPY.refunded, text: "This date was called off. Your full refund has been sent to the account you paid from." },
 };
-const FINAL: State[] = ["confirmed", "expired", "refund", "refunded"];
-const PAID: State[] = ["confirmed", "refund", "refunding", "refunded"];
+const FINAL: State[] = ["confirmed", "expired", "refund", "refunded", "cancelled"];
+const PAID: State[] = ["confirmed", "refund", "refunding", "refunded", "cancelled"];
 
 export default function BookingStatus({ id, whatsappNumber }: { id: string; whatsappNumber: string | null }) {
   const [view, setView] = useState<View | null>(null);

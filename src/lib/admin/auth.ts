@@ -16,9 +16,16 @@ export async function adminDb() {
 
 export const getSession = cache(async () => readSession(await adminDb(), (await cookies()).get(SESSION_COOKIE)?.value));
 
-/** First line of every admin page and action. A layout alone isn't enough: Next doesn't run it again for each page. */
-export async function requireOwner() {
+/** For the guest list, which helpers may use too. */
+export async function requireStaff() {
   const session = await getSession();
-  if (session?.role !== "owner") redirect("/admin/login");
+  if (!session) redirect("/admin/login");
   return { session, db: await adminDb() };
+}
+
+/** First line of every other admin page and action. A layout alone isn't enough: Next doesn't run it again for each page. */
+export async function requireOwner() {
+  const staff = await requireStaff();
+  if (staff.session.role !== "owner") redirect("/admin/guests");
+  return staff;
 }

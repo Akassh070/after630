@@ -149,8 +149,7 @@ built keep working even when the database is down.
 
 People can pay on the site for an event or trip date that has online booking
 turned on. WhatsApp is always offered next to it. Everything runs inside this
-Next.js app, with bookings saved in MongoDB. For now, see
-bookings in MongoDB, and payments and refunds in the Cashfree dashboard.
+Next.js app, with bookings saved in MongoDB and handled in the admin panel.
 
 **Set up:** fill in the "Online payment" block of `.env.example` in `.env.local`.
 
@@ -160,8 +159,8 @@ bookings in MongoDB, and payments and refunds in the Cashfree dashboard.
 on the trip and `onlineSeats: 12` on each departure that can be paid for online.
 The package needs a `priceINR`.
 
-`seats` and `onlineSeats` are the seats sold **on the website**. The site doesn't
-know about seats sold on WhatsApp, so leave those out of the number.
+`seats` and `onlineSeats` are **all** the seats you sell. People who pay you
+directly are added in the panel under Bookings and use the same count.
 
 **Try it:** build and start with the test event and trip, analytics off:
 
@@ -182,19 +181,17 @@ the live site. In sandbox mode no real money moves.
 | `expired` | Not paid within 16 minutes |
 | `needs_refund` | Paid, but no seat was left (`no_seat`) or the amount was wrong (`wrong_amount`) |
 | `refunded` | The automatic refund went through |
+| `cancelled` | Was paid; everyone in it cancelled |
 
 A seat is taken only when the payment arrives, so nobody can block seats without
 paying. If two people pay for the last seat, the first keeps it and the other gets
 a full refund **automatically**.
 
-**When you must act:** a `needs_refund` booking with `refundReason: wrong_amount`, or
-with `refundStatus` `REJECTED` or `CANCELLED`, needs a refund by hand in Cashfree.
-`ONHOLD` means your Cashfree balance is too low: add balance and it goes through.
-Leave the others alone, or the automatic refund fails. Refunds for people who cancel
-are also made by hand.
-
-Refunding a `paid` booking doesn't free its seat. To sell it again, raise the event's
-or date's seat number by the seats refunded.
+**Cancel, refund, move, or add a WhatsApp booking:** in the admin panel, under
+Bookings. Cancelling a seat there opens it again; the refund is a separate button.
+"Refunds that need you" lists what Cashfree turned down and payments of a wrong
+amount. `ONHOLD` means your Cashfree balance is too low: add balance and it goes
+through. Don't refund in the Cashfree dashboard: the panel wouldn't know about it.
 
 **Cron, every 5 minutes on the live server.** It settles bookings whose customer
 closed the page before coming back, and retries refunds:

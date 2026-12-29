@@ -25,6 +25,6 @@ export function EventPayNote({ slug, minAge, maxAge }: { slug: string; minAge: n
 }
 
 export function seatsLeftText(seatsLeft: number): string {
-  if (seatsLeft === 0) return "Online seats are full. Ask us on WhatsApp.";
-  return `${seatsLeft} ${seatsLeft === 1 ? "seat" : "seats"} left online.`;
+  if (seatsLeft === 0) return "All seats are taken. Ask us on WhatsApp.";
+  return `${seatsLeft} ${seatsLeft === 1 ? "seat" : "seats"} left.`;
 }

@@ -8,7 +8,7 @@
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px;
   padding: 8px 16px; background: var(--color-surface); box-shadow: var(--shadow-md);
 }
-.nav nav, .nav > div { display: flex; align-items: center; gap: 4px; }
+.nav nav, .nav > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .nav a, .nav form button {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-sm);
   background: none; color: var(--color-body); font-size: 14px; font-weight: 700; cursor: pointer;
@@ -118,10 +118,31 @@
   .rows li > :first-child { width: 100%; }
   .rowButtons { align-self: flex-end; }
   .bar button { padding-inline: 14px; }
+  .nav a, .nav form button { padding: 0 9px; }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .nav a:hover, .nav form button:hover, .rowButtons button:hover:not(:disabled) { background: var(--color-soft); color: var(--color-text); }
   .card:hover { background: var(--color-soft); }
   .media button:hover img { opacity: 0.85; }
+}
+
+.warnText { color: var(--color-warning); font-size: 14px; font-weight: 700; }
+.textLink { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-blue-dark); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.person { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 12px; }
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin: 0; }
+.numbers dt { color: var(--color-muted); font-size: 13px; font-weight: 600; }
+.numbers dd { margin: 0; font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
+.guests { display: grid; gap: 8px; }
+.guests li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--color-surface-muted); break-inside: avoid; }
+.guests li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.guests strong { font-size: 17px; }
+.guests span { color: var(--color-muted); font-size: 14px; }
+.guests b { padding: 6px 12px; border-radius: 20px; font-size: 13px; }
+
+@media print {
+  .nav, .noPrint { display: none !important; }
+  .panel, .box, .guests li { background: none; }
+  .main { width: 100%; padding: 0; }
+  .guests li { padding: 6px 0; }
 }

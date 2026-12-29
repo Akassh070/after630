@@ -1,8 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MongoClient, type Db } from "mongodb";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import { cashfreeGateway, signWebhook, isValidWebhook, GatewayError, type Gateway, type GatewayOrder, type NewOrder } from "@/lib/payments/cashfree";
+import { cashfreeGateway, signWebhook, isValidWebhook, GatewayError, type GatewayOrder, type NewOrder } from "@/lib/payments/cashfree";
 import type { Booking } from "@/lib/payments/bookings";
+import { fakeGateway } from "./fake-gateway.fixture";
 
 vi.stubEnv("AFTER630_TRIP_SOURCE", "qa");
 const { bookingsIn, checkBooking, checkOpenBookings, closeOpenOrders, createBooking, ensureIndexes } = await import("@/lib/payments/bookings");
@@ -24,33 +25,6 @@ let server: MongoMemoryServer;
 let client: MongoClient;
 let db: Db;
 let clock: Date;
-
-/** A pretend Cashfree whose answers the test sets. */
-function fakeGateway() {
-  const orders = new Map<string, GatewayOrder>();
-  const created: NewOrder[] = [];
-  const pending = new Set<string>();
-  const closed: string[] = [];
-  const refunds = new Map<string, { status: string; amountINR: number }>();
-  let nextRefund = "PENDING";
-  const gateway: Gateway = {
-    async createOrder(order) {
-      created.push(order);
-      orders.set(order.orderId, { status: "ACTIVE", amount: order.amountINR, currency: "INR" });
-      return { sessionId: `session_${order.orderId}` };
-    },
-    async getOrder(id) { return orders.get(id) ?? null; },
-    async hasPendingPayment(id) { return pending.has(id); },
-    async closeOrder(id) { closed.push(id); },
-    async getRefund(_, refundId) { return refunds.get(refundId)?.status ?? null; },
-    async createRefund(_, { refundId, amountINR }) {
-      if (refunds.has(refundId)) throw new GatewayError("refund_already_exists");
-      refunds.set(refundId, { status: nextRefund, amountINR });
-      return nextRefund;
-    },
-  };
-  return { gateway, orders, created, pending, closed, refunds, refundsWillBe(status: string) { nextRefund = status; } };
-}
 
 let fake: ReturnType<typeof fakeGateway>;
 const deps = () => ({ db, gateway: fake.gateway, baseUrl: "https://example.test", now: () => clock });

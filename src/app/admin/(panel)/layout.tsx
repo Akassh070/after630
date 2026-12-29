@@ -6,7 +6,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   await requireOwner();
   return (
     <div className={styles.panel}>
-      <AdminNav />
+      <AdminNav role="owner" />
       <main className={styles.main}>{children}</main>
     </div>
   );

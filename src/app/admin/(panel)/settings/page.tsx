@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import HelperForm from "@/components/admin/HelperForm";
 import PasswordForm from "@/components/admin/PasswordForm";
 import Button from "@/components/ui/Button";
 import styles from "@/components/admin/admin.module.css";
-import { logoutOthers } from "@/app/admin/actions";
+import { deleteHelper, logoutOthers } from "@/app/admin/actions";
 import { requireOwner } from "@/lib/admin/auth";
-import { listSessions, readLog } from "@/lib/admin/users";
+import { listHelpers, listSessions, readLog } from "@/lib/admin/users";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -19,12 +20,20 @@ function deviceName(agent: string) {
 
 export default async function SettingsAdminPage() {
   const { db, session } = await requireOwner();
-  const [sessions, log] = await Promise.all([listSessions(db, session.user), readLog(db)]);
+  const [sessions, log, helpers] = await Promise.all([listSessions(db, session.user), readLog(db), listHelpers(db)]);
   return <>
     <h1>Settings</h1>
     <section className={styles.box}>
       <h2>Password</h2>
       <PasswordForm user={session.user} />
+    </section>
+    <section className={styles.box}>
+      <h2>Helpers</h2>
+      <p className={styles.hint}>A helper only sees the guest list: names, ages and booking IDs. No phone numbers, no money, nothing else.</p>
+      {helpers.length > 0 && <ul className={styles.lines}>
+        {helpers.map(({ _id }) => <li key={_id}><strong>{_id}</strong><form action={deleteHelper.bind(null, _id)}><Button type="submit" variant="ghost">Remove {_id}</Button></form></li>)}
+      </ul>}
+      <HelperForm />
     </section>
     <section className={styles.box}>
       <h2>Logged-in devices</h2>

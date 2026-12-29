@@ -20,8 +20,25 @@ async function addLine(group: string, text: string) {
   await list.getByRole("textbox").last().fill(text);
 }
 
+/** Books one seat on the website, with the fake Cashfree. */
+async function payOnline(customer: Page, path: string, name: string, phone: string) {
+  await customer.route("https://sdk.cashfree.com/**", (route) => route.fulfill({
+    contentType: "text/javascript",
+    body: `window.Cashfree = () => ({ checkout: async ({ paymentSessionId }) => { location.href = "http://localhost:3101/checkout?session=" + paymentSessionId; return {}; } });`,
+  }));
+  await customer.goto(path);
+  await customer.getByLabel("Full name").first().fill(name);
+  await customer.getByLabel("WhatsApp or mobile number").fill(phone);
+  await customer.getByLabel(/^Age/).first().fill("25");
+  await customer.getByLabel("Profession").fill("Designer");
+  await customer.getByRole("checkbox").check();
+  await customer.getByRole("button", { name: /^Pay ₹/ }).click();
+  await customer.getByRole("link", { name: "success" }).click();
+  await expect(customer.getByRole("heading", { level: 1 })).toHaveText("Your seat is confirmed");
+}
+
 test("nothing opens without a login", async ({ request }) => {
-  for (const path of ["/admin", "/admin/events", "/admin/events/stories-2", "/admin/photos", "/admin/settings"]) {
+  for (const path of ["/admin", "/admin/bookings", "/admin/bookings/new", "/admin/guests", "/admin/interested", "/admin/events", "/admin/events/stories-2", "/admin/photos", "/admin/settings"]) {
     await page.goto(path);
     await expect(page).toHaveURL("/admin/login");
   }
@@ -90,7 +107,7 @@ test("fills in the form, uploads a cover, and it survives a reload", async () =>
   await page.getByLabel("Price per person").fill("₹349");
   await page.getByLabel("People in total").fill("30");
   await page.getByLabel("People can pay online").check();
-  await page.getByLabel("Seats sold online").fill("12");
+  await page.getByLabel("Seats in total").fill("12");
   await page.getByLabel("What it is, in one sentence").fill("People test an admin panel.");
   const timeline = page.getByRole("group", { name: "Timeline" });
   await timeline.getByRole("button", { name: "Add step" }).click();
@@ -128,7 +145,7 @@ test("publishing changes the website right away, and it can be booked", async ({
   await expect(visitor.getByRole("heading", { name: TITLE })).toBeVisible();
   for (const path of ["/sitemap.xml", "/llms.txt"]) expect(await (await visitor.request.get(path)).text()).toContain("panel-test-evening");
   await visitor.goto(PAGE);
-  await expect(visitor.getByText("12 seats left online.").first()).toBeVisible();
+  await expect(visitor.getByText("12 seats left.").first()).toBeVisible();
   await visitor.getByRole("link", { name: "Pay online" }).first().click();
   await expect(visitor).toHaveURL(`${PAGE}/book`);
   await expect(visitor.getByText("Ages 18 to 40 only.")).toBeVisible();
@@ -168,11 +185,141 @@ test("an earlier version can be put back", async () => {
   await expect(page.getByText("Unpublished changes")).toBeVisible();
 });
 
+test("taking it off the website removes the page, and it can come back", async ({ request }) => {
+  await page.getByRole("button", { name: "Take off the website" }).click();
+  await expect(page.getByText("Not on the website", { exact: true })).toBeVisible();
+  expect((await request.get("/events/panel-test-renamed")).status()).toBe(404);
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Published" })).toBeDisabled();
+  expect((await request.get("/events/panel-test-renamed")).status()).toBe(200);
+});
+
+const ITEM = "event:panel-test-renamed";
+let editorUrl = "";
+let bookingUrl = "";
+let customerUrl = "";
+
+test("an online booking and a WhatsApp booking use the same seats", async ({ browser }) => {
+  editorUrl = page.url();
+  const customer = await (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": "10.9.0.1" } })).newPage();
+  await payOnline(customer, "/events/panel-test-renamed/book", "Nisha Joshi", "9876500001");
+  customerUrl = customer.url();
+  await customer.context().close();
+
+  await page.goto("/admin/bookings");
+  await expect(page.getByRole("link", { name: /Nisha Joshi/ })).toContainText("₹349 online");
+  await page.getByRole("link", { name: "Add a WhatsApp booking" }).click();
+  await page.getByRole("combobox", { name: /^For/ }).selectOption(`${ITEM}|0`);
+  await page.getByLabel("Name", { exact: true }).fill("Meera Shah");
+  await page.getByLabel("Age", { exact: true }).fill("45");
+  await expect(page.getByText("Someone is outside the age limit")).toBeVisible();
+  await page.getByLabel("Age", { exact: true }).fill("28");
+  await page.getByRole("button", { name: "Add a person" }).click();
+  await page.getByLabel("Person 2: name").fill("Ravi Shah");
+  await page.getByLabel("Person 2: age").fill("30");
+  await page.getByLabel("WhatsApp number").fill("+91 98765 00002");
+  await expect(page.getByLabel("Total they paid, in ₹")).toHaveValue("698");
+  await page.getByRole("button", { name: "Add booking, 2 seats" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Meera Shah" })).toBeVisible();
+  const message = await page.getByRole("link", { name: "Send confirmation" }).getAttribute("href");
+  expect(message).toContain("wa.me/919876500002");
+  expect(decodeURIComponent(message!)).toContain("Your 2 seats are confirmed");
+  bookingUrl = page.url();
+
+  await page.goto(`/admin/bookings?item=${ITEM}`);
+  await page.getByText("Keep seats back").click();
+  await page.getByLabel("Seats to keep back").fill("4");
+  await page.getByLabel("For whom?").fill("The cafe");
+  await page.getByRole("button", { name: "Keep back" }).click();
+  await expect(page.getByText("4 seats kept back for The cafe")).toBeVisible();
+  await expect(page.locator("dl")).toContainText("7 of 12");
+  expect(await (await page.request.get("/api/payments/availability?kind=event&slug=panel-test-renamed")).json()).toEqual({ seatsLeft: 5 });
+  await page.getByLabel("Seats to keep back").fill("6");
+  await page.getByRole("button", { name: "Keep back" }).click();
+  await expect(page.getByText("Not enough seats are left.")).toBeVisible();
+});
+
+test("one person cancels and gets a refund, by the rule", async ({ request }) => {
+  await page.goto("/admin/bookings?q=98765%2000001");
+  await page.getByRole("link", { name: /Nisha Joshi/ }).click();
+  await page.getByRole("checkbox", { name: "Nisha Joshi" }).check();
+  await page.getByRole("button", { name: "Cancel the whole booking" }).click();
+  await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Amount to give back")).toHaveValue("349");
+  await page.getByLabel("Amount to give back").fill("200");
+  await page.getByRole("button", { name: "Refund ₹200" }).click();
+  await expect(page.getByText("₹200: on its way")).toBeVisible();
+  await expect(page.getByLabel("Amount to give back")).toHaveValue("149");
+  expect(await (await request.get("/api/payments/availability?kind=event&slug=panel-test-renamed")).json()).toEqual({ seatsLeft: 6 });
+  await page.goto(customerUrl);
+  await expect(page.getByRole("heading", { name: "This booking was cancelled" })).toBeVisible();
+});
+
+test("the bookings download as a file for Excel, for the owner only", async ({ request }) => {
+  const response = await page.request.get(`/admin/bookings/export?item=${ITEM}`);
+  expect(response.headers()["content-disposition"]).toContain("attachment");
+  expect(await response.text()).toContain('"Meera Shah","9876500002"');
+  const stranger = await request.get("/admin/bookings/export", { maxRedirects: 0 });
+  expect(stranger.status()).toBe(307);
+  expect(await stranger.text()).not.toContain("Meera");
+});
+
+test("interested people can be noted and deleted", async () => {
+  await page.goto("/admin/interested");
+  await page.getByLabel("Name").fill("Kiran");
+  await page.getByLabel("WhatsApp number").fill("9876500003");
+  await page.getByLabel("Interested in").fill("A mountain trip");
+  await page.getByRole("button", { name: "Add to the list" }).click();
+  await expect(page.getByText(/98765 00003 · A mountain trip/)).toBeVisible();
+  await page.getByRole("button", { name: "Delete Kiran" }).click();
+  await expect(page.getByText(/98765 00003/)).toBeHidden();
+});
+
+test("a helper ticks off guests and gets nowhere else", async ({ browser }) => {
+  await page.goto("/admin/settings");
+  await page.getByLabel("Helper’s login name").fill("riya");
+  await page.getByLabel("Password for them").fill("helper-password-1");
+  await page.getByRole("button", { name: "Add helper" }).click();
+  await expect(page.getByText("can log in at /admin")).toBeVisible();
+
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: "reduce" });
+  const helper = await context.newPage();
+  await helper.goto("/admin/login");
+  await helper.getByLabel("Name").fill("riya");
+  await helper.getByLabel("Password").fill("helper-password-1");
+  await helper.getByRole("button", { name: "Log in" }).click();
+  await expect(helper).toHaveURL("/admin/guests");
+  for (const path of ["/admin", "/admin/bookings", new URL(bookingUrl).pathname, "/admin/bookings/new", "/admin/interested", "/admin/events", new URL(editorUrl).pathname, "/admin/photos", "/admin/settings", "/admin/bookings/export"]) {
+    await helper.goto(path);
+    await expect(helper, path).toHaveURL("/admin/guests");
+  }
+  if (await helper.getByRole("link", { name: new RegExp(TITLE) }).isVisible()) await helper.getByRole("link", { name: new RegExp(TITLE) }).click();
+  await expect(helper.getByText("0 of 2 here")).toBeVisible();
+  const [html, data] = [await helper.content(), await (await context.request.get(`/admin/guests?item=${ITEM}`, { headers: { RSC: "1" } })).text()];
+  for (const secret of ["9876500002", "98765 00002", "698", "a630m_", new URL(bookingUrl).pathname.split("/").pop()!]) {
+    expect(html).not.toContain(secret);
+    expect(data).not.toContain(secret);
+  }
+  expect(data).toContain("Meera Shah");
+  await helper.getByRole("button", { name: "Meera Shah is here" }).click();
+  await expect(helper.getByText("1 of 2 here")).toBeVisible();
+  helper.on("dialog", (dialog) => dialog.accept());
+  await helper.getByRole("button", { name: "No entry for Ravi Shah" }).click();
+  await expect(helper.getByText("No entry", { exact: true })).toBeVisible();
+  expect(await helper.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Remove riya" }).click();
+  await expect(page.getByRole("button", { name: "Remove riya" })).toBeHidden();
+  await helper.goto("/admin/guests");
+  await expect(helper).toHaveURL("/admin/login");
+  await context.close();
+});
+
 for (const [name, size] of [["phone", { width: 360, height: 740 }], ["laptop", { width: 1280, height: 800 }]] as const) {
   test(`every admin page is accessible and fits on a ${name}`, async () => {
     await page.setViewportSize(size);
-    const editorUrl = page.url();
-    for (const path of [editorUrl, "/admin/events", "/admin/photos", "/admin/settings"]) {
+    for (const path of [editorUrl, "/admin/bookings", `/admin/bookings?item=${ITEM}`, bookingUrl, "/admin/bookings/new", `/admin/guests?item=${ITEM}`, "/admin/interested", "/admin/events", "/admin/photos", "/admin/settings"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBe(0);
@@ -193,12 +340,17 @@ test("cancelling shows on the page and stops booking", async ({ request }) => {
   expect(html).toContain("Cancelled");
   expect(await (await request.get("/api/payments/availability?kind=event&slug=panel-test-renamed")).json()).toEqual({ seatsLeft: null });
   expect(await (await request.get("/")).text()).not.toContain("Next evening: Sunday");
-});
-
-test("taking it off the website removes the page", async ({ request }) => {
   await page.getByRole("button", { name: "Take off the website" }).click();
-  await expect(page.getByText("Not on the website", { exact: true })).toBeVisible();
-  expect((await request.get("/events/panel-test-renamed")).status()).toBe(404);
+  await expect(page.getByText("People have booked this event, so it can’t just disappear.")).toBeVisible();
+
+  await page.goto("/admin/bookings");
+  await page.locator("#tell").getByRole("link", { name: /Meera Shah/ }).click();
+  await expect(page.getByLabel("Amount to give back")).toHaveValue("698");
+  expect(decodeURIComponent((await page.getByRole("link", { name: "Open the WhatsApp message" }).getAttribute("href"))!)).toContain("You get all your money back");
+  await page.getByRole("button", { name: "I’ve told them" }).click();
+  await expect(page.getByRole("heading", { name: "Told them" })).toBeVisible();
+  await page.goto("/admin/bookings");
+  await expect(page.locator("#tell")).toBeHidden();
 });
 
 test("a photo in use can't be deleted, and logout ends the session", async () => {
