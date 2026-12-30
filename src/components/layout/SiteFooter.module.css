@@ -49,8 +49,8 @@
 .bottom {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 15px;
+  /* Kept left: the WhatsApp button floats over the right corner. */
+  gap: 6px 24px;
   border-top: 1px solid #2c4b5b;
   margin-top: 35px;
   padding-top: 20px;

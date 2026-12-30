@@ -1,5 +1,9 @@
 export const siteCopy = {
   brand: "after630",
+  /** As on the Udyam certificate. Cashfree checks that the website shows it. */
+  registeredName: "AFTER 6:30",
+  /** Public address, shown in the footer and on the Contact page. */
+  email: "after630community@gmail.com",
   /**
    * Official After630 WhatsApp Business number (supplied by the owner), digits
    * only: country code + number. NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER can

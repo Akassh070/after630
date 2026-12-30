@@ -32,6 +32,15 @@ test.describe("WhatsApp support across the site", () => {
     await expect(page.getByRole("link", { name: /^WhatsApp ·/ })).toHaveAttribute("href", WA);
   });
 
+  // Cashfree looks for both before it approves the account.
+  test("the email and registered business name are in the footer and on the Contact page", async ({ page }) => {
+    await page.goto("/contact");
+    for (const place of [page.locator("main"), page.locator("footer")]) {
+      await expect(place.getByRole("link", { name: /after630community@gmail\.com/ })).toHaveAttribute("href", "mailto:after630community@gmail.com");
+      await expect(place.getByText("Registered business name: AFTER 6:30")).toBeVisible();
+    }
+  });
+
   test("'Ask on WhatsApp' buttons go to WhatsApp, not /contact", async ({ page }) => {
     await page.goto("/");
     const links = page.getByRole("link", { name: "Ask on WhatsApp ↗" });
@@ -66,11 +75,9 @@ test.describe("WhatsApp support across the site", () => {
     await expect(page.getByRole("link", { name: /^Instagram · @after630club/ })).toHaveAttribute("href", ig);
   });
 
-  test("Contact offers WhatsApp messaging without email options", async ({ page }) => {
+  test("the Contact form sends by WhatsApp, not by email", async ({ page }) => {
     await page.goto("/contact");
-    await expect(page.locator('a[href^="mailto:" i]')).toHaveCount(0);
-    await expect(page.locator("body")).not.toContainText(/\bemail\b/i);
-    await expect(page.locator('meta[name="description"]')).not.toHaveAttribute("content", /\bemail\b/i);
+    await expect(page.locator('form a[href^="mailto:" i], input[type="email"]')).toHaveCount(0);
 
     // Travel questions only appear for a trip.
     await expect(page.getByLabel("Trip / destination")).toHaveCount(0);

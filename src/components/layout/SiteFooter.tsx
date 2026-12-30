@@ -36,6 +36,10 @@ export default function SiteFooter() {
                   {instagramHandle(siteConfig.instagramUrl)}
                 </a>
               )}
+              <a href={`mailto:${siteCopy.email}`} className={styles.contactLink}>
+                <span className={styles.contactLabel}>Email</span>
+                {siteCopy.email}
+              </a>
             </div>
           </div>
           {siteCopy.footerColumns.map((column) => (
@@ -51,6 +55,7 @@ export default function SiteFooter() {
         </div>
         <div className={styles.bottom}>
           <span>© {new Date().getFullYear()} After630</span>
+          <span>Registered business name: {siteCopy.registeredName}</span>
         </div>
       </div>
     </footer>
