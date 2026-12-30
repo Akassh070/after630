@@ -279,6 +279,7 @@
   color: #fff;
 }
 
+.methodIcon svg,
 .methodIcon.methodIconInstagram svg,
 .methodIcon.methodIconWhatsapp svg {
   width: 22px;
@@ -855,4 +856,13 @@ select.formControl {
   .formActions > * {
     flex: 1 1 auto;
   }
+}
+
+.contactMethod h3 {
+  overflow-wrap: anywhere;
+}
+
+.contactHeroGrid .registered {
+  margin-top: 18px;
+  font-size: 14px;
 }

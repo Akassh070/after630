@@ -6,6 +6,8 @@ import { getSite } from "@/lib/site/repository";
 import { formatWhatsappDisplay, getGreetingWaLink } from "@/lib/whatsapp";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import InstagramIcon from "@/components/ui/InstagramIcon";
+import MailIcon from "@/components/ui/MailIcon";
+import { siteCopy } from "@/content/site";
 import styles from "@/components/secondary/secondary.module.css";
 
 export const metadata: Metadata = {
@@ -69,7 +71,17 @@ export default async function ContactPage() {
                     </div>
                   </a>
                 ) : null}
+                <a href={`mailto:${siteCopy.email}`} className={`${styles.contactMethod} ${styles.contactMethodLink}`}>
+                  <span className={styles.methodIcon} aria-hidden="true">
+                    <MailIcon />
+                  </span>
+                  <div>
+                    <h3>Email · {siteCopy.email}</h3>
+                    <p>For anything you would rather write to us about.</p>
+                  </div>
+                </a>
               </div>
+              <p className={styles.registered}>Registered business name: {siteCopy.registeredName}</p>
             </div>
 
             <EnquiryComposer whatsappNumber={whatsappNumber} />

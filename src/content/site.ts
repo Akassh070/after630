@@ -1,6 +1,10 @@
 /** Technical settings and the footer's links. The words, number and Instagram are in the admin panel (starting text: site-text.ts). */
 export const siteCopy = {
   brand: "after630",
+  /** As on the Udyam certificate. Cashfree checks that the website shows it. */
+  registeredName: "AFTER 6:30",
+  /** Public address, shown in the footer and on the Contact page. */
+  email: "after630community@gmail.com",
   /**
    * Cloudinary cloud name that hosts every site photo. Public by design (it's
    * in every image URL), so it lives here and the site builds without any env
