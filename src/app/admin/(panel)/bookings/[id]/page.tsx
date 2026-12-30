@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import look from "@/components/admin/home.module.css";
 import BookingDetail from "@/components/admin/BookingDetail";
+import { Avatar, PageHead } from "@/components/admin/Look";
 import Button from "@/components/ui/Button";
 import styles from "@/components/admin/admin.module.css";
 import { requireOwner } from "@/lib/admin/auth";
@@ -34,8 +36,7 @@ export default async function BookingAdminPage({ params }: { params: Promise<{ i
   const optionIndex = item?.options.findIndex((option) => JSON.stringify(option.selection) === selection) ?? -1;
   return <>
     <div className={styles.top}>
-      <h1>{customer.name}</h1>
-      <p>{title}<br />{detail}</p>
+      <PageHead title={customer.name} text={<>{title}<br />{detail}</>} back={["/admin/bookings", "All bookings"]} />
       <p className={styles.tags}>
         <b className={!isConfirmed ? styles.plain : item?.cancelled ? styles.warn : styles.good}>{item?.cancelled && isConfirmed ? "Date cancelled" : STATUS_NAMES[booking.status]}</b>
         <b className={styles.plain}>{code}</b>
@@ -46,19 +47,28 @@ export default async function BookingAdminPage({ params }: { params: Promise<{ i
         <a className={styles.textLink} href={`tel:+${phone}`}>Call {formatWhatsappDisplay(phone)}</a>
       </div>}
     </div>
+    <div className={look.split}>
+    <aside>
+    <section className={styles.box}>
+      <h2>Who’s coming</h2>
+      <ul className={look.people}>
+        {people.map((person, index) => <li key={index}><Avatar name={person.name} /><span><strong>{person.name}</strong>Age {person.age}{index === 0 && customer.profession && ` · ${customer.profession}`}</span>
+          {person.cancelled ? <b className={styles.badge}>Not coming</b> : person.arrival && <b className={styles.badge}>{person.arrival === "arrived" ? "Came" : "No entry"}</b>}</li>)}
+      </ul>
+    </section>
     <section className={styles.box}>
       <h2>Money</h2>
-      <dl className={styles.numbers}>
-        <div><dt>{wasPaid(booking) ? "Paid" : "Asked for"}</dt><dd>{money(wasPaid(booking) ? paid : booking.amountINR)}</dd></div>
-        <div><dt>How</dt><dd>{booking.payMethod ?? "Online"}</dd></div>
-        <div><dt>Given back</dt><dd>{money(refundedAmount(booking))}</dd></div>
-        <div><dt>Booked</dt><dd>{time(booking.createdAt)}</dd></div>
-        {customer.profession && <div><dt>Profession</dt><dd>{customer.profession}</dd></div>}
-      </dl>
+      <div>
+        <p className={look.big}>{money(wasPaid(booking) ? paid : booking.amountINR)}</p>
+        <p className={styles.hint}>{!wasPaid(booking) ? "Not paid" : booking.payMethod === "Free" ? "Free" : `Paid ${booking.payMethod ? `by ${booking.payMethod}` : "online"}`}. Booked on {time(booking.createdAt)}.</p>
+      </div>
+      {refundedAmount(booking) > 0 && <p><strong>{money(refundedAmount(booking))}</strong> given back</p>}
       {booking.status === "needs_refund" && <p className={styles.hint}>{isAutoRefund(booking)
         ? "They paid when no seat was left, or after it was cancelled. The refund goes out by itself; nothing for you to do."
         : booking.refundReason === "wrong_amount" ? `The payment was ${money(paid)} instead of ${money(booking.amountINR)}, so there’s no seat. Send it back below.` : "Cashfree turned the automatic refund down. Send it again below."}</p>}
     </section>
+    </aside>
+    <div>
     <BookingDetail
       key={booking.rev ?? 0}
       id={booking._id} rev={booking.rev ?? 0} name={customer.name} phone={customer.phone} note={booking.note ?? ""} people={people}
@@ -74,5 +84,7 @@ export default async function BookingAdminPage({ params }: { params: Promise<{ i
       } : null}
       choices={isConfirmed ? await bookingChoices(db) : []} current={`${booking.itemKey}|${optionIndex}`}
     />
+    </div>
+    </div>
   </>;
 }

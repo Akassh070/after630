@@ -108,6 +108,7 @@ export type AdminItem = {
   title: string;
   detail: string;
   path: string;
+  photo?: { src: string; position?: string };
   /** YYYY-MM-DD in India. */
   firstDay: string;
   lastDay: string;
@@ -126,7 +127,7 @@ const dayInIndia = (instant: string) => new Date(Date.parse(instant) + (instant.
 export function eventAdminItem(event: CommunityEvent): AdminItem {
   const { onlineBooking, startsAt, endsAt } = event;
   return {
-    key: eventKey(event.slug), kind: "event", title: event.title, detail: eventDetail(event), path: `/events/${event.slug}`,
+    key: eventKey(event.slug), kind: "event", title: event.title, detail: eventDetail(event), path: `/events/${event.slug}`, photo: event.cover,
     firstDay: startsAt ? dayInIndia(startsAt) : "", lastDay: startsAt ? dayInIndia(endsAt ?? startsAt) : "",
     capacity: onlineBooking?.seats ?? event.capacity,
     ages: onlineBooking && { min: onlineBooking.minAge, max: onlineBooking.maxAge },
@@ -142,7 +143,7 @@ export function tripAdminItems(trip: Trip): AdminItem[] {
     const packages = departure.origins.flatMap(({ city, packages }) => packages.map(({ id, name, priceINR }) => ({ label: `From ${city}, ${name}`, selection: selection(city, id), priceINR })));
     return {
       key: departureKey(trip.slug, departure.id), kind: "trip", title: trip.title,
-      detail: `${formatDepartureDate(departure.localDate, departure.endDate)}${postponed ? " (postponed, new date to come)" : ""}`, path: `/trips/${trip.slug}`,
+      detail: `${formatDepartureDate(departure.localDate, departure.endDate)}${postponed ? " (postponed, new date to come)" : ""}`, path: `/trips/${trip.slug}`, photo: trip.images[0],
       firstDay: departure.localDate, lastDay: departure.endDate ?? departure.localDate,
       capacity: departure.onlineSeats, ages: trip.ageLimit,
       cancelled: [trip.status, departure.status].includes("cancelled"), postponed,

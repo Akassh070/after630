@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import NewContentForm from "@/components/admin/NewContentForm";
+import look from "@/components/admin/home.module.css";
+import { PageHead, PhotoCard } from "@/components/admin/Look";
+import Button from "@/components/ui/Button";
 import styles from "@/components/admin/admin.module.css";
 import { requireOwner } from "@/lib/admin/auth";
 import { formatDepartureDate, isTripOver, tripStatus } from "@/lib/trips/availability";
@@ -22,28 +24,25 @@ export default async function TripsAdminPage() {
   const groups: [string, TripDoc[]][] = [
     ["On the website", docs.filter(({ live }) => live && !isTripOver(live))],
     ["Not on the website yet", docs.filter(({ live, archived }) => !live && !archived)],
-    ["Over", docs.filter(({ live }) => live && isTripOver(live))],
+    ["Over or cancelled", docs.filter(({ live }) => live && isTripOver(live))],
     ["Put away", docs.filter(({ archived }) => archived)],
   ];
   return <>
-    <h1>Trips</h1>
-    <p className={styles.hint}>Tap a trip to change it, see its page or put it on the website.</p>
+    <PageHead title="Trips" text="Tap a trip to change it, see its page or put it on the website."><Button href="#new">New trip</Button></PageHead>
     {groups.filter(([name, items]) => items.length > 0 || name === "On the website").map(([name, items]) => (
       <section key={name} className={styles.group}>
         <h2>{name}</h2>
         {items.length === 0 && <p className={styles.hint}>No trip is on the website. Open one below and put it on the website, or make a new one.</p>}
-        <ul className={styles.cards}>
+        <ul className={look.photoCards}>
           {items.map((doc) => (
             <li key={doc._id}>
-              <Link href={`/admin/trips/${doc._id}`} className={styles.card}>
-                <strong>{doc.draft.title || "Untitled trip"}</strong>
-                <span>{when(doc)}</span>
+              <PhotoCard href={`/admin/trips/${doc._id}`} photo={doc.draft.images[0]} title={doc.draft.title || "Untitled trip"} text={when(doc)}>
                 <span className={styles.tags}>
-                  <b className={doc.live ? styles.good : styles.plain}>{doc.live ? statusName(doc) : "Not finished"}</b>
+                  <b className={!doc.live ? styles.plain : tripStatus(doc.live) === "cancelled" ? styles.warn : styles.good}>{doc.live ? statusName(doc) : "Not finished"}</b>
                   {doc.live && doc.changed && <b className={styles.warn}>Changes not on the website yet</b>}
                   {counts.get(doc._id)!.seats > 0 && <b className={styles.plain}>{counts.get(doc._id)!.seats} seats taken</b>}
                 </span>
-              </Link>
+              </PhotoCard>
             </li>
           ))}
         </ul>

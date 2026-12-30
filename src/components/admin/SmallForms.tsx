@@ -24,7 +24,8 @@ export function InterestedForm() {
   const [state, action, busy] = useActionState(newInterested, undefined);
   return (
     <form action={action} className={styles.box}>
-      <div className={styles.two}>
+      <h2>Add someone</h2>
+      <div className={styles.stack}>
         <label className={styles.field}>Name<input name="name" maxLength={60} autoComplete="off" required /></label>
         <label className={styles.field}>WhatsApp number<input name="phone" type="tel" maxLength={20} autoComplete="off" required /></label>
         <label className={styles.field}>Interested in<input name="about" maxLength={120} placeholder="Next evening, a mountain trip…" /></label>

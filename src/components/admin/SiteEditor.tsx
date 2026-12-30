@@ -9,6 +9,7 @@ import { Issues, SaveBar, Versions } from "./DraftParts";
 import { Pairs, PhotoField, Rows, TextField } from "./fields";
 import { Step, Steps, type StepInfo } from "./Steps";
 import { useDraft, type DraftProps } from "./useDraft";
+import { PageHead } from "./Look";
 import styles from "./admin.module.css";
 
 type Props = DraftProps<SiteText> & {
@@ -50,7 +51,7 @@ export default function SiteEditor(props: Props) {
   return (
     <div className={styles.editor}>
       <div className={styles.top}>
-        <h1>Website text</h1>
+        <PageHead title="Website text" text="Choose a part and change the words. People see it after you tap “Update website”." />
         {draft.changed && <p className={styles.tags}><b className={styles.warn}>Changes not on the website yet</b></p>}
       </div>
       <Issues issues={draft.issues} />

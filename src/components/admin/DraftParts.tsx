@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import type { ListedKind } from "@/lib/admin/stores";
 import type { Issue } from "@/lib/content/form";
 import type { Draft, DraftProps } from "./useDraft";
+import { PageHead } from "./Look";
 import styles from "./admin.module.css";
 
 /** The parts every admin form has around its fields. */
@@ -16,7 +17,7 @@ type Common = { word: string; path: string; props: DraftProps<Base> };
 export function EditorTop<T extends Base>({ draft, status, word, path, props: { liveSlug, archived, bookings } }: Common & { draft: Draft<T>; status: string }) {
   return (
     <div className={styles.top}>
-      <h1>{draft.value.title || `Untitled ${word}`}</h1>
+      <PageHead title={draft.value.title || `Untitled ${word}`} back={[`/admin${path}`, `All ${word}s`]} />
       <p className={styles.tags}>
         <b className={liveSlug ? styles.good : styles.plain}>{archived ? "Put away" : liveSlug ? status : "Not on the website yet"}</b>
         {liveSlug && draft.changed && <b className={styles.warn}>Changes not on the website yet</b>}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import HelperForm from "@/components/admin/HelperForm";
 import PasswordForm from "@/components/admin/PasswordForm";
+import look from "@/components/admin/home.module.css";
+import { PageHead } from "@/components/admin/Look";
 import Button from "@/components/ui/Button";
 import styles from "@/components/admin/admin.module.css";
 import { deleteHelper, logoutOthers } from "@/app/admin/actions";
@@ -21,35 +23,37 @@ function deviceName(agent: string) {
 export default async function SettingsAdminPage() {
   const { db, session } = await requireOwner();
   const [sessions, log, helpers] = await Promise.all([listSessions(db, session.user), readLog(db), listHelpers(db)]);
-  return <>
-    <h1>Settings</h1>
+  const entry = ({ _id, at, by, text }: (typeof log)[number]) => <li key={String(_id)}><strong>{text}</strong><span>{by}, {time(at)}</span></li>;
+  return <div className={look.narrow}>
+    <PageHead title="Settings" text="Who can log in, and what was changed." />
     <section className={styles.box}>
-      <h2>Password</h2>
-      <PasswordForm user={session.user} />
-    </section>
-    <section className={styles.box}>
-      <h2>Helpers</h2>
+      <h2>Helpers for the door</h2>
       <p className={styles.hint}>A helper only sees the guest list: names, ages and booking IDs. No phone numbers, no money, nothing else.</p>
       {helpers.length > 0 && <ul className={styles.lines}>
         {helpers.map(({ _id }) => <li key={_id}><strong>{_id}</strong><form action={deleteHelper.bind(null, _id)}><Button type="submit" variant="ghost">Remove {_id}</Button></form></li>)}
       </ul>}
       <HelperForm />
     </section>
-    <section className={styles.box}>
-      <h2>Logged-in devices</h2>
+    <details className={styles.fold}>
+      <summary>Change your password<small>Do this when someone else may know it</small></summary>
+      <PasswordForm user={session.user} />
+    </details>
+    <details className={styles.fold}>
+      <summary>Where you’re logged in<small>{sessions.length === 1 ? "Only on this device" : `On ${sessions.length} devices`}</small></summary>
       <ul className={styles.lines}>
         {sessions.map(({ _id, device, createdAt }) => (
           <li key={_id}><strong>{deviceName(device)}{_id === session.id && " (this one)"}</strong><span>since {time(createdAt)}</span></li>
         ))}
       </ul>
       {sessions.length > 1 && <form action={logoutOthers}><Button type="submit" variant="ghost">Log out all other devices</Button></form>}
-    </section>
+    </details>
     <section className={styles.box}>
       <h2>What was changed</h2>
       {log.length === 0 && <p className={styles.hint}>Nothing yet.</p>}
       <ul className={styles.lines}>
-        {log.map(({ _id, at, by, text }) => <li key={String(_id)}><strong>{text}</strong><span>{by}, {time(at)}</span></li>)}
+        {log.slice(0, 8).map(entry)}
       </ul>
+      {log.length > 8 && <details><summary>Show older changes</summary><ul className={styles.lines}>{log.slice(8).map(entry)}</ul></details>}
     </section>
-  </>;
+  </div>;
 }

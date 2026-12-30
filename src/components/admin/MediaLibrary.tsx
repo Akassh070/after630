@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import Dialog from "@/components/ui/Dialog";
 import type { Media } from "@/lib/admin/media";
 import FocusPoint from "./FocusPoint";
+import { PageHead } from "./Look";
 import MediaGrid from "./MediaGrid";
 import styles from "./admin.module.css";
 
@@ -34,8 +35,8 @@ export default function MediaLibrary({ first }: { first: Media[] }) {
   }
 
   return <>
-    <h1>Photos &amp; videos</h1>
-    <MediaGrid items={items} onAdd={(media) => setItems((all) => [media, ...all])} onPick={(media) => { setMessage(""); setOpen(media); }} />
+    <PageHead title="Photos & videos" text="Everything you can use on the website. Upload new ones here, or tap one to describe it." />
+    <div className={styles.library}><MediaGrid items={items} onAdd={(media) => setItems((all) => [media, ...all])} onPick={(media) => { setMessage(""); setOpen(media); }} /></div>
     <Dialog open={open !== null} onClose={() => setOpen(null)} title="Photo or video" className={styles.dialog}>
       {open && <div className={styles.stack}>
         {open.uploaded ? <>

@@ -66,7 +66,7 @@ test("logs in with the right password only", async () => {
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL("/admin");
   await expect(page.getByRole("heading", { level: 1, name: "Hello, Tester" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /15 Strangers & Stories/ })).toContainText("Not on the website yet");
+  await expect(page.getByRole("link", { name: /15 Strangers & Stories/ })).toContainText("Ready to put on the website");
   await page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Events" }).click();
   const cookie = (await page.context().cookies()).find(({ name }) => name === "a630_admin");
   expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax", path: "/admin" });
@@ -261,7 +261,7 @@ test("an online booking and a WhatsApp booking use the same seats", async ({ bro
   await page.getByLabel("For whom?").fill("The cafe");
   await page.getByRole("button", { name: "Keep back" }).click();
   await expect(page.getByText("4 seats kept back for The cafe")).toBeVisible();
-  await expect(page.locator("dl")).toContainText("7 of 12");
+  await expect(page.getByText("7 of 12 seats taken")).toBeVisible();
   expect(await (await page.request.get("/api/payments/availability?kind=event&slug=panel-test-renamed")).json()).toEqual({ seatsLeft: 5 });
   await page.getByLabel("Seats to keep back").fill("6");
   await page.getByRole("button", { name: "Keep back" }).click();
@@ -551,7 +551,7 @@ test("cancelling shows on the page and stops booking", async ({ request }) => {
   await expect(page.getByText("People have booked, so this can’t just disappear.")).toBeVisible();
 
   await page.goto("/admin");
-  await expect(page.getByRole("link", { name: /Meera Shah/ })).toContainText("2 seats");
+  await expect(page.getByRole("region", { name: "New bookings" }).getByRole("link", { name: /Meera Shah/ })).toContainText("2 seats");
   await page.getByRole("link", { name: /Tell people about a change/ }).click();
   await page.locator("#tell").getByRole("link", { name: /Meera Shah/ }).click();
   await expect(page.getByLabel("Amount to give back")).toHaveValue("698");
@@ -568,6 +568,7 @@ test("a photo in use can't be deleted, and logout ends the session", async () =>
   await page.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("The website uses this")).toBeVisible();
   await page.goto("/admin/settings");
+  await page.getByText("Show older changes").click();
   await expect(page.getByText(`Put on the website: "${TITLE}"`).first()).toBeVisible();
   const [session] = (await page.context().cookies()).filter(({ name }) => name === "a630_admin");
   await page.getByRole("button", { name: "Log out", exact: true }).click();

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import look from "@/components/admin/home.module.css";
+import { PageHead } from "@/components/admin/Look";
 import styles from "@/components/admin/admin.module.css";
 import { requireOwner } from "@/lib/admin/auth";
 
@@ -54,8 +56,8 @@ const GUIDES: [string, React.ReactNode[]][] = [
 
 export default async function HelpPage() {
   await requireOwner();
-  return <>
-    <div className={styles.top}><h1>How do I…?</h1><p className={styles.hint}>Tap a question to see the steps.</p></div>
+  return <div className={look.narrow}>
+    <PageHead title="How do I…?" text="Tap a question to see the steps." />
     <div className={styles.help}>
       {GUIDES.map(([title, steps]) => (
         <details key={title} className={styles.fold}>
@@ -64,5 +66,5 @@ export default async function HelpPage() {
         </details>
       ))}
     </div>
-  </>;
+  </div>;
 }

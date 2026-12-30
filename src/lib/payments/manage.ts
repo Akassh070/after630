@@ -137,7 +137,7 @@ export async function moveBooking(db: Db, id: string, rev: number, itemKey: stri
   return result;
 }
 
-const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 export const todayInIndia = indiaDay;
 /** Two days ago: how long something that's over stays on the guest list. */
 export const recentDay = () => todayInIndia(Date.now() - 2 * 86_400_000);

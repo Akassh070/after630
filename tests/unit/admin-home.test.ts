@@ -21,7 +21,7 @@ afterAll(async () => { await client?.close(); await server?.stop(); });
 
 it("shows what's next, what came in today and what's waiting", async () => {
   const empty = await homeFor(db);
-  expect(empty).toMatchObject({ todo: [], coming: [], today: [] });
+  expect(empty).toMatchObject({ todo: [], coming: [], latest: [], month: 0 });
   expect(empty.drafts.map(({ title }) => title)).toEqual(["15 Strangers & Stories"]);
 
   // Two evenings: one in the future, one that's over without a recap.
@@ -38,14 +38,20 @@ it("shows what's next, what came in today and what's waiting", async () => {
   expect(booked).toMatchObject({ ok: true });
 
   let home = await homeFor(db);
-  expect(home.coming).toMatchObject([{ key: "event:evening-next", capacity: 10, taken: 2 }]);
-  expect(home.today).toMatchObject([{ name: "Asha Patel", seats: 2 }]);
+  expect(home.coming).toMatchObject([{ key: "event:evening-next", capacity: 10, taken: 2, moneyIn: 500, editHref: `/admin/events/${next}` }]);
+  expect(home.coming[0].photo).toBeDefined();
+  expect(home.coming[0].days).toBeGreaterThan(300);
+  expect(home.latest).toMatchObject([{ name: "Asha Patel", seats: 2, amountINR: 500 }]);
+  expect(home.month).toBe(500);
+  // A new event says how much is left to fill in.
+  const started = await createEvent(db, "Evening started");
+  expect((await homeFor(db)).drafts.find(({ href }) => href.endsWith(started))!.left).toBeGreaterThan(3);
   expect(home.todo).toMatchObject([{ href: `/admin/events/${over}#recap` }]);
 
   await eventStore.cancel(db, next, 3);
   await bookingsIn(db).updateOne({}, { $set: { createdAt: new Date("2026-01-01") } });
   home = await homeFor(db);
   expect(home.coming).toEqual([]);
-  expect(home.today).toEqual([]);
+  expect(home.month).toBe(0);
   expect(home.todo.map(({ title }) => title)).toEqual(["Tell people about a change", "Add photos of Evening over"]);
 });

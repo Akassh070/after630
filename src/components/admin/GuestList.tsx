@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { markGuest } from "@/app/admin/booking-actions";
 import Button from "@/components/ui/Button";
+import { Avatar } from "./Look";
 import styles from "./admin.module.css";
 
 export type GuestRow = { code: string; index: number; name: string; age: number; arrival: "arrived" | "refused" | null };
@@ -35,14 +36,14 @@ export default function GuestList({ guests }: { guests: GuestRow[] }) {
         <Button variant="ghost" onClick={() => window.print()}>Print</Button>
       </div>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {shown.length === 0 && <p className={styles.hint}>{guests.length === 0 ? "Nobody has booked yet." : "Nobody found."}</p>}
+      {shown.length === 0 && <p className={styles.hint}>{guests.length === 0 ? "Nobody has booked yet. Names show up here when they do." : "Nobody found."}</p>}
       <ul className={styles.guests}>
         {shown.map((guest) => {
           const waiting = busy === guest.code + guest.index;
           const { name, age, code, arrival } = guest;
           return (
             <li key={code + guest.index}>
-              <div><strong>{name}</strong><span>Age {age} · {code}</span></div>
+              <div className={styles.who}><Avatar name={name} /><p><strong>{name}</strong><span>Age {age} · {code}</span></p></div>
               {arrival === null ? <div className={styles.noPrint}>
                 <Button disabled={waiting} aria-label={`${name} is here`} onClick={() => mark(guest, "arrived")}>Here</Button>
                 <Button variant="ghost" disabled={waiting} aria-label={`No entry for ${name}, wrong age`} onClick={() => { if (window.confirm(`No entry for ${name}, because the ID shows an age outside the limit?`)) mark(guest, "refused"); }}>No entry (age)</Button>

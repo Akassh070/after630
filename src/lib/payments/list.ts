@@ -1,6 +1,5 @@
 import type { Db, Filter } from "mongodb";
 import { bookingsIn, guestsOf, isAutoRefund, REFUND_FAILED, type Booking } from "./bookings";
-import { indiaDay } from "@/lib/trips/availability";
 import { activeGuests } from "./manage";
 import { paidAmount, refundedAmount } from "./refunds";
 
@@ -23,8 +22,10 @@ export async function bookingsNeedingAttention(db: Db): Promise<Booking[]> {
 
 /** People with a seat who don't know yet that something changed or was cancelled. */
 export const bookingsToTell = (db: Db) => bookingsIn(db).find({ status: "paid", notice: { $exists: true }, "notice.doneAt": { $exists: false } }).sort({ itemKey: 1 }).toArray();
-/** Paid since midnight in India, newest first. */
-export const bookingsToday = (db: Db) => bookingsIn(db).find({ status: "paid", createdAt: { $gte: new Date(`${indiaDay()}T00:00:00+05:30`) } }).sort({ createdAt: -1 }).toArray();
+/** Everything booked since that day (YYYY-MM-DD) began in India, whatever became of it. */
+export const bookingsSince = (db: Db, day: string) => bookingsIn(db).find({ createdAt: { $gte: new Date(`${day}T00:00:00+05:30`) } }).toArray();
+/** What you keep: paid, less what went back. */
+export const moneyIn = (bookings: Booking[]) => bookings.reduce((sum, booking) => sum + paidAmount(booking) - refundedAmount(booking), 0);
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

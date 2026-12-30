@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { unhold } from "@/app/admin/booking-actions";
 import BookingFilter from "@/components/admin/BookingFilter";
+import look from "@/components/admin/home.module.css";
+import { Avatar, Meter, PageHead } from "@/components/admin/Look";
 import { HoldForm } from "@/components/admin/SmallForms";
 import Button from "@/components/ui/Button";
 import styles from "@/components/admin/admin.module.css";
@@ -22,14 +24,20 @@ function BookingCard({ booking }: { booking: Booking }) {
   const back = refundedAmount(booking);
   return (
     <li>
-      <Link href={`/admin/bookings/${booking._id}`} className={styles.card}>
-        <strong>{booking.customer.name}</strong>
-        <span>{booking.title} · {booking.detail}</span>
-        <span className={styles.tags}>
-          <b className={booking.status === "paid" ? styles.good : styles.plain}>{STATUS_NAMES[booking.status]}</b>
-          {needsAttention(booking) && <b className={styles.warn}>Look at the refund</b>}
-          {booking.notice && !booking.notice.doneAt && booking.status === "paid" && <b className={styles.warn}>Tell them</b>}
-          <span>{booking.status === "cancelled" ? "" : `${seats(booking.seats)} · `}{wasPaid(booking) ? `${money(paidAmount(booking))} ${booking.payMethod ?? "online"}` : `${money(booking.amountINR)} not paid`}{back > 0 && ` · ${money(back)} back`} · {booking.code}</span>
+      <Link href={`/admin/bookings/${booking._id}`} >
+        <Avatar name={booking.customer.name} />
+        <span>
+          <strong>{booking.customer.name}</strong>{booking.title}<br />{booking.detail}
+          <span className={styles.tags}>
+            <b className={booking.status === "paid" ? styles.good : styles.plain}>{STATUS_NAMES[booking.status]}</b>
+            {needsAttention(booking) && <b className={styles.warn}>Look at the refund</b>}
+            {booking.notice && !booking.notice.doneAt && booking.status === "paid" && <b className={styles.warn}>Tell them</b>}
+            <span>{booking.code}</span>
+          </span>
+        </span>
+        <span className={look.end}>
+          <strong>{money(wasPaid(booking) ? paidAmount(booking) : booking.amountINR)}{wasPaid(booking) && <small> {booking.payMethod ?? "online"}</small>}</strong>
+          {!wasPaid(booking) ? "not paid" : back > 0 ? `${money(back)} given back` : ""}{booking.status !== "cancelled" && <><br />{seats(booking.seats)}</>}
         </span>
       </Link>
     </li>
@@ -50,15 +58,14 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
   const query = new URLSearchParams({ item: itemKey, status, q });
   const today = todayInIndia();
   return <>
-    <h1>Bookings</h1>
-    <div className={styles.row}>
+    <PageHead title="Bookings" text="Everyone who booked. Tap a name to message them, change something or give money back.">
       <Button href={`/admin/bookings/new${itemKey ? `?item=${encodeURIComponent(itemKey)}` : ""}`}>Add a WhatsApp booking</Button>
-    </div>
-    {attention.length > 0 && status !== "attention" && <section className={styles.group}><h2>Refunds that need you</h2><ul className={styles.cards}>{attention.map((booking) => <BookingCard key={booking._id} booking={booking} />)}</ul></section>}
-    {toTell.length > 0 && <section className={styles.group} id="tell">
+    </PageHead>
+    {attention.length > 0 && status !== "attention" && <section className={look.todo}><h2>Refunds that need you</h2><ul className={look.list}>{attention.map((booking) => <BookingCard key={booking._id} booking={booking} />)}</ul></section>}
+    {toTell.length > 0 && <section className={look.todo} id="tell">
       <h2>People to tell</h2>
       <p className={styles.hint}>Something changed or was cancelled. Tap a name: the WhatsApp message is already written.</p>
-      <ul className={styles.cards}>{toTell.map((booking) => <BookingCard key={booking._id} booking={booking} />)}</ul>
+      <ul className={look.list}>{toTell.map((booking) => <BookingCard key={booking._id} booking={booking} />)}</ul>
     </section>}
 
     <section className={styles.box}>
@@ -75,10 +82,9 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
     </section>
 
     {itemKey && sums && <section className={styles.box}>
-      <h2>{item?.title ?? itemKey}</h2>
-      {item && <p>{item.detail}{item.cancelled && " · Cancelled"}</p>}
+      <div><h2>{item?.title ?? itemKey}</h2>{item && <p>{item.detail}{item.cancelled && " · Cancelled"}</p>}</div>
+      <Meter taken={taken} capacity={item?.capacity} />
       <dl className={styles.numbers}>
-        <div><dt>Seats taken</dt><dd>{taken}{item?.capacity ? ` of ${item.capacity}` : ""}</dd></div>
         <div><dt>People coming</dt><dd>{sums.people}</dd></div>
         <div><dt>Paid online</dt><dd>{money(sums.online)}</dd></div>
         <div><dt>Paid to you</dt><dd>{money(sums.byHand)}</dd></div>
@@ -94,7 +100,7 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
     <section className={styles.group}>
       <h2>{q ? "Found" : FILTERS[status]}: {bookings.length}{bookings.length === 300 && ", the newest"}</h2>
       {bookings.length === 0 && <p className={styles.hint}>{q ? "Nobody found. Check the spelling, or try the phone number." : status || itemKey ? "None here." : "No bookings yet."}</p>}
-      <ul className={styles.cards}>{bookings.map((booking) => <BookingCard key={booking._id} booking={booking} />)}</ul>
+      <ul className={look.list}>{bookings.map((booking) => <BookingCard key={booking._id} booking={booking} />)}</ul>
       {/* A plain link: this is a file, not a page. */}
       {bookings.length > 0 && <a className={styles.textLink} href={`/admin/bookings/export?${query}`} download>Download this list for Excel</a>}
     </section>

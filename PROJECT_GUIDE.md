@@ -524,13 +524,14 @@ The plan and what's still to come: `docs/ADMIN_PANEL_PLAN.md`. Built so far: log
 | `lib/site/` | The website's own words: one document that can only be edited. `showDraft()` makes a preview use the draft for that request only |
 | `lib/admin/stores.ts` | `STORES`: the kinds of content `actions.ts` can work with |
 | `components/admin/AdminNav.tsx` | The sidebar; on phones a bar with a Menu button. Add new pages to its groups |
+| `components/admin/Look.tsx` | Page heading, photo card, seat bar and avatar. Build every admin page from these so they stay alike |
 | `components/admin/Steps.tsx` | Shows a long form one part at a time (open part in the URL hash) and what is still to do in each |
 | `app/admin/(panel)/help` | “How do I…?” for people who use the panel. Update it when a button’s name changes |
 | `components/admin/useDraft.ts` | Autosave, conflicts and publishing for every editor |
 | `lib/admin/` | Login and sessions, Cloudinary uploads, `refreshSite()` |
 | `app/admin/actions.ts`, `booking-actions.ts` | Every action. Each one starts with `requireOwner()` |
 | `app/admin/(staff)/guests` | The guest list, the only page helpers can open (`requireStaff()`) |
-| `lib/admin/home.ts` | What `/admin` shows first: what needs the owner, what's next, today's bookings, drafts |
+| `lib/admin/home.ts` | What `/admin` shows first: what needs the owner, what's next (with seats and money), the latest bookings, unfinished drafts |
 | `components/admin/` | The screens |
 | `scripts/lib/backup.mjs` | `npm run backup` and `npm run restore` (only into an empty database) |
 | `app/(site)/preview/[key]` | A draft as its page, open to anyone with the link |
