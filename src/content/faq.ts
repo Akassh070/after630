@@ -1,3 +1,5 @@
+import { eveningRefundRule } from "./legal/cancellation";
+
 /**
  * FAQ copy, based on the owner-supplied After 6:30 Website Policies
  * (18 Nov 2026), plus site-specific answers on age, home cities and
@@ -151,7 +153,13 @@ export const faqItems: { category: FaqCategory; question: string; answer: string
   // Cancellations
   {
     category: "Cancellations",
-    question: "Can I cancel my booking?",
+    question: "Can I cancel my booking for an evening?",
+    answer:
+      `Yes. ${eveningRefundRule} Send us a message on WhatsApp.`,
+  },
+  {
+    category: "Cancellations",
+    question: "Can I cancel my trip booking?",
     answer:
       "Yes. Send your cancellation request in writing through our official WhatsApp number. Refunds depend on how far ahead you cancel: 90% of the package amount at 30 days or more before departure, 50% at 15–29 days, 25% at 7–14 days, and no refund within 7 days. See Cancellation & Refunds for the full policy.",
   },

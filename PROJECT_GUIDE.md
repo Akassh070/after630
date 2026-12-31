@@ -149,7 +149,7 @@ README.md, IMPLEMENTATION_REPORT.md            human docs (partly stale, see §1
 | `/experiences` | `app/experiences/page.tsx` | "Past Experiences": earlier storytelling/social events before the travel business. Placeholder imagery for now. |
 | `/contact` | `app/contact/page.tsx` | WhatsApp + Instagram cards, EnquiryComposer, "what happens next" steps |
 | `/faq` | `app/faq/page.tsx` | FaqExplorer + bottom CTA |
-| `/privacy`, `/terms`, `/cancellation-refunds` | `app/*/page.tsx` → `LegalPage` | Draft legal text. `noindex`, left out of the sitemap, and shown with a draft notice until `NEXT_PUBLIC_LEGAL_APPROVED=true`. |
+| `/privacy`, `/terms`, `/cancellation-refunds` | `app/*/page.tsx` → `LegalPage` | The policies in `src/content/legal/*.ts`, final and in the sitemap. |
 | 404 | `app/not-found.tsx` | Links home and to /trips |
 | `/sitemap.xml` `/robots.txt` `/manifest.webmanifest` | `sitemap.ts` `robots.ts` `manifest.ts` | Generated from `siteConfig` and the public trips |
 
@@ -281,7 +281,6 @@ Each value comes from an optional env var if set, otherwise from the default in
 | `instagramUrl` | `NEXT_PUBLIC_INSTAGRAM_URL` | `https://www.instagram.com/after630club`. Must be an https instagram.com URL, otherwise `null` |
 | `tripSource` | `AFTER630_TRIP_SOURCE` | `live`. `qa` adds the fixtures |
 | `allowIndexing` | `NEXT_PUBLIC_ALLOW_INDEXING` (`true`/`false`) | `true` |
-| `legalApproved` | `NEXT_PUBLIC_LEGAL_APPROVED` | `false` (only the exact string `"true"` turns it on) |
 | `metaPixelId` | `NEXT_PUBLIC_META_PIXEL_ID` | `991343213555216`. Must be 8–20 digits, otherwise off |
 | (Cloudinary cloud) | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | `idavlcrv` (read directly by the loader and upload script) |
 
@@ -400,8 +399,6 @@ slugs are `qa-announced-trip`, `qa-published-trip`, `qa-sold-out-trip`, `qa-post
   `NEXT_PUBLIC_AFTER630_WHATSAPP_NUMBER`, and there is no database.
 - `/experiences` and `/about` still use stock photos until the owner sends
   real event photos.
-- The legal text in `src/content/legal/*.ts` is a draft. To publish approved
-  text, replace those files and set `NEXT_PUBLIC_LEGAL_APPROVED=true`.
 - Turning on Meta Pixel needs the Privacy Policy's "Cookies and analytics"
   section updated first (it currently says there's no tracking), and ideally
   a consent prompt.

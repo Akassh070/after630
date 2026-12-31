@@ -1,11 +1,11 @@
 import type { LegalPageContent } from "./types";
 
-/** Owner-supplied Privacy Policy (After 6:30 Website Policies, 18 Nov 2026). */
+/** Owner-supplied Privacy Policy (After 6:30 Website Policies, 18 Nov 2026). Events and Meta Pixel added 31 Dec 2026. */
 export const privacyPolicy: LegalPageContent = {
   title: "Privacy Policy",
   intro:
-    "How After630 collects, uses, stores and protects your information when you visit our website, enquire about a trip or make a booking.",
-  lastUpdated: "18 November 2026",
+    "How After630 collects, uses, stores and protects your information when you visit our website, enquire about an event or trip, or make a booking.",
+  lastUpdated: "31 December 2026",
   sections: [
     {
       id: "overview",
@@ -13,7 +13,7 @@ export const privacyPolicy: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "At After630, we value your privacy and are committed to protecting the personal information you share with us while exploring our travel experiences and services. This Privacy Policy explains how we collect, use, store and protect your information when you visit our website, enquire about our services or make a booking.",
+          text: "At After630, we value your privacy and are committed to protecting the personal information you share with us while exploring our events, travel experiences and services. This Privacy Policy explains how we collect, use, store and protect your information when you visit our website, enquire about our services or make a booking.",
         },
       ],
     },
@@ -27,7 +27,8 @@ export const privacyPolicy: LegalPageContent = {
           items: [
             "Full name and contact details.",
             "Email address and mobile number.",
-            "Age and date of birth, where required for travel arrangements.",
+            "Age and date of birth, where required for event or travel arrangements.",
+            "Names and ages of the people you book for.",
             "Emergency contact details.",
             "Government identification details, where necessary for bookings or travel compliance.",
             "Travel preferences, destination preferences and special requests.",
@@ -45,11 +46,12 @@ export const privacyPolicy: LegalPageContent = {
         {
           type: "list",
           items: [
-            "Process and confirm travel bookings.",
+            "Process and confirm event and travel bookings, payments and refunds.",
+            "Check age limits for events and trips.",
             "Share itineraries, schedules and travel updates.",
             "Coordinate accommodation, transport and activities.",
             "Respond to enquiries and customer support requests.",
-            "Share important announcements about your trip.",
+            "Share important announcements about your event or trip.",
             "Improve our website, services and customer experience.",
             "Send promotional offers and travel updates where permitted.",
           ],
@@ -67,11 +69,12 @@ export const privacyPolicy: LegalPageContent = {
         {
           type: "list",
           items: [
-            "Hotels, homestays and accommodation providers.",
+            "Event venues, hotels, homestays and accommodation providers.",
             "Transport and travel partners.",
             "Activity organisers and local experience providers.",
             "Payment gateways and financial service providers.",
             "Technology and website service providers.",
+            "Meta, for measuring visits and ads, as explained in section 5.",
             "Government authorities or legal agencies when required by applicable law.",
           ],
         },
@@ -95,6 +98,10 @@ export const privacyPolicy: LegalPageContent = {
         {
           type: "p",
           text: "Our website may use cookies and similar technologies to improve website functionality, understand visitor behaviour and enhance user experience. You can manage cookies through your browser settings. Disabling certain cookies may affect some website features.",
+        },
+        {
+          type: "p",
+          text: "We use Meta Pixel, a tool from Meta (Facebook and Instagram), to understand which pages people visit and how our ads perform. It uses cookies and tells Meta which event and trip pages you open and when you tap a WhatsApp link. Meta may link this to your Facebook or Instagram account and use it under its own privacy policy. You can limit how Meta uses this information in the ad settings of your Facebook or Instagram account.",
         },
       ],
     },
@@ -152,7 +159,7 @@ export const privacyPolicy: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "Our travel services are primarily intended for adults. We do not knowingly collect personal information from children independently without appropriate parental or legal guardian involvement and consent where required.",
+          text: "Our events and travel services are primarily intended for adults. We do not knowingly collect personal information from children independently without appropriate parental or legal guardian involvement and consent where required.",
         },
       ],
     },
@@ -172,7 +179,7 @@ export const privacyPolicy: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "For privacy-related questions, requests or concerns, contact us through the official contact details on our Contact page.",
+          text: "For privacy-related questions, requests or concerns, email after630community@gmail.com or use the contact details on our Contact page.",
         },
       ],
     },

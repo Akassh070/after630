@@ -92,7 +92,6 @@ export const siteConfig = {
   instagramUrl: readInstagramUrl(),
   tripSource: readTripSource(),
   allowIndexing: readBooleanWithDefault("NEXT_PUBLIC_ALLOW_INDEXING", siteCopy.allowIndexing),
-  legalApproved: readBooleanWithDefault("NEXT_PUBLIC_LEGAL_APPROVED", siteCopy.legalApproved),
   metaPixelId: readMetaPixelId(),
   googleSiteVerification: readGoogleSiteVerification(),
   googleAnalyticsId: readGoogleAnalyticsId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || siteCopy.googleAnalyticsId),

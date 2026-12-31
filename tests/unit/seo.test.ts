@@ -14,8 +14,7 @@ describe("launch SEO defaults (no env vars set)", () => {
     expect(robots().rules).toEqual({ userAgent: "*", allow: "/" });
   });
 
-  it("lists the approved legal pages in the sitemap", () => {
-    expect(siteConfig.legalApproved).toBe(true);
+  it("lists the legal pages in the sitemap", () => {
     const urls = sitemap().map((e) => e.url);
     for (const legal of ["/privacy", "/terms", "/cancellation-refunds"]) {
       expect(urls).toContain(`https://after630.club${legal}`);

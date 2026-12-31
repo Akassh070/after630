@@ -174,7 +174,6 @@ Cloudflare build variables **before** the build (they're inlined at build time):
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | A different domain (e.g. a staging URL). |
 | `NEXT_PUBLIC_ALLOW_INDEXING` | `false` to block search engines (e.g. on staging). |
-| `NEXT_PUBLIC_LEGAL_APPROVED` | `true` once Privacy/Terms/Cancellation text is legally approved — until then those 3 pages show a draft notice, are `noindex`, and are left out of `sitemap.xml`. |
 
 Do **not** add `.env.local` values (it holds the Cloudinary API secret) to
 Cloudflare — the site doesn't need them. See `IMPLEMENTATION_REPORT.md`
