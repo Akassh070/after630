@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import type { LegalBlock, LegalPageContent } from "@/content/legal/types";
-import { siteConfig } from "@/lib/config";
 import styles from "@/components/secondary/secondary.module.css";
 
 function Block({ block }: { block: LegalBlock }) {
@@ -59,9 +58,6 @@ export default function LegalPage({ content }: { content: LegalPageContent }) {
           </p>
           <div className={styles.legalMeta}>
             <span className={styles.legalTag}>Last updated: {content.lastUpdated}</span>
-            {!siteConfig.legalApproved && (
-              <span className={styles.legalTag}>Draft — pending final approval</span>
-            )}
           </div>
         </div>
       </section>

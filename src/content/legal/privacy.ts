@@ -1,11 +1,11 @@
 import type { LegalPageContent } from "./types";
 
-/** Owner-supplied Privacy Policy (After 6:30 Website Policies, 18 Nov 2026). Online booking details added 29 Dec 2026 (owner review pending). */
+/** Owner-supplied Privacy Policy (After 6:30 Website Policies, 18 Nov 2026). Online booking details added 29 Dec 2026. */
 export const privacyPolicy: LegalPageContent = {
   title: "Privacy Policy",
   intro:
     "How After630 collects, uses, stores and protects your information when you visit our website, enquire about an event or trip, or make a booking.",
-  lastUpdated: "29 December 2026",
+  lastUpdated: "31 December 2026",
   sections: [
     {
       id: "overview",
@@ -70,7 +70,7 @@ export const privacyPolicy: LegalPageContent = {
         {
           type: "list",
           items: [
-            "Hotels, homestays and accommodation providers.",
+            "Event venues, hotels, homestays and accommodation providers.",
             "Transport and travel partners.",
             "Activity organisers and local experience providers.",
             "Payment gateways and financial service providers.",
@@ -164,7 +164,7 @@ export const privacyPolicy: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "Our travel services are primarily intended for adults. We do not knowingly collect personal information from children independently without appropriate parental or legal guardian involvement and consent where required.",
+          text: "Our events and travel services are primarily intended for adults. We do not knowingly collect personal information from children independently without appropriate parental or legal guardian involvement and consent where required.",
         },
       ],
     },
@@ -184,7 +184,7 @@ export const privacyPolicy: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "For privacy-related questions, requests or concerns, contact us through the official contact details on our Contact page.",
+          text: "For privacy-related questions, requests or concerns, email after630community@gmail.com or use the contact details on our Contact page.",
         },
       ],
     },

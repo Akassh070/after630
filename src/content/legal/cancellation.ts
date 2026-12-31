@@ -15,12 +15,12 @@ export const refundDeductionNote =
 export const eveningRefundRule =
   "Full refund if you cancel at least 2 days before the evening. No refund after that.";
 
-/** Owner-supplied Cancellation & Refund Policy (After 6:30 Website Policies, 18 Nov 2026). Community evenings and online payment added 29 Dec 2026 (owner review pending). */
+/** Owner-supplied Cancellation & Refund Policy (After 6:30 Website Policies, 18 Nov 2026). Community evenings and online payment added 29 Dec 2026. */
 export const cancellationRefundPolicy: LegalPageContent = {
   title: "Cancellation & Refunds",
   intro:
     "How cancellations, refunds, no-shows and booking transfers work for After630 community evenings and trips. Please read this policy before you confirm your booking.",
-  lastUpdated: "29 December 2026",
+  lastUpdated: "31 December 2026",
   sections: [
     {
       id: "overview",
@@ -28,7 +28,7 @@ export const cancellationRefundPolicy: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "At After630, we understand that travel plans can change. We aim to keep cancellations transparent and fair while managing the advance commitments we make with accommodation providers, transport partners and other service providers.",
+          text: "At After630, we understand that plans can change. We aim to keep cancellations transparent and fair while managing the advance commitments we make with venues, accommodation providers, transport partners and other service providers.",
         },
         {
           type: "p",
@@ -172,7 +172,7 @@ export const cancellationRefundPolicy: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "For cancellation requests, refund enquiries or help, contact After630 through the official WhatsApp number listed on our website.",
+          text: "For cancellation requests, refund enquiries or help, contact After630 through the official WhatsApp number listed on our website, or email after630community@gmail.com.",
         },
       ],
     },

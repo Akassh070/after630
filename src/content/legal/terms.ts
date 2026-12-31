@@ -2,7 +2,7 @@ import type { LegalPageContent } from "./types";
 
 /**
  * Owner-supplied Terms & Conditions (After 6:30 Website Policies, 18 Nov 2026).
- * Community evenings and online payment added 29 Dec 2026 (owner review pending).
+ * Community evenings and online payment added 29 Dec 2026.
  * Section 15: the source left the court city as a placeholder. Until the owner
  * names it, the clause refers to competent courts in India without a city.
  */
@@ -10,7 +10,7 @@ export const termsConditions: LegalPageContent = {
   title: "Terms & Conditions",
   intro:
     "The terms that apply when you use the After630 website, enquire about our events and travel services, or book a community evening or trip. Please read them carefully before confirming any booking.",
-  lastUpdated: "29 December 2026",
+  lastUpdated: "31 December 2026",
   sections: [
     {
       id: "overview",
@@ -50,7 +50,7 @@ export const termsConditions: LegalPageContent = {
             "Some events and trips have an age limit, shown on the page before you book. It applies to every person in the booking. Please carry an ID that shows your age.",
             "If a person’s ID shows an age outside that limit, they cannot join the event or trip, and the amount paid for their seat is not refunded.",
             "Travellers must provide accurate and complete information when registering.",
-            "Incorrect or incomplete information may affect travel arrangements.",
+            "Incorrect or incomplete information may affect your booking.",
             "After630 reserves the right to decline bookings where necessary for capacity, safety or operational reasons.",
           ],
         },
@@ -146,7 +146,7 @@ export const termsConditions: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "We aim to create a safe, respectful and welcoming travel environment. Harassment, discrimination, abusive behaviour, illegal activities, property damage or conduct that compromises the safety or comfort of other travellers will not be tolerated. After630 reserves the right to take appropriate action, including removal from an activity or trip, where reasonably necessary and permitted by law. No refund is automatically due if a traveller is removed because of their own misconduct, subject to applicable law and the circumstances.",
+          text: "We aim to create a safe, respectful and welcoming environment. Harassment, discrimination, abusive behaviour, illegal activities, property damage or conduct that compromises the safety or comfort of others will not be tolerated. After630 reserves the right to take appropriate action, including removal from an activity or trip, where reasonably necessary and permitted by law. No refund is automatically due if a traveller is removed because of their own misconduct, subject to applicable law and the circumstances.",
         },
       ],
     },
@@ -166,7 +166,7 @@ export const termsConditions: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "Photos and videos may be taken during our trips for memories and promotional purposes. Any use of identifiable traveller images in public promotional content is subject to appropriate consent. You can tell our team your preferences before the trip.",
+          text: "Photos and videos may be taken during our events and trips for memories and promotional purposes. Any use of identifiable traveller images in public promotional content is subject to appropriate consent. You can tell our team your preferences beforehand.",
         },
       ],
     },
@@ -216,7 +216,7 @@ export const termsConditions: LegalPageContent = {
       blocks: [
         {
           type: "p",
-          text: "For questions about these Terms & Conditions, contact After630 through the official contact details on our Contact page.",
+          text: "For questions about these Terms & Conditions, email after630community@gmail.com or use the contact details on our Contact page. After630 is run under the registered business name AFTER 6:30.",
         },
       ],
     },

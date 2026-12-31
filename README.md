@@ -242,7 +242,6 @@ The domain and search-engine indexing are built in. Optional overrides, set
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | A different domain (e.g. a staging URL). |
 | `NEXT_PUBLIC_ALLOW_INDEXING` | `false` to block search engines (e.g. on staging). |
-| `NEXT_PUBLIC_LEGAL_APPROVED` | `true` once Privacy/Terms/Cancellation text is legally approved. Until then those 3 pages show a draft notice, are `noindex`, and are left out of `sitemap.xml`. |
 
 The live server needs the payment variables, with live Cashfree keys and its own
 `MONGODB_DB`. Never put the Cloudinary API secret on it.
